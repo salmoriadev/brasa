@@ -1,0 +1,177 @@
+package profile
+
+import (
+	"bytes"
+	"compress/gzip"
+	"errors"
+	"os"
+	"path/filepath"
+	"testing"
+
+	pprof "github.com/google/pprof/profile"
+
+	"github.com/salmoriadev/brasa/internal/profile/profiletest"
+)
+
+func encode(t testing.TB, p *pprof.Profile) []byte {
+	t.Helper()
+	var b bytes.Buffer
+	if err := p.Write(&b); err != nil {
+		t.Fatal(err)
+	}
+	return b.Bytes()
+}
+
+func compress(t testing.TB, data []byte) []byte {
+	t.Helper()
+	var b bytes.Buffer
+	w := gzip.NewWriter(&b)
+	if _, err := w.Write(data); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return b.Bytes()
+}
+
+func small() *pprof.Profile {
+	return profiletest.CPU(profiletest.S(3, "main.work@main.go:7", "main.main@main.go:3"))
+}
+
+func TestReadAcceptsCompressedAndPlain(t *testing.T) {
+	var plain bytes.Buffer
+	if err := small().WriteUncompressed(&plain); err != nil {
+		t.Fatal(err)
+	}
+	for name, data := range map[string][]byte{"gzip": encode(t, small()), "plain": plain.Bytes()} {
+		p, err := Read(bytes.NewReader(data), DefaultLimits())
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if len(p.Sample) != 1 || p.Sample[0].Value[0] != 3 {
+			t.Errorf("%s: unexpected samples: %v", name, p.Sample)
+		}
+	}
+}
+
+func TestReadAcceptsProfileWithoutSamples(t *testing.T) {
+	p, err := Read(bytes.NewReader(encode(t, profiletest.CPU())), DefaultLimits())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(p.Sample) != 0 {
+		t.Errorf("samples = %d, want 0", len(p.Sample))
+	}
+}
+
+func TestReadRefuses(t *testing.T) {
+	good := encode(t, small())
+	var plain bytes.Buffer
+	if err := small().WriteUncompressed(&plain); err != nil {
+		t.Fatal(err)
+	}
+	limits := Limits{FileBytes: 1 << 20, DecodedBytes: 1 << 20, Records: 1000}
+	tests := map[string]struct {
+		data []byte
+		want error
+	}{
+		"empty file":          {nil, ErrMalformed},
+		"text":                {[]byte("heap profile: 1: 2 [3: 4] @ heap/5\n"), ErrMalformed},
+		"truncated gzip":      {good[:len(good)/2], ErrMalformed},
+		"gzip header only":    {good[:4], ErrMalformed},
+		"truncated protobuf":  {plain.Bytes()[:plain.Len()-3], ErrMalformed},
+		"gzip inside gzip":    {compress(t, good), ErrMalformed},
+		"file too large":      {make([]byte, 1<<20+1), ErrTooLarge},
+		"decompression bomb":  {compress(t, make([]byte, 64<<20)), ErrTooLarge},
+		"too many records":    {compress(t, bytes.Repeat([]byte{0x12, 0}, 1001)), ErrTooLarge},
+		"field length beyond": {[]byte{0x12, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01}, ErrMalformed},
+	}
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			p, err := Read(bytes.NewReader(tt.data), limits)
+			if !errors.Is(err, tt.want) {
+				t.Errorf("error = %v, want %v", err, tt.want)
+			}
+			if p != nil {
+				t.Error("a refused profile must be nil")
+			}
+		})
+	}
+}
+
+func TestReadLimitsAreInclusive(t *testing.T) {
+	data := encode(t, small())
+	limits := DefaultLimits()
+	limits.FileBytes = int64(len(data))
+	if _, err := Read(bytes.NewReader(data), limits); err != nil {
+		t.Errorf("file at the limit: %v", err)
+	}
+	limits.FileBytes--
+	if _, err := Read(bytes.NewReader(data), limits); !errors.Is(err, ErrTooLarge) {
+		t.Errorf("file above the limit: error = %v", err)
+	}
+}
+
+type panicReader struct{}
+
+func (panicReader) Read([]byte) (int, error) { panic("boom") }
+
+func TestReadTurnsPanicIntoError(t *testing.T) {
+	if _, err := Read(panicReader{}, DefaultLimits()); !errors.Is(err, ErrMalformed) {
+		t.Errorf("error = %v, want %v", err, ErrMalformed)
+	}
+}
+
+func TestReadFile(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "cpu.pb.gz")
+	if _, err := ReadFile(path, DefaultLimits()); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("missing file: error = %v", err)
+	}
+	if err := os.WriteFile(path, encode(t, small()), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ReadFile(path, DefaultLimits()); err != nil {
+		t.Error(err)
+	}
+}
+
+// FuzzRead checks the parser and everything that runs on what it accepts. It
+// calls read, without the recover in Read, so that a panic is reported.
+func FuzzRead(f *testing.F) {
+	good := encode(f, small())
+	var plain bytes.Buffer
+	if err := small().WriteUncompressed(&plain); err != nil {
+		f.Fatal(err)
+	}
+	heap := profiletest.Heap(profiletest.Sample{Count: 2, Bytes: 64, Stack: []string{"a/b%2ec.(*T[...]).F.func1.2@x.go:1"}})
+	for _, seed := range [][]byte{nil, good, good[:len(good)/2], plain.Bytes(), encode(f, heap), {0x12, 0}, {0x1f, 0x8b}} {
+		f.Add(seed)
+	}
+	limits := Limits{FileBytes: 1 << 20, DecodedBytes: 4 << 20, Records: 1 << 16}
+	f.Fuzz(func(t *testing.T, data []byte) {
+		p, err := read(bytes.NewReader(data), limits)
+		if err != nil {
+			if p != nil {
+				t.Fatal("error with a profile")
+			}
+			return
+		}
+		for _, view := range []func(*pprof.Profile) (View, error){CPU, Alloc} {
+			v, err := view(p)
+			if err != nil {
+				continue
+			}
+			for _, share := range v.Group(func(s Sample) string {
+				if len(s.Stack) == 0 {
+					return ""
+				}
+				return s.Stack[0].Function
+			}) {
+				if !(share.Fraction >= 0 && share.Fraction <= 1) {
+					t.Fatalf("share out of range: %v", share.Fraction)
+				}
+			}
+		}
+	})
+}
