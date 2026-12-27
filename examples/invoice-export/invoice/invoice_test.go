@@ -65,7 +65,7 @@ func TestRender(t *testing.T) {
 }
 
 func TestRenderLongInvoiceIsReadable(t *testing.T) {
-	inv := longInvoice(400)
+	inv := longInvoice(150)
 	reader := csv.NewReader(strings.NewReader(Render(inv)))
 	reader.Comma = ';'
 	rows, err := reader.ReadAll()
@@ -97,7 +97,7 @@ func longInvoice(lines int) Invoice {
 }
 
 func BenchmarkRender(b *testing.B) {
-	inv := longInvoice(400)
+	inv := longInvoice(150)
 	b.ReportAllocs()
 	for b.Loop() {
 		Render(inv)

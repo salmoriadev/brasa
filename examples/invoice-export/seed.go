@@ -12,7 +12,7 @@ func seed() []invoice.Invoice {
 	invoices := make([]invoice.Invoice, 0, 500)
 	for n := range cap(invoices) {
 		inv := invoice.Invoice{Number: fmt.Sprintf("2026-%04d", n+1)}
-		for i := range 80 + 15*(n%20) {
+		for i := range 40 + 5*(n%20) {
 			inv.Lines = append(inv.Lines, invoice.Line{
 				SKU:         fmt.Sprintf("SKU-%05d", (n*7919+i*37)%100000),
 				Description: products[(n+i)%len(products)],

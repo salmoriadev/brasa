@@ -32,8 +32,14 @@ func Render(inv Invoice) string {
 		}
 		amount := int64(line.Quantity) * line.UnitCents
 		total += amount
-		out += field(line.SKU) + ";" + field(line.Description) + ";" + strconv.Itoa(line.Quantity) +
-			";" + money(line.UnitCents) + ";" + money(amount) + "\n"
+		cells := []string{line.SKU, line.Description, strconv.Itoa(line.Quantity), money(line.UnitCents), money(amount)}
+		for i, cell := range cells {
+			if i > 0 {
+				out += ";"
+			}
+			out += field(cell)
+		}
+		out += "\n"
 	}
 	return out + "total;;;;" + money(total) + "\n"
 }
