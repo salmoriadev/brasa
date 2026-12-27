@@ -23,7 +23,8 @@ does it well.
 
 - **Garbage collection is also high in `address-intake` and `invoice-export`.**
   Both defects produce garbage, so a `gc-pressure` finding there is a true
-  symptom and not a false alarm. Only `shipping-quote` should have none.
+  symptom and not a false alarm. In `invoice-export` the share may even be higher
+  than in `product-search`. Only `shipping-quote` should have no finding.
 - A CPU profile from macOS has a large share of system calls and thread signals,
   so shares are not the ones of a Linux container.
 - `metadata.json`, next to each profile, has the conditions of the collection.
