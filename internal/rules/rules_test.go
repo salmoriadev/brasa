@@ -171,6 +171,8 @@ func TestGCPressure(t *testing.T) {
 			profiletest.S(100, "runtime.gcDrainN", "runtime.gcAssistAlloc1", "runtime.gcAssistAlloc", "runtime.mallocgc", "main.f"),
 			profiletest.S(100, "runtime.(*sweepLocked).sweep", "runtime.sweepone", "runtime.bgsweep"),
 		}, StatusFound, 0.3},
+		{"assist alone", []profiletest.Sample{profiletest.S(300, "runtime.gcAssistAlloc", "runtime.mallocgc", "main.f")}, StatusFound, 0.3},
+		{"write barrier", []profiletest.Sample{profiletest.S(300, "runtime.wbBufFlush1", "runtime.wbBufFlush", "main.f")}, StatusFound, 0.3},
 		{"at the threshold", []profiletest.Sample{profiletest.S(250, "runtime.gcBgMarkWorker")}, StatusFound, 0.25},
 		{"just below", []profiletest.Sample{profiletest.S(249, "runtime.gcBgMarkWorker")}, StatusClean, 0},
 		{"allocation is not collection", []profiletest.Sample{profiletest.S(900, "runtime.mallocgc", "main.f")}, StatusClean, 0},
@@ -348,6 +350,58 @@ func TestConcatLoopWithCPU(t *testing.T) {
 			}
 			out := ConcatLoop{}.Evaluate(Input{Service: "shop", CPU: p, Source: source()}, testLimits)
 			expect(t, out, tt.status, want...)
+		})
+	}
+}
+
+func TestConcatLoopChoosesTheRightCode(t *testing.T) {
+	files := fstest.MapFS{
+		"go.mod": {Data: []byte("module example.com/shop\n")},
+		"main.go": {Data: []byte(`package main
+
+func forInit(a string) {
+	for x := a + "1"; len(x) < 9; {
+	}
+}
+
+func literal(a string) func() {
+	return func() {
+		for range 3 {
+			use(a + first(func() bool {
+				_ = 1
+				return true
+			},
+				func() string {
+					t := a + "y"
+					return t
+				}))
+		}
+	}
+}
+`)},
+		"cart/cart.go":  {Data: []byte("package cart\n\nfunc Add(xs []string) (s string) {\n\tfor _, x := range xs {\n\t\ts += x\n\t}\n\treturn s\n}\n")},
+		"cart/gen.go":   {Data: []byte("//go:build ignore\n\npackage main\n\nfunc Total(a string) (s string) {\n\tfor range 3 {\n\t\ts += a\n\t}\n\treturn s\n}\n")},
+		"os_linux.go":   {Data: []byte("package main\n\nfunc platform(a string) (s string) {\n\tfor range 3 {\n\t\ts += a\n\t}\n\treturn s\n}\n")},
+		"os_windows.go": {Data: []byte("package main\n\nfunc platform(a string) string { return a + a }\n")},
+	}
+	tests := []struct {
+		name, frame string
+		status      Status
+		want        []string
+	}{
+		{"loop initialization runs once", "main.forInit@/src/main.go:4", StatusClean, nil},
+		{"smallest expression on the line", "main.literal.func1.2@/src/main.go:16", StatusClean, nil},
+		{"larger expression around it", "main.literal.func1@/src/main.go:13", StatusFound, []string{"main.literal"}},
+		{"file of the platform", "main.platform@/src/os_linux.go:5", StatusFound, []string{"main.platform"}},
+		{"file of another platform", "main.platform@/src/os_windows.go:3", StatusClean, nil},
+		{"file of another platform, old line", "main.platform@/src/os_windows.go:90", StatusClean, nil},
+		{"another package in the directory", "example.com/shop/cart.Total@/src/cart/cart.go:7", StatusInsufficientData, nil},
+		{"nested module in the module cache", "example.com/shop/cart.Add@/go/pkg/mod/example.com/shop/cart@v1.0.0/cart.go:5", StatusInsufficientData, nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := cpu(profiletest.S(200, "runtime.concatstring2", tt.frame))
+			expect(t, ConcatLoop{}.Evaluate(Input{Service: "shop", CPU: p, Source: files}, testLimits), tt.status, tt.want...)
 		})
 	}
 }
