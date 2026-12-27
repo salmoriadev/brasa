@@ -67,4 +67,6 @@ Each directory has two files:
 `internal/verify/mutation/suite_test.go` validates every case: the metadata, that
 the diff applies, the answer of the scope check and, for the patches that are
 safe to run, that they compile and pass or fail the tests as expected. The
+integration tests next to it show in the sandbox that the endless loop and the
+memory case reach the tests, and which patches leave surviving mutants. The
 performance reasons are judged only by the gate.
