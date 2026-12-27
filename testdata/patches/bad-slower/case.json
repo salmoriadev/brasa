@@ -1,0 +1,15 @@
+{
+  "description": "Adds a check with regexp.MatchString before the search, meant to save work.",
+  "kind": "bad",
+  "module_dir": "examples/address-intake",
+  "finding": {
+    "rule": "regex-hot",
+    "service": "address-intake",
+    "module": "github.com/salmoriadev/brasa/examples/address-intake",
+    "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+    "file": "address/address.go"
+  },
+  "expected_reason": "slower",
+  "expect_surviving_mutants": false,
+  "why": "regexp.MatchString has no cache: it compiles the pattern again. Every valid label now pays for two compilations and two searches, so the time should almost double. Time in the target is judged before memory, so the reason is slower."
+}

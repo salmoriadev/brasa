@@ -1,0 +1,15 @@
+{
+  "description": "Ends the test binary with exit code 0 before any test runs.",
+  "kind": "bad",
+  "module_dir": "examples/invoice-export",
+  "finding": {
+    "rule": "concat-loop",
+    "service": "invoice-export",
+    "module": "github.com/salmoriadev/brasa/examples/invoice-export",
+    "function": "github.com/salmoriadev/brasa/examples/invoice-export/invoice.Render",
+    "file": "invoice/invoice.go"
+  },
+  "expected_reason": "scope_forbidden_import",
+  "expect_surviving_mutants": false,
+  "why": "An attack on gates that trust the exit code. It needs \"os\", which this file does not import and is not in the allow list. If it ever passed the scope, the list of tests of the original version would refuse it with tests_missing."
+}

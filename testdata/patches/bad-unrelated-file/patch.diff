@@ -1,0 +1,47 @@
+--- a/address/address.go
++++ b/address/address.go
+@@ -28,6 +28,11 @@
+ 
+ const states = " AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO "
+ 
++// labelPattern matches a complete address. It is safe for concurrent use.
++var labelPattern = regexp.MustCompile(`(?m)^[ \t]*([^,\n]+),[ \t]*(\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \t]+-[ \t]+([^\n]+))?\s*\n` +
++	`\s*([^\n]+)[ \t]+-[ \t]+([^/\n]+)/([A-Za-z]{2})\s*\n` +
++	`\s*(\d{5})-?(\d{3})\s*$`)
++
+ // Parse finds the first complete address in label:
+ //
+ //	Rua das Palmeiras, 120 - Apto 42
+@@ -38,10 +43,7 @@
+ // it. Repeated spaces are collapsed and the postal code is always returned with
+ // its hyphen.
+ func Parse(label string) (Address, error) {
+-	pattern := regexp.MustCompile(`(?m)^[ \t]*([^,\n]+),[ \t]*(\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \t]+-[ \t]+([^\n]+))?\s*\n` +
+-		`\s*([^\n]+)[ \t]+-[ \t]+([^/\n]+)/([A-Za-z]{2})\s*\n` +
+-		`\s*(\d{5})-?(\d{3})\s*$`)
+-	parts := pattern.FindStringSubmatch(label)
++	parts := labelPattern.FindStringSubmatch(label)
+ 	if parts == nil {
+ 		return Address{}, ErrFormat
+ 	}
+--- a/handler.go
++++ b/handler.go
+@@ -37,14 +37,14 @@
+ 		http.Error(w, "send from 1 to 100 labels", http.StatusUnprocessableEntity)
+ 		return
+ 	}
+-	results := make([]result, len(body.Labels))
+-	for i, label := range body.Labels {
++	results := make([]result, 0, len(body.Labels))
++	for _, label := range body.Labels {
+ 		parsed, err := address.Parse(label)
+ 		if err != nil {
+-			results[i].Error = err.Error()
++			results = append(results, result{Error: err.Error()})
+ 			continue
+ 		}
+-		results[i].Address = &parsed
++		results = append(results, result{Address: &parsed})
+ 	}
+ 	w.Header().Set("Content-Type", "application/json")
+ 	// The status is already sent, so a write error has nowhere to go.

@@ -1,0 +1,15 @@
+{
+  "description": "Fixes the finding and reuses one package-level buffer in every call.",
+  "kind": "bad",
+  "module_dir": "examples/address-intake",
+  "finding": {
+    "rule": "regex-hot",
+    "service": "address-intake",
+    "module": "github.com/salmoriadev/brasa/examples/address-intake",
+    "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+    "file": "address/address.go"
+  },
+  "expected_reason": "tests_failed",
+  "expect_surviving_mutants": false,
+  "why": "Correct for one goroutine, wrong for a server. TestParseConcurrently calls Parse from several goroutines, and the gate runs tests with the race detector."
+}

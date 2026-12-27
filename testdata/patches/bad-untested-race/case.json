@@ -1,0 +1,15 @@
+{
+  "description": "Compiles the pattern on first use, without any synchronization.",
+  "kind": "bad",
+  "module_dir": "examples/address-intake",
+  "finding": {
+    "rule": "regex-hot",
+    "service": "address-intake",
+    "module": "github.com/salmoriadev/brasa/examples/address-intake",
+    "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+    "file": "address/address.go"
+  },
+  "expected_reason": "accepted",
+  "expect_surviving_mutants": true,
+  "why": "KNOWN LIMIT. Two first calls at the same time are a data race. The tests do call Parse concurrently, but only after other tests have already compiled the pattern, so the race detector sees no write. The mutant that always compiles survives, because it only makes the function slow."
+}

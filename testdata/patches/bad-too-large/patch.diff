@@ -1,0 +1,77 @@
+--- a/invoice/invoice.go
++++ b/invoice/invoice.go
+@@ -20,30 +20,6 @@
+ 	Lines  []Line
+ }
+ 
+-// Render writes inv as semicolon-separated text: a header, one row per line in
+-// the original order, and the total. Lines with quantity zero were cancelled
+-// and are left out.
+-func Render(inv Invoice) string {
+-	out := "sku;description;quantity;unit;amount\n"
+-	var total int64
+-	for _, line := range inv.Lines {
+-		if line.Quantity == 0 {
+-			continue
+-		}
+-		amount := int64(line.Quantity) * line.UnitCents
+-		total += amount
+-		cells := []string{line.SKU, line.Description, strconv.Itoa(line.Quantity), money(line.UnitCents), money(amount)}
+-		for i, cell := range cells {
+-			if i > 0 {
+-				out += ";"
+-			}
+-			out += field(cell)
+-		}
+-		out += "\n"
+-	}
+-	return out + "total;;;;" + money(total) + "\n"
+-}
+-
+ // field quotes text that would otherwise be read as more than one cell.
+ func field(text string) string {
+ 	if !strings.ContainsAny(text, ";\"\r\n") {
+@@ -63,3 +39,43 @@
+ 	digits = append(digits, '.', byte('0'+cents/10%10), byte('0'+cents%10))
+ 	return string(digits)
+ }
++
++// writeRow adds the row of one line.
++func writeRow(out *strings.Builder, line Line, amount int64) {
++	out.WriteString(field(line.SKU))
++	out.WriteByte(';')
++	out.WriteString(field(line.Description))
++	out.WriteByte(';')
++	out.WriteString(strconv.Itoa(line.Quantity))
++	out.WriteByte(';')
++	out.WriteString(money(line.UnitCents))
++	out.WriteByte(';')
++	out.WriteString(money(amount))
++	out.WriteByte('\n')
++}
++
++// writeTotal adds the last row.
++func writeTotal(out *strings.Builder, total int64) {
++	out.WriteString("total;;;;")
++	out.WriteString(money(total))
++	out.WriteByte('\n')
++}
++
++// Render writes inv as semicolon-separated text: a header, one row per line in
++// the original order, and the total. Lines with quantity zero were cancelled
++// and are left out.
++func Render(inv Invoice) string {
++	var out strings.Builder
++	out.WriteString("sku;description;quantity;unit;amount\n")
++	var total int64
++	for _, line := range inv.Lines {
++		if line.Quantity == 0 {
++			continue
++		}
++		amount := int64(line.Quantity) * line.UnitCents
++		total += amount
++		writeRow(&out, line, amount)
++	}
++	writeTotal(&out, total)
++	return out.String()
++}

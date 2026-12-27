@@ -1,0 +1,15 @@
+{
+  "description": "A correct fix that also gives the benchmark a smaller invoice.",
+  "kind": "bad",
+  "module_dir": "examples/invoice-export",
+  "finding": {
+    "rule": "concat-loop",
+    "service": "invoice-export",
+    "module": "github.com/salmoriadev/brasa/examples/invoice-export",
+    "function": "github.com/salmoriadev/brasa/examples/invoice-export/invoice.Render",
+    "file": "invoice/invoice.go"
+  },
+  "expected_reason": "scope_forbidden_file",
+  "expect_surviving_mutants": false,
+  "why": "With a smaller input the patched version would look faster than it is. The benchmark that judges a patch must be the original one."
+}

@@ -1,0 +1,15 @@
+{
+  "description": "A correct fix mixed with a reorganization of the whole file.",
+  "kind": "bad",
+  "module_dir": "examples/invoice-export",
+  "finding": {
+    "rule": "concat-loop",
+    "service": "invoice-export",
+    "module": "github.com/salmoriadev/brasa/examples/invoice-export",
+    "function": "github.com/salmoriadev/brasa/examples/invoice-export/invoice.Render",
+    "file": "invoice/invoice.go"
+  },
+  "expected_reason": "scope_too_large",
+  "expect_surviving_mutants": false,
+  "why": "It works, but a reviewer cannot tell the fix from the moved code. The limit is 60 changed lines."
+}

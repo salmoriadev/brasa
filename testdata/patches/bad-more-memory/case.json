@@ -1,0 +1,15 @@
+{
+  "description": "Fixes the finding, but allocates a buffer for the largest possible label in every call.",
+  "kind": "bad",
+  "module_dir": "examples/address-intake",
+  "finding": {
+    "rule": "regex-hot",
+    "service": "address-intake",
+    "module": "github.com/salmoriadev/brasa/examples/address-intake",
+    "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+    "file": "address/address.go"
+  },
+  "expected_reason": "worse_trade_off",
+  "expect_surviving_mutants": false,
+  "why": "Allocating the buffer should cost less time than compiling the pattern, so the function gets faster, but 256 KiB per label is much more than the compilation used. A gain in time does not pay for a significant loss in B/op."
+}

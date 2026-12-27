@@ -1,0 +1,15 @@
+{
+  "description": "Builds the document by appending to a byte slice.",
+  "kind": "good",
+  "module_dir": "examples/invoice-export",
+  "finding": {
+    "rule": "concat-loop",
+    "service": "invoice-export",
+    "module": "github.com/salmoriadev/brasa/examples/invoice-export",
+    "function": "github.com/salmoriadev/brasa/examples/invoice-export/invoice.Render",
+    "file": "invoice/invoice.go"
+  },
+  "expected_reason": "accepted",
+  "expect_surviving_mutants": false,
+  "why": "Another idiomatic fix, in the style the file already uses in money. It copies the document once more at the end than strings.Builder does, which is negligible next to a copy per cell."
+}

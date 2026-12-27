@@ -1,0 +1,32 @@
+--- a/invoice/invoice.go
++++ b/invoice/invoice.go
+@@ -24,7 +24,7 @@
+ // the original order, and the total. Lines with quantity zero were cancelled
+ // and are left out.
+ func Render(inv Invoice) string {
+-	out := "sku;description;quantity;unit;amount\n"
++	out := []byte("sku;description;quantity;unit;amount\n")
+ 	var total int64
+ 	for _, line := range inv.Lines {
+ 		if line.Quantity == 0 {
+@@ -35,13 +35,16 @@
+ 		cells := []string{line.SKU, line.Description, strconv.Itoa(line.Quantity), money(line.UnitCents), money(amount)}
+ 		for i, cell := range cells {
+ 			if i > 0 {
+-				out += ";"
++				out = append(out, ';')
+ 			}
+-			out += field(cell)
++			out = append(out, field(cell)...)
+ 		}
+-		out += "\n"
++		out = append(out, '\n')
+ 	}
+-	return out + "total;;;;" + money(total) + "\n"
++	out = append(out, "total;;;;"...)
++	out = append(out, money(total)...)
++	out = append(out, '\n')
++	return string(out)
+ }
+ 
+ // field quotes text that would otherwise be read as more than one cell.
