@@ -2,6 +2,8 @@
 
 O trabalho alterna entre os dois quando o limite de uso de um acaba. O que vale está no **git e no GitHub**, nunca na memória de uma conversa.
 
+Os prompts prontos para a ida e a volta estão em `prompts-passagem.md`.
+
 ## Regra principal
 
 **Só uma ferramenta trabalha por vez.** Antes de trocar, as sessões da outra precisam estar paradas.
