@@ -47,6 +47,7 @@ var base = fstest.MapFS{
 	"internal/route/embed.go":       {Data: []byte("package route\n\n//go:generate a\nvar x int\n")},
 	"internal/route/café.go":        {Data: []byte("package route\n\nvar c = 1\n")},
 	"internal/other/other.go":       {Data: []byte("package other\n\nvar o = 1\n")},
+	"internal/route/lint.go":        {Data: []byte("package route\n\nvar a = f() //nolint:errcheck\n\nvar b = 1\nvar z = 1\n")},
 	"internal/route/constrained.go": {Data: []byte("//go:build linux\n\npackage route\n")},
 }
 
@@ -161,6 +162,14 @@ func TestCheck(t *testing.T) {
 		{"directive moved to another function", edit(t, route, "func Match(s string) bool {\n",
 			"func X() {}\nfunc Match(s string) bool {\n"), verify.ReasonForbiddenDirective},
 		{"changed build constraint", edit(t, "internal/route/constrained.go", "//go:build linux\n", "//go:build ignore\n"), verify.ReasonForbiddenDirective},
+
+		{"build constraint moved below the package clause", edit(t, "internal/route/constrained.go",
+			"//go:build linux\n\npackage route\n", "package route\n\n//go:build linux\n\n"), verify.ReasonForbiddenDirective},
+		{"package clause moved above the constraint", "--- a/internal/route/constrained.go\n+++ b/internal/route/constrained.go\n" +
+			"@@ -1,3 +1,3 @@\n+package route\n //go:build linux\n \n-package route\n", verify.ReasonForbiddenDirective},
+		{"code moved under a linter directive", edit(t, "internal/route/lint.go", "var a = f() //nolint:errcheck\n",
+			"var a = g() //nolint:errcheck\n"), verify.ReasonForbiddenDirective},
+		{"code far from a directive", edit(t, "internal/route/lint.go", "var z = 1\n", "var z = 2\n"), verify.ReasonAccepted},
 
 		{"os/exec", importing(`"os/exec"`), verify.ReasonForbiddenImport},
 		{"net", importing(`"net"`), verify.ReasonForbiddenImport},

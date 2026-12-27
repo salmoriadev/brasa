@@ -209,30 +209,37 @@ func dirOfFile(f finding.Finding, base fs.FS) (string, bool) {
 // the ones that silence linters.
 var directive = regexp.MustCompile(`^//([a-z0-9]+:[a-z0-9]|line |extern |export |[ \t]*\+build)|^/\*line `)
 
-// directives lists each directive with the source line that follows it, because
-// moving code around a directive changes what it applies to.
+// directives lists each directive with its own source line and the line of the
+// next code after it, because moving code around a directive changes what it
+// applies to.
 func directives(src []byte) []string {
 	lines := strings.Split(string(src), "\n")
 	var s scanner.Scanner
-	fset := token.NewFileSet()
-	file := fset.AddFile("", -1, len(src))
+	file := token.NewFileSet().AddFile("", -1, len(src))
 	// Errors are ignored: a file that does not scan does not compile either.
 	s.Init(file, src, func(token.Position, string) {}, scanner.ScanComments)
+	lineAt := func(pos token.Pos) string {
+		// PositionFor ignores //line comments, which could hide the real place.
+		return strings.TrimSpace(lines[file.PositionFor(pos, false).Line-1])
+	}
 	var found []string
+	waiting := 0 // directives at the end of found that have no code after them yet
 	for {
 		pos, tok, lit := s.Scan()
-		if tok == token.EOF {
+		switch {
+		case tok == token.EOF:
 			return found
+		case tok == token.COMMENT:
+			if directive.MatchString(lit) {
+				found = append(found, lineAt(pos)+"\n")
+				waiting++
+			}
+		case tok == token.SEMICOLON && lit == "\n": // inserted by the scanner
+		default:
+			for ; waiting > 0; waiting-- {
+				found[len(found)-waiting] += lineAt(pos)
+			}
 		}
-		if tok != token.COMMENT || !directive.MatchString(lit) {
-			continue
-		}
-		// PositionFor ignores //line comments, which could hide the real place.
-		next := ""
-		if n := file.PositionFor(pos, false).Line; n < len(lines) {
-			next = strings.TrimSpace(lines[n])
-		}
-		found = append(found, strings.TrimSpace(lit)+"\n"+next)
 	}
 }
 
