@@ -19,15 +19,31 @@ import (
 // All returns every rule, in the order they are reported.
 func All() []Rule { return []Rule{RegexHot{}, ConcatLoop{}, GCPressure{}} }
 
-// DefaultThresholds returns PROVISIONAL limits. They were chosen by hand and
-// not measured. Issue 6 calibrates them with the healthy and the defective
-// example services.
+// DefaultThresholds returns limits calibrated on 2026-12-27 with the four example
+// services, from the profiles in testdata/profiles. Observed shares:
+//
+//	                address-intake  invoice-export  product-search  shipping-quote (healthy)
+//	regex-hot, CPU       22.6%            0               0               0
+//	concat-loop, CPU      0              33.0%            0               0
+//	concat-loop, alloc    0              99.5%            0               0
+//	gc-pressure, CPU     17.4%           31.3%           25.1%            3.0%
+//
+// GCShare is 10%: 3.3 times the healthy service and 1.7 times below the lowest
+// real symptom. RegexShare and ConcatShare are 5%, at least 4.5 times below the
+// defects. Nothing was seen between 0 and them, so their margin above healthy
+// code is a judgment: a rare compilation or concatenation is not worth a patch.
+// MinSamples is 200, where a 5% share is still 10 samples; the smallest CPU
+// profile has 678.
+//
+// This is a small basis: four services written for this purpose, one collection
+// each, on macOS and on a busy machine. System calls and thread signals weigh
+// more there than in a Linux container, so shares will be different in one.
 func DefaultThresholds() Thresholds {
 	return Thresholds{
 		MinSamples:  200,
 		RegexShare:  0.05,
 		ConcatShare: 0.05,
-		GCShare:     0.25,
+		GCShare:     0.10,
 	}
 }
 
