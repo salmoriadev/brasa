@@ -371,7 +371,7 @@ func summarize(res verify.Result) string {
 	}
 	if m := res.Mutation; m != nil {
 		if m.Available {
-			_, _ = fmt.Fprintf(&b, "\nMutation (a warning, not a decision): the tests detected %d of %d changes to the patched lines.\n", m.Killed, m.Total)
+			_, _ = fmt.Fprintf(&b, "\nMutation (a warning, not a decision): the tests detected %d of %d changes to the patched lines. %s\n", m.Killed, m.Total, oneLine(m.Detail))
 			for _, s := range m.Survivors {
 				_, _ = fmt.Fprintf(&b, "  not detected: %s:%d %s\n", oneLine(s.File), s.Line, oneLine(s.Description))
 			}
