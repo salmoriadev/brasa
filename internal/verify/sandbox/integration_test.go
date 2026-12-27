@@ -338,6 +338,9 @@ func TestLimitMemory(t *testing.T) {
 			}
 		}
 	}
+	if res := mustRun(t, d, ws, shell("cat /sys/fs/cgroup/memory.max /sys/fs/cgroup/memory.swap.max")); string(res.Stdout) != "134217728\n0\n" {
+		t.Errorf("kernel limits of memory and swap: %q %q", res.Stdout, res.Stderr)
+	}
 	if res := mustRun(t, d, ws, shell("exit 137")); res.OOMKilled || res.ExitCode != 137 {
 		t.Errorf("exit code 137 alone is not out of memory: %+v", res)
 	}
