@@ -345,14 +345,21 @@ func compiled(ctx context.Context, runner Runner, ws Workspace, cmd Command, fai
 // /dev/null. Vet has its own step.
 var compileTests = []string{"go", "test", "-race", "-vet=off", "-c", "-o", "/dev/null", "./..."}
 
-// runTests has no timeout of its own, so that an infinite loop is stopped by the
-// sandbox and reported as such.
-var runTests = []string{"go", "test", "-race", "-vet=off", "-count=1", "-timeout=0", "-json", "./..."}
+// runTests starts from the build cache, which it cannot change: patched code runs
+// in this container. The go command needs to write to its cache, so it gets a
+// tree of links to the entries, in the temporary area that ends with the
+// container. Without the links it would only be slower, so their errors do not
+// matter.
+//
+// The tests have no timeout of their own, so that an infinite loop is stopped by
+// the sandbox and reported as such.
+var runTests = []string{"sh", "-c", "cp -rs " + OutMount + "/" + cacheName + " /tmp/" + cacheName + " 2>/dev/null; " +
+	"exec go test -race -vet=off -count=1 -timeout=0 -json ./..."}
 
 func (g *gate) execTests(ctx context.Context, ws Workspace) (Execution, error) {
 	return g.Sandbox.Run(ctx, ws, Command{
 		Args:    runTests,
-		Env:     []string{cacheEnv}, // read-only here
+		Env:     []string{"GOCACHE=/tmp/" + cacheName},
 		Timeout: orDefault(g.Config.TestTimeout),
 	})
 }
@@ -366,7 +373,7 @@ func (g *gate) originalTests(ctx context.Context) (testRun, error) {
 	if err != nil {
 		return testRun{}, err
 	}
-	run, err := readTests(exec, ReasonTestsFailed, ReasonTestsMissing)
+	run, err := readTests(exec)
 	return run, baseline(err)
 }
 
@@ -378,7 +385,7 @@ func (g *gate) test(ctx context.Context) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	run, err := readTests(exec, ReasonTestsFailed, ReasonTestsMissing)
+	run, err := readTests(exec)
 	if err != nil {
 		return "", err
 	}

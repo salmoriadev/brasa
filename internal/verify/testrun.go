@@ -85,7 +85,9 @@ func parseTestRun(stdout []byte) (testRun, error) {
 		switch e.Action {
 		case "output":
 			// Enough to explain a failure, without keeping everything twice.
-			run.output[id] = clipStart(run.output[id] + e.Output)
+			if len(run.output[id]) < maxDetail {
+				run.output[id] += e.Output
+			}
 		case "run":
 			if started || ended[e.Package] {
 				return run, fmt.Errorf("%s started more than once or after its package ended", id)
@@ -112,8 +114,8 @@ func parseTestRun(stdout []byte) (testRun, error) {
 }
 
 // readTests turns the execution of a test command into a run in which nothing
-// failed. other is the reason for output that cannot be trusted.
-func readTests(exec Execution, failed, other Reason) (testRun, error) {
+// failed. Output that cannot be trusted counts as missing tests.
+func readTests(exec Execution) (testRun, error) {
 	if err := limits(exec); err != nil {
 		return testRun{}, err
 	}
@@ -125,26 +127,29 @@ func readTests(exec Execution, failed, other Reason) (testRun, error) {
 	}
 	switch {
 	case exec.ExitCode != 0 && len(failures) == 0:
-		return testRun{}, reject(failed, "exit code %d: %s", exec.ExitCode, tail(exec))
+		return testRun{}, reject(ReasonTestsFailed, "exit code %d: %s", exec.ExitCode, tail(exec))
 	case len(failures) > 0:
-		return testRun{}, reject(failed, "%s\n%s", list(failures), explain(run, failures))
+		return testRun{}, reject(ReasonTestsFailed, "%s\n%s", list(failures), explain(run, failures, exec))
 	case exec.Truncated:
-		return testRun{}, reject(other, "the test output was cut at the size limit")
+		return testRun{}, reject(ReasonTestsMissing, "the test output was cut at the size limit")
 	case err != nil:
-		return testRun{}, reject(other, "the test output is not reliable: %v", err)
+		return testRun{}, reject(ReasonTestsMissing, "the test output is not reliable: %v", err)
 	}
 	return run, nil
 }
 
-// explain returns the output of the deepest failure, the one with the message.
-func explain(run testRun, failures []testID) string {
-	deepest := failures[0]
-	for _, id := range failures {
-		if strings.Count(id.name, "/") > strings.Count(deepest.name, "/") {
-			deepest = id
-		}
+// explain returns what the failed tests printed. The message of a panic in a
+// subtest can be in the output of its parent. When no test failed, only the
+// package, the go command has the message.
+func explain(run testRun, failures []testID, exec Execution) string {
+	if failures[0].name == "" && len(exec.Stderr) > 0 {
+		return tail(exec)
 	}
-	return strings.TrimSpace(run.output[deepest])
+	var b strings.Builder
+	for _, id := range failures {
+		b.WriteString(run.output[id])
+	}
+	return strings.TrimSpace(b.String())
 }
 
 // absent compares a patched run with the reference. The ones in firm are a

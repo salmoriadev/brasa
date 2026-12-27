@@ -137,15 +137,18 @@ func (f *fake) Environment(context.Context) (Environment, error) {
 
 func (f *fake) Run(_ context.Context, ws Workspace, cmd Command) (Execution, error) {
 	kind := cmd.Args[1]
-	executes := slices.Contains(cmd.Args, "-json")
-	if kind == "test" && !executes {
+	executes := cmd.Args[0] == "sh"
+	switch {
+	case executes:
+		kind = "test"
+	case kind == "test":
 		kind = "compile"
 	}
 	// Only what executes code of the module may not write, and the other way.
 	if cmd.WritableOut == executes {
 		f.t.Errorf("%v: WritableOut = %t", cmd.Args, cmd.WritableOut)
 	}
-	if !slices.Contains(cmd.Env, cacheEnv) || cmd.Timeout <= 0 {
+	if slices.Contains(cmd.Env, cacheEnv) == executes || cmd.Timeout <= 0 {
 		f.t.Errorf("%v: env %v, timeout %v", cmd.Args, cmd.Env, cmd.Timeout)
 	}
 	exec, err := f.call(kind + " " + ws.ID)

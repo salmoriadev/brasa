@@ -45,7 +45,7 @@ func TestForgedOutput(t *testing.T) {
 		{"exit in a test", `func F() { os.Exit(0) }`, ReasonTestsFailed},
 	}
 	original := goTest(t, reference)
-	first, err := readTests(original, ReasonTestsFailed, ReasonTestsMissing)
+	first, err := readTests(original)
 	if err != nil || len(first.with("pass")) != 3 {
 		t.Fatalf("%v, %v", first.outcome, err)
 	}
@@ -95,4 +95,13 @@ func TestB(t *testing.T) { t.Run("s", func(*testing.T) { F() }) }
 		t.Fatal(err)
 	}
 	return Execution{ExitCode: cmd.ProcessState.ExitCode(), Stdout: out}
+}
+
+// The testing package prints the panic of a subtest as output of its parent.
+func TestPanicInSubtestIsExplained(t *testing.T) {
+	calls := `var n int; func F() { if n++; n == 2 { panic("the cause") } }`
+	_, err := readTests(goTest(t, calls))
+	if err == nil || !strings.Contains(err.Error(), "the cause") || !strings.Contains(err.Error(), "x.TestB/s") {
+		t.Errorf("got %v", err)
+	}
 }

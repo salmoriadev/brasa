@@ -10,7 +10,9 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
+	"time"
 	"unicode"
 
 	"github.com/salmoriadev/brasa/internal/verify"
@@ -25,6 +27,8 @@ type fakeGate struct {
 	scope  verify.ScopeDecision
 	report verify.BenchmarkReport
 	err    error
+	// during, when set, runs while the environment is read.
+	during func(context.Context)
 }
 
 func (g *fakeGate) build(verifyOptions) (*verify.Pipeline, error) {
@@ -36,7 +40,10 @@ func (g *fakeGate) workspace(id string, commit string) (verify.Workspace, error)
 	return ws, errors.Join(os.MkdirAll(ws.OutDir, 0o755), os.WriteFile(filepath.Join(ws.Dir, "main.go"), nil, 0o644))
 }
 
-func (g *fakeGate) Environment(context.Context) (verify.Environment, error) {
+func (g *fakeGate) Environment(ctx context.Context) (verify.Environment, error) {
+	if g.during != nil {
+		g.during(ctx)
+	}
 	return verify.Environment{GoVersion: "go1.27", OS: "linux"}, g.err
 }
 
@@ -298,6 +305,26 @@ func TestVerifyAA(t *testing.T) {
 	_ = verifyCommand(t.Context(), in.aa("-aa", "2"), &stdout, &stderr, acceptingGate(t).build)
 	if !strings.Contains(stdout.String(), "2 of 2 runs finished, 2 with a false gain") || strings.Contains(strings.ToLower(stdout.String()), "accepted") {
 		t.Errorf("summary: %s", stdout.String())
+	}
+}
+
+func TestVerifyStopsOnSIGTERM(t *testing.T) {
+	in := newInput(t)
+	gate := acceptingGate(t)
+	gate.during = func(ctx context.Context) {
+		if err := syscall.Kill(os.Getpid(), syscall.SIGTERM); err != nil {
+			t.Error(err)
+		}
+		select {
+		case <-ctx.Done():
+		case <-time.After(10 * time.Second):
+			t.Error("the signal did not stop the work")
+		}
+	}
+	var stdout, stderr bytes.Buffer
+	err := verifyCommand(t.Context(), in.args(), &stdout, &stderr, gate.build)
+	if !errors.Is(err, context.Canceled) || errors.Is(err, errRejected) {
+		t.Errorf("error = %v", err)
 	}
 }
 
