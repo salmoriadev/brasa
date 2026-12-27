@@ -1,0 +1,15 @@
+{
+  "service": "product-search",
+  "collected_at": "2026-12-27T23:14:51Z",
+  "go_version": "go1.27.5",
+  "platform": "darwin/arm64",
+  "machine": "Apple M3 Max, 14 CPUs",
+  "os_release": "Darwin 27.3.0",
+  "load_average_before": "11.02",
+  "gomaxprocs": 2,
+  "cpu_seconds": 5,
+  "warmup_seconds": 2,
+  "workers": 8,
+  "load": "requests=1473 per_second=163",
+  "collected_together": "address-intake invoice-export product-search shipping-quote"
+}

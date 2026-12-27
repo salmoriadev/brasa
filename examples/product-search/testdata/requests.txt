@@ -1,0 +1,6 @@
+GET /products?category=garden&max_price=20000&limit=20
+GET /products?category=books&tag=season-0
+GET /products?tag=brand-7&limit=10
+GET /products?category=home&max_price=5000
+GET /products?category=music&limit=5
+GET /products?tag=season-3&max_price=1500

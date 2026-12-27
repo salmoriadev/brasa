@@ -1,0 +1,6 @@
+GET /invoices/2026-0003
+GET /invoices/2026-0128
+GET /invoices/2026-0254
+GET /invoices/2026-0480
+GET /invoices/2026-0311
+GET /invoices/2026-0066
