@@ -11,5 +11,5 @@
   },
   "expected_reason": "worse_trade_off",
   "expect_surviving_mutants": false,
-  "why": "Allocating the buffer should cost less time than compiling the pattern, so the function gets faster, but 256 KiB per label is much more than the compilation used. A gain in time does not pay for a significant loss in B/op."
+  "why": "Allocating the buffer should cost less time than compiling the pattern, so the function gets faster, but 64 KiB per label is much more than the compilation used. A gain in time does not pay for a significant loss in B/op."
 }

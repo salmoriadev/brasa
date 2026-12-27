@@ -5,7 +5,7 @@
  const states = " AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO "
  
 +// maxLabelSize is the largest label the service accepts.
-+const maxLabelSize = 256 << 10
++const maxLabelSize = 64 << 10
 +
 +// labelPattern matches a complete address. It is safe for concurrent use.
 +var labelPattern = regexp.MustCompile(`(?m)^[ \t]*([^,\n]+),[ \t]*(\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \t]+-[ \t]+([^\n]+))?\s*\n` +
