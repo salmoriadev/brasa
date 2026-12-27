@@ -424,10 +424,18 @@ func comparisons(b *strings.Builder, list []verify.Comparison) {
 			if c.Significant {
 				delta = fmt.Sprintf("%+.2f%%", 100*c.Delta)
 			}
-			_, _ = fmt.Fprintf(w, "%s\t%s\t%.4g\t%.4g\t%s\t%.3f\n", name, oneLine(string(c.Metric)), c.BaseMedian, c.CandidateMedian, delta, c.P)
+			_, _ = fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\t%.2g\n", name, oneLine(string(c.Metric)), number(c.BaseMedian), number(c.CandidateMedian), delta, c.P)
 		}
 	})
 	b.WriteString("* executes the function of the finding; ~ no significant difference\n")
+}
+
+// number avoids the exponent that %g uses for large values.
+func number(v float64) string {
+	if v >= 1000 {
+		return fmt.Sprintf("%.0f", v)
+	}
+	return fmt.Sprintf("%.4g", v)
 }
 
 func table(b *strings.Builder, rows func(io.Writer)) {

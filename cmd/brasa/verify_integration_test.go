@@ -223,17 +223,20 @@ func TestIntegrationVerifyAA(t *testing.T) {
 	}
 }
 
+type beforeBaseline func()
+
+func (f beforeBaseline) Check(p verify.Patch, base fs.FS) verify.ScopeDecision {
+	f()
+	return permissive{}.Check(p, base)
+}
+
 // The checks for containers and files left behind are in verifyForReal.
 func TestIntegrationVerifyInterrupted(t *testing.T) {
 	t.Parallel()
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 	interrupt := func(p *verify.Pipeline) {
-		p.Progress = func(s verify.StepName) {
-			if s == verify.StepBaseline { // compiling, in a container
-				time.AfterFunc(2*time.Second, cancel)
-			}
-		}
+		p.Scope = beforeBaseline(func() { time.AfterFunc(2*time.Second, cancel) }) // a container is compiling by then
 	}
 	out, err := verifyForReal(ctx, t, interrupt, diffTo(t, "[0-9]{5}-?", "[0-9]{5}-"))
 	if !errors.Is(err, context.Canceled) || errors.Is(err, errRejected) || !strings.Contains(out, `"accepted": false`) {

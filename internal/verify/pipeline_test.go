@@ -315,6 +315,21 @@ func TestMutationNeverChangesTheVerdict(t *testing.T) {
 	}
 }
 
+func TestPanicBeforeMutationStillCleansUp(t *testing.T) {
+	f := newFake(t)
+	p := f.pipeline()
+	p.Mutation = fakeMutation{f}
+	p.Progress = func(s StepName) {
+		if s == StepMutation {
+			panic("boom")
+		}
+	}
+	res, err := p.Verify(t.Context(), testSource(), testPatch())
+	if err != nil || !res.Accepted || res.Mutation == nil || res.Mutation.Available || len(f.live) != 0 {
+		t.Errorf("reason %s, error %v, mutation %+v, not cleaned %v", res.Reason, err, res.Mutation, f.live)
+	}
+}
+
 func TestSubtestsWithChangingNames(t *testing.T) {
 	run := func(names ...string) Execution {
 		entries := []string{"run T"}

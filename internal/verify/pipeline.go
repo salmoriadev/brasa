@@ -91,7 +91,9 @@ func (p *Pipeline) Verify(ctx context.Context, src Source, patch Patch) (Result,
 		err = proven(g.result)
 	}
 	if err == nil {
-		g.mutate(ctx)
+		if mutationErr := guard(func() error { g.mutate(ctx); return nil }); mutationErr != nil {
+			g.result.Mutation = &MutationReport{Detail: clip(mutationErr.Error())}
+		}
 	}
 	cleanupErr := g.workspaces.cleanup()
 

@@ -72,7 +72,7 @@ func acceptingGate(t *testing.T) *fakeGate {
 		dir:   t.TempDir(),
 		scope: verify.ScopeDecision{Allowed: true, Reason: verify.ReasonAccepted},
 		report: verify.BenchmarkReport{Reason: verify.ReasonAccepted, Detail: "gain", Comparisons: []verify.Comparison{
-			{Benchmark: "BenchmarkF", Metric: verify.MetricTime, Target: true, BaseMedian: 200, CandidateMedian: 100, Delta: -0.5, P: 0.001, Significant: true},
+			{Benchmark: "BenchmarkF", Metric: verify.MetricTime, Target: true, BaseMedian: 37940, CandidateMedian: 18970, Delta: -0.5, P: 0.001, Significant: true},
 			{Benchmark: "BenchmarkF", Metric: verify.MetricAllocs, Target: true, BaseMedian: 3, CandidateMedian: 3, P: 1},
 		}},
 	}
@@ -211,7 +211,7 @@ func TestVerifySummaryHasTheTable(t *testing.T) {
 	if err := verifyCommand(t.Context(), in.args(), &stdout, &stderr, acceptingGate(t).build); err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"BenchmarkF *  ns/op", "-50.00%", "allocs/op", "~", in.commit, "Mutation: not available"} {
+	for _, want := range []string{"BenchmarkF *  ns/op", "37940", "-50.00%", "allocs/op", "~", in.commit, "Mutation: not available"} {
 		if !strings.Contains(stdout.String(), want) {
 			t.Errorf("no %q in:\n%s", want, stdout.String())
 		}
