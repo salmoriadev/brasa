@@ -1,17 +1,21 @@
 # Estado
 
 - **Com quem está:** Claude
-- **Onda:** 1, a iniciar
+- **Onda:** 1, em andamento
 - **Atualizado em:** 27/12/2026
 
 ## Em andamento
 
 | Issue | Branch | PR | O que falta |
 |---|---|---|---|
+| 2 | `issue-2-example-services` | | Tudo |
+| 3 | `issue-3-profile-rules` | | Tudo |
+| 4 | `issue-4-sandbox-scope` | | Tudo |
+| 5 | `issue-5-bench-comparison` | | Tudo |
 
 ## Próximo passo
 
-Iniciar as sessões das issues 2, 3, 4 e 5.
+Revisar e integrar os PRs das issues 2, 3, 4 e 5. Depois, onda 2.
 
 ## Esperando o Arthur
 
