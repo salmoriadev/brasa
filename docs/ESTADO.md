@@ -1,21 +1,20 @@
 # Estado
 
 - **Com quem está:** Claude
-- **Onda:** 1, em andamento
+- **Onda:** 2, em andamento (a 1 está na `main`)
 - **Atualizado em:** 27/12/2026
 
 ## Em andamento
 
 | Issue | Branch | PR | O que falta |
 |---|---|---|---|
-| 2 | `issue-2-example-services` | | Tudo |
-| 3 | `issue-3-profile-rules` | | Tudo |
-| 4 | `issue-4-sandbox-scope` | | Tudo |
-| 5 | `issue-5-bench-comparison` | | Tudo |
+| 6 | `issue-6-analyze` | | Tudo |
+| 7 | `issue-7-verify` | | Tudo |
+| 8 | `issue-8-patches-mutation` | | Tudo |
 
 ## Próximo passo
 
-Revisar e integrar os PRs das issues 2, 3, 4 e 5. Depois, onda 2.
+Revisar e integrar os PRs das issues 6, 7 e 8. Ligar a mutação da issue 8 no comando da 7. Depois, onda 3, com a máquina livre.
 
 ## Esperando o Arthur
 

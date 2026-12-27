@@ -1,6 +1,6 @@
 # Etapas
 
-**Estado atual:** onda 0 pronta (base e contratos, sem nenhuma função ainda). Próxima: onda 1 de `plano-paralelo.md`.
+**Estado atual:** ondas 0 e 1 prontas: serviços de exemplo, leitor e regras, executor isolado e comparador de benchmark. Ainda falta juntá-los nos comandos (onda 2) e nenhum número oficial foi medido.
 
 As etapas dizem o que precisa funcionar. A ordem do trabalho e a divisão entre sessões estão em `plano-paralelo.md`.
 

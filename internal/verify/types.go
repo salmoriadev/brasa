@@ -223,14 +223,14 @@ type BenchmarkConfig struct {
 }
 
 // DefaultBenchmarkConfig returns the limits of docs/especificacao.md. MaxNoise
-// is a starting point, to be calibrated in the gate validation.
+// comes from a simulation (docs/decisoes.md), chosen before any real measurement.
 func DefaultBenchmarkConfig() BenchmarkConfig {
 	return BenchmarkConfig{
 		Count:     10,
 		BenchTime: "200ms",
 		Alpha:     0.05,
 		MinGain:   0.05,
-		MaxNoise:  0.10,
+		MaxNoise:  0.05,
 		Timeout:   10 * time.Minute,
 	}
 }
