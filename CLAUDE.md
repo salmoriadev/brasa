@@ -11,6 +11,7 @@ Plataforma em Go que coleta perfis de CPU e memória de vários serviços, encon
 | `docs/arquitetura.md` | Componentes, dados, isolamento e ameaças |
 | `docs/etapas.md` | Ordem do trabalho, "pronto quando" e estado atual |
 | `docs/plano-paralelo.md` | Issues, ondas, dono de cada pasta e regras das sessões |
+| `docs/ESTADO.md` e `docs/passagem.md` | Onde o trabalho está e como trocar de ferramenta sem perder nada |
 | `docs/avaliacao.md` | Como cada número é medido |
 | `docs/decisoes.md` | O que já foi decidido e o que está em aberto |
 

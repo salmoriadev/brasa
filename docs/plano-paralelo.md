@@ -31,7 +31,7 @@ Números deste plano, não os do GitHub. Ao criar cada issue, use os números re
 | 6 | 1 | `brasa analyze` end to end | `cmd/brasa/analyze.go` | 2, 3 | Acerta os três defeitos em perfis reais e não acusa o limpo. Saída em texto e JSON |
 | 7 | 2 | `brasa verify` pipeline | `cmd/brasa/verify.go`, `internal/verify/*.go` | 4, 5 | Junta as etapas da trava, com motivo fixo para cada recusa |
 | 8 | 2 | Bad patch suite and mutation signal | `testdata/patches/`, `internal/verify/mutation/` | 2, 4 | Todos os patches ruins e bons de `avaliacao.md` existem, com o motivo esperado. A mutação roda só nas linhas alteradas |
-| 9 | 2 | Gate validation | `docs/results/` | 6, 7, 8 | Patches ruins, patches bons e teste A/A medidos, com os comandos para repetir |
+| 9 | 2 | Gate validation | `docs/results/`, `scripts/` | 6, 7, 8 | Patches ruins, patches bons e teste A/A medidos, com os comandos para repetir |
 | 10 | 3 | Patch proposer: fixed baseline and AI | `internal/propose/`, `cmd/brasa/propose.go` | 9 | O mesmo conjunto de testes para as duas implementações, com teto de gasto |
 | 11 | 3 | Pull request publisher | `internal/github/` | 9 | PR com a tabela de prova, sem duplicar, testado com servidor falso |
 | 12 | 4 | Storage contracts: memory, files and DynamoDB Local | `internal/store/` | 9 | Os mesmos testes passam em todas. Mensagem repetida não duplica achado |
@@ -67,6 +67,7 @@ Se um contrato estiver errado, a sessão para e avisa. Não cria versão própri
 4. Não faz merge, não inicia outras sessões e não muda o plano.
 5. O relatório final diz o que ficou pronto, o que não foi verificado e o que precisa da coordenadora.
 6. Contêineres e clusters levam o número da issue no nome, com portas livres escolhidas na hora. Cada sessão remove apenas o que criou.
+7. Docker só pelo perfil `brasa` do Colima, com `DOCKER_CONTEXT=colima-brasa`. Testes que precisam dele levam a etiqueta de compilação `integration` e rodam com `make test-integration`.
 
 ## Regras da coordenadora
 

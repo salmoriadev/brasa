@@ -1,6 +1,6 @@
 # Etapas
 
-**Estado atual:** nada implementado. Próxima: onda 0 de `plano-paralelo.md`.
+**Estado atual:** onda 0 pronta (base e contratos, sem nenhuma função ainda). Próxima: onda 1 de `plano-paralelo.md`.
 
 As etapas dizem o que precisa funcionar. A ordem do trabalho e a divisão entre sessões estão em `plano-paralelo.md`.
 
