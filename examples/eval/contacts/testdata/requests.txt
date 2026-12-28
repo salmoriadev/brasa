@@ -1,0 +1,3 @@
+GET /closest?name=Carla+Nunez&phone=%2B55+48999990000
+GET /closest?name=Joao+Morera&phone=%2B55+11988887777
+GET /closest?name=Hugo+Estevez&phone=%2B351912345678

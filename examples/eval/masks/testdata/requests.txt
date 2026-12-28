@@ -1,0 +1,3 @@
+GET /count?mask=AA-9999
+GET /count?mask=AA-99999
+GET /count?mask=A99

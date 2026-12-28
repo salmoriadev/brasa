@@ -1,0 +1,3 @@
+GET /taxes/SC/0
+GET /taxes/SP/3
+GET /taxes/SC/5

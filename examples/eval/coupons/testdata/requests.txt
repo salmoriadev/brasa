@@ -1,0 +1,5 @@
+GET /discount/WELCOME-SC0042
+GET /discount/VIP-SP00012345
+GET /discount/APP-RJ123456
+GET /discount/UNKNOWN-1
+GET /discount/BOOKS-MG55555

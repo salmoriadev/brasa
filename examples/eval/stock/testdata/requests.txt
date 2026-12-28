@@ -1,0 +1,3 @@
+GET /low/north
+GET /low/south
+GET /low/west

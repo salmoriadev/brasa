@@ -1,0 +1,3 @@
+GET /slug?title=Dez+ideias+para+a+decoracao+da+casa+com+pouco+dinheiro+e+muita+criatividade+neste+verao+que+chegou+mais+cedo
+GET /slug?title=Guia+completo+para+escolher+uma+bicicleta+usada+sem+errar+na+compra+e+sem+gastar+demais+em+consertos
+GET /slug?title=Receitas+rapidas

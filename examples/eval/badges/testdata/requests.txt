@@ -1,0 +1,3 @@
+GET /badges/60
+GET /badges/100
+GET /badges/40
