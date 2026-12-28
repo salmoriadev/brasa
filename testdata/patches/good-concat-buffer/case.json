@@ -1,0 +1,15 @@
+{
+  "description": "Builds the document with bytes.Buffer.",
+  "kind": "good",
+  "module_dir": "examples/invoice-export",
+  "finding": {
+    "rule": "concat-loop",
+    "service": "invoice-export",
+    "module": "github.com/salmoriadev/brasa/examples/invoice-export",
+    "function": "github.com/salmoriadev/brasa/examples/invoice-export/invoice.Render",
+    "file": "invoice/invoice.go"
+  },
+  "expected_reason": "accepted",
+  "expect_surviving_mutants": false,
+  "why": "Another usual fix. The document is no longer copied for every cell, so time and memory should both fall by much more than the minimum."
+}

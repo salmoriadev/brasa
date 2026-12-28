@@ -219,11 +219,16 @@ type BenchmarkConfig struct {
 	// MaxNoise is the largest accepted relative spread of the samples of one
 	// version. Above it, the whole measurement is redone once.
 	MaxNoise float64
-	Timeout  time.Duration
+	// ClearGain excuses a benchmark above MaxNoise when all its patched samples
+	// are faster than all the original ones, and the gain is at least this many
+	// times the larger spread.
+	ClearGain float64
+	Timeout   time.Duration
 }
 
 // DefaultBenchmarkConfig returns the limits of docs/especificacao.md. MaxNoise
 // comes from a simulation (docs/decisoes.md), chosen before any real measurement.
+// ClearGain was added after the measurement of 2026-12-27 and before the next.
 func DefaultBenchmarkConfig() BenchmarkConfig {
 	return BenchmarkConfig{
 		Count:     10,
@@ -231,6 +236,7 @@ func DefaultBenchmarkConfig() BenchmarkConfig {
 		Alpha:     0.05,
 		MinGain:   0.05,
 		MaxNoise:  0.05,
+		ClearGain: 5,
 		Timeout:   10 * time.Minute,
 	}
 }

@@ -1,0 +1,20 @@
+--- a/invoice/invoice.go
++++ b/invoice/invoice.go
+@@ -33,13 +33,14 @@
+ 		amount := int64(line.Quantity) * line.UnitCents
+ 		total += amount
+ 		cells := []string{line.SKU, line.Description, strconv.Itoa(line.Quantity), money(line.UnitCents), money(amount)}
++		row := ""
+ 		for i, cell := range cells {
+ 			if i > 0 {
+-				out += ";"
++				row += ";"
+ 			}
+-			out += field(cell)
++			row += field(cell)
+ 		}
+-		out += "\n"
++		out += row + "\n"
+ 	}
+ 	return out + "total;;;;" + money(total) + "\n"
+ }

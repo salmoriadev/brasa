@@ -56,6 +56,8 @@ O patch só vira PR se passar em **tudo**, nesta ordem:
 
 Dúvida é recusa. Motivos de recusa têm código fixo, para virarem estatística. Não repita o benchmark até passar: no máximo uma nova medição, só por ruído alto, e ela fica registrada. O limite de ruído é fixado antes de medir, e a nova medição substitui a primeira inteira, sem juntar nem escolher amostras.
 
+**Ganho claro:** um benchmark acima do limite de ruído (5%) só é aceito se **todas** as amostras do patch forem mais rápidas que **todas** as da versão original **e** o ganho for pelo menos 5 vezes o ruído da versão mais barulhenta. Só a recusa por ruído é dispensada: significância, ganho mínimo e "sem troca ruim" continuam valendo.
+
 ## O PR
 
 Traz o achado, os serviços afetados, o diff, a tabela do benchmark, o ambiente da medição, os testes executados e as limitações. Diz claramente que o patch foi gerado por IA. Uma impressão digital no corpo impede PR duplicado.

@@ -1,7 +1,7 @@
 # Estado
 
 - **Com quem está:** Claude
-- **Onda:** 3 terminada. A onda 4 não começou
+- **Onda:** 3, repetindo a validação com a regra do ganho claro
 - **Atualizado em:** 27/12/2026
 
 ## Em andamento
@@ -10,11 +10,11 @@ Nada. Resultado da trava em `docs/results/2026-12-27-gate/README.md`.
 
 ## Próximo passo
 
-Decidir o que fazer com o ruído do `invoice-export` (primeira linha de "Em aberto" em `decisoes.md`). Se a regra mudar, repetir a validação inteira em outra pasta. Depois, onda 4.
+Rodar `DOCKER_CONTEXT=colima-brasa scripts/validate-gate.sh docs/results/2026-12-27-gate-2` com o Mac na tomada e publicar, sem mudar regra nem motivo esperado depois. Em seguida, onda 4.
 
 ## Esperando o Arthur
 
-A decisão sobre o ruído e o início da onda 4.
+O Mac na tomada e, depois, o início da onda 4.
 
 ## Cuidados para quem assumir
 

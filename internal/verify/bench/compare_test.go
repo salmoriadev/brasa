@@ -186,7 +186,7 @@ func TestNoise(t *testing.T) {
 		}
 	})
 	t.Run("still noisy", func(t *testing.T) {
-		f := oneTarget(series{ns: wide}, series{ns: around(10)})
+		f := oneTarget(series{ns: wide}, series{ns: around(55)})
 		report := compare(t, f, newRequest(t))
 		wantReason(t, report, verify.ReasonNoisy)
 		if report.Discarded == nil || f.runs["base"] != 20 || f.runs["patched"] != 20 {
@@ -218,6 +218,42 @@ func TestNoise(t *testing.T) {
 		if report.Discarded == nil {
 			t.Error("the first measurement was lost")
 		}
+	})
+}
+
+func TestClearGain(t *testing.T) {
+	// Spread of 13%: from 90 to 110, with quartiles at 93.25 and 106.75.
+	noisyBase := []float64{90, 91, 93, 94, 97, 103, 106, 107, 109, 110}
+	overlap := around(10)
+	overlap[3] = 95
+	for _, tt := range []struct {
+		name          string
+		base, patched series
+		want          verify.Reason
+	}{
+		{"clear", series{ns: noisyBase}, series{ns: around(10)}, verify.ReasonAccepted},
+		{"separated, but the gain is too close to the noise", series{ns: noisyBase}, series{ns: around(40)}, verify.ReasonNoisy},
+		{"one patched sample overlaps", series{ns: noisyBase}, series{ns: overlap}, verify.ReasonNoisy},
+		{"clearly slower", series{ns: around(10)}, series{ns: noisyBase}, verify.ReasonNoisy},
+		{"identical", series{ns: noisyBase}, series{ns: noisyBase}, verify.ReasonNoisy},
+		{
+			"memory is still judged", series{ns: noisyBase, allocs: constant(5)},
+			series{ns: around(10), allocs: constant(6)}, verify.ReasonWorseTradeOff,
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			report := compare(t, oneTarget(tt.base, tt.patched), newRequest(t))
+			wantReason(t, report, tt.want)
+			if again := report.Discarded != nil; again != (tt.want == verify.ReasonNoisy) {
+				t.Errorf("measured again = %t", again)
+			}
+		})
+	}
+	t.Run("does not excuse another noisy benchmark", func(t *testing.T) {
+		f := oneTarget(series{ns: noisyBase}, series{ns: around(10)})
+		f.names = append(f.names, "BenchmarkOther")
+		f.base["BenchmarkOther"], f.patched["BenchmarkOther"] = series{ns: noisyBase}, series{ns: noisyBase}
+		wantReason(t, compare(t, f, newRequest(t)), verify.ReasonNoisy)
 	})
 }
 

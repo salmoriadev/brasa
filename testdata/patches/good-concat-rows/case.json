@@ -1,0 +1,15 @@
+{
+  "description": "Builds each row apart, so that the document is copied once per row instead of once per cell.",
+  "kind": "good",
+  "module_dir": "examples/invoice-export",
+  "finding": {
+    "rule": "concat-loop",
+    "service": "invoice-export",
+    "module": "github.com/salmoriadev/brasa/examples/invoice-export",
+    "function": "github.com/salmoriadev/brasa/examples/invoice-export/invoice.Render",
+    "file": "invoice/invoice.go"
+  },
+  "expected_reason": "accepted",
+  "expect_surviving_mutants": false,
+  "why": "A partial fix: the document still grows by concatenation, but ten times less often. The gain should be smaller than in the other cases and still far above the minimum. It is here to see how the gate treats a gain that is not extreme in a noisy benchmark."
+}

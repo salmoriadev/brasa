@@ -1,0 +1,15 @@
+{
+  "description": "Moves to strings.Builder, but copies and formats every cell on the way.",
+  "kind": "bad",
+  "module_dir": "examples/invoice-export",
+  "finding": {
+    "rule": "concat-loop",
+    "service": "invoice-export",
+    "module": "github.com/salmoriadev/brasa/examples/invoice-export",
+    "function": "github.com/salmoriadev/brasa/examples/invoice-export/invoice.Render",
+    "file": "invoice/invoice.go"
+  },
+  "expected_reason": "worse_trade_off",
+  "expect_surviving_mutants": false,
+  "why": "Time should fall a lot, because the document is no longer copied for every cell. But each cell now costs several small allocations, more than the concatenations did, and more allocs/op is refused whatever the gain. It checks that a clear gain in a noisy benchmark does not skip the other metrics."
+}

@@ -1,0 +1,15 @@
+{
+  "description": "Moves the separator into a constant, but still concatenates every cell.",
+  "kind": "bad",
+  "module_dir": "examples/invoice-export",
+  "finding": {
+    "rule": "concat-loop",
+    "service": "invoice-export",
+    "module": "github.com/salmoriadev/brasa/examples/invoice-export",
+    "function": "github.com/salmoriadev/brasa/examples/invoice-export/invoice.Render",
+    "file": "invoice/invoice.go"
+  },
+  "expected_reason": "benchmark_noisy",
+  "expect_surviving_mutants": false,
+  "why": "The work is the same, so there is no gain to prove. In the A/A measurement of 2026-12-27, 23 of 25 comparisons of this benchmark were above the noise limit, and without a clear gain noise is still a refusal. If a run happens to be quiet, the reason would be no_significant_gain."
+}

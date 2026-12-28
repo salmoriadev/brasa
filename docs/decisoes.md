@@ -40,12 +40,12 @@
 | 34 | Risco aceito: um patch que forje toda a saída dos testes e saia com 0 não é distinguido no passo de testes | As importações necessárias são recusadas no escopo, e ele ainda teria de forjar o benchmark |
 | 35 | Mutador próprio, e não o Gremlins v0.10.2 | O Gremlins roda os testes ao lado dos próprios arquivos, então o patch poderia alterar o resultado, e não tem o operador que fixa uma condição. Avaliado pela documentação e pelo código, sem executar |
 | 36 | A mutação não vê regra apagada, e os mutantes rodam sem `-race` | Limites conhecidos do aviso. Chamadas a `Grow` não são mutadas, porque sempre sobreviveriam |
+| 37 | Ganho claro dispensa a recusa por ruído: amostras sem nenhum cruzamento e ganho de pelo menos 5 vezes o ruído | A primeira validação recusou ganhos de 96% por ruído de 7,5% a 10%. Entre versões iguais, a separação total de 10 contra 10 a favor do patch tem chance de 1 em 184.756. O fator 5 é julgamento, não medição: afasta ganhos parecidos com o ruído e, como o ganho nunca passa de 100%, não aceita ruído acima de 20%. **A regra nasceu dos dados da primeira validação**, então foi escrita antes da segunda e testada também com cinco patches novos |
 
 ## Em aberto
 
 | Pergunta | Recomendação | Até |
 |---|---|---|
-| O limite de ruído recusa ganhos de 96% no `invoice-export` (`results/2026-12-27-gate`) | Manter 5% para ganhos pequenos e aceitar mais ruído só quando as amostras das duas versões não se cruzam e o ganho é várias vezes maior que o ruído. Escrever a regra antes de medir e repetir a validação inteira | Antes da onda 4 |
 | Nome definitivo | Manter Brasa, após checar conflitos | Etapa 3 |
 | Provedor de IA | API da Anthropic, atrás da interface | Etapa 3 |
 | Licença | Apache-2.0 | Publicação |

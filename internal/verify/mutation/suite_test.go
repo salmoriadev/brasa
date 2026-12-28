@@ -225,6 +225,7 @@ func applyPatch(c patchCase) (map[string][]byte, error) {
 // endless loops and memory never run on the host.
 var hostSafe = []string{
 	"good-regex-package-variable", "good-regex-once-value", "good-concat-builder", "good-concat-append",
+	"good-concat-buffer", "good-concat-join", "good-concat-rows", "bad-concat-more-allocs", "bad-concat-no-change",
 	"bad-does-not-compile", "bad-vet-copies-lock", "bad-breaks-test", "bad-data-race",
 	"bad-no-change", "bad-slower", "bad-more-memory",
 	"bad-untested-behavior", "bad-untested-deletion", "bad-untested-race",

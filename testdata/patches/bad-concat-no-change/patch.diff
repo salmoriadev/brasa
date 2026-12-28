@@ -1,0 +1,21 @@
+--- a/invoice/invoice.go
++++ b/invoice/invoice.go
+@@ -20,6 +20,9 @@
+ 	Lines  []Line
+ }
+ 
++// separator goes between two cells.
++const separator = ";"
++
+ // Render writes inv as semicolon-separated text: a header, one row per line in
+ // the original order, and the total. Lines with quantity zero were cancelled
+ // and are left out.
+@@ -35,7 +38,7 @@
+ 		cells := []string{line.SKU, line.Description, strconv.Itoa(line.Quantity), money(line.UnitCents), money(amount)}
+ 		for i, cell := range cells {
+ 			if i > 0 {
+-				out += ";"
++				out += separator
+ 			}
+ 			out += field(cell)
+ 		}

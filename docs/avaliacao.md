@@ -7,7 +7,7 @@ As metas abaixo são hipóteses. Só o que for medido entra no README, com data,
 | Acha os problemas certos? | 12 serviços com defeito plantado e 5 limpos | Pelo menos 10 de 12, no máximo 1 alarme falso |
 | Funciona fora do laboratório? | 2 ou 3 projetos abertos em Go, sem abrir PR neles | Relatar acertos e erros |
 | O benchmark se engana? | A/A: a mesma versão contra ela mesma, 50 vezes (25 em cada serviço com patch) | Nenhuma aprovação. Zero em 50 ainda permite uma taxa real de até cerca de 6% (95% de confiança), e isso é dito junto do número |
-| A trava funciona? | Patches ruins de propósito | Todos com o resultado escrito antes. 18 dos 21 devem ser recusados, pelo motivo certo; os outros 3 são limites conhecidos (abaixo) |
+| A trava funciona? | Patches ruins de propósito | Todos com o resultado escrito antes. 20 dos 23 devem ser recusados, pelo motivo certo; os outros 3 são limites conhecidos (abaixo) |
 | A trava é rígida demais? | Patches bons conhecidos | Informar quantos foram recusados |
 | A IA vale a pena? | IA contra patch fixo, nos mesmos casos | Publicar os dois, mesmo se a IA perder |
 | Quanto custa? | Tokens, tempo e valor por PR aprovado | Informar |

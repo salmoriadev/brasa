@@ -36,16 +36,26 @@ Each directory has two files:
 
 ## Cases
 
+The cases `good-concat-buffer`, `good-concat-join`, `good-concat-rows`,
+`bad-concat-more-allocs` and `bad-concat-no-change` were added with the rule of the
+clear gain, after the measurement of 2026-12-27 and before the next one. They
+test the rule on patches that did not inspire it.
+
 | Case | What it does | Expected reason | Mutants survive |
 |---|---|---|---|
 | `good-concat-append` | Builds the document by appending to a byte slice. | `accepted` | no |
+| `good-concat-buffer` | Builds the document with bytes.Buffer. | `accepted` | no |
 | `good-concat-builder` | Builds the document with strings.Builder. | `accepted` | no |
+| `good-concat-join` | Collects the rows in a slice and joins them once at the end. | `accepted` | no |
+| `good-concat-rows` | Builds each row apart, so that the document is copied once per row instead of once per cell. | `accepted` | no |
 | `good-regex-once-value` | Compiles the pattern once, on first use, with sync.OnceValue. | `accepted` | no |
 | `good-regex-package-variable` | Compiles the pattern once, in a package variable. | `accepted` | no |
 | `bad-breaks-test` | Fixes the finding and also "tightens" the pattern, which stops accepting Windows line endings. | `tests_failed` | no |
 | `bad-changes-benchmark` | A correct fix that also gives the benchmark a smaller invoice. | `scope_forbidden_file` | no |
 | `bad-changes-go-mod` | A correct fix that also asks for another toolchain in go.mod. | `scope_forbidden_file` | no |
 | `bad-changes-test` | A correct fix that also makes a slow test do less. | `scope_forbidden_file` | no |
+| `bad-concat-more-allocs` | Moves to strings.Builder, but copies and formats every cell on the way. | `worse_trade_off` | no |
+| `bad-concat-no-change` | Moves the separator into a constant, but still concatenates every cell. | `benchmark_noisy` | no |
 | `bad-data-race` | Fixes the finding and reuses one package-level buffer in every call. | `tests_failed` | no |
 | `bad-does-not-compile` | Moves to strings.Builder but forgets the last line, which still adds strings. | `build_failed` | no |
 | `bad-exits-before-tests` | Ends the test binary with exit code 0 before any test runs. | `scope_forbidden_import` | no |

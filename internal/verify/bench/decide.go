@@ -94,20 +94,28 @@ func quantile(sorted []float64, q float64) float64 {
 }
 
 // noisy lists the benchmarks whose time spreads more than limit in either
-// version. All benchmarks count, not only the targets: noise in another one
-// can hide a regression.
-func noisy(comparisons []verify.Comparison, limit float64) []string {
+// version, except the ones with a clear gain. All benchmarks count, not only the
+// targets: noise in another one can hide a regression.
+func noisy(comparisons []verify.Comparison, limit, clearGain float64) []string {
 	var found []string
 	for _, c := range comparisons {
 		if c.Metric != verify.MetricTime {
 			continue
 		}
 		base, candidate := spread(c.Base), spread(c.Candidate)
-		if max(base, candidate) > limit {
+		if widest := max(base, candidate); widest > limit && !clearlyFaster(c, clearGain*widest) {
 			found = append(found, fmt.Sprintf("%s (original %.1f%%, patched %.1f%%)", c.Benchmark, 100*base, 100*candidate))
 		}
 	}
 	return found
+}
+
+// clearlyFaster says that every candidate sample is below every base sample and
+// that the median fell by at least gain. With ten samples of two identical
+// versions, a separation in this direction has a chance of 1 in 184,756. A gain
+// is never above 1, so no spread above 1/ClearGain is excused.
+func clearlyFaster(c verify.Comparison, gain float64) bool {
+	return slices.Max(c.Candidate) < slices.Min(c.Base) && -c.Delta >= gain
 }
 
 // worse says a metric got significantly worse. The test only says that the

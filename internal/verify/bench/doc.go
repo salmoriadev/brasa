@@ -41,6 +41,12 @@
 // is kept in Discarded. Nothing else causes a new measurement, and samples are
 // never merged or picked.
 //
+// A benchmark above MaxNoise is excused when its gain is clear: every patched
+// sample is faster than every original one, and the gain is at least ClearGain
+// times the larger spread. Noise that small cannot explain such a gain. Only the
+// refusal by noise is excused: every rule of the decision still applies. A clear
+// loss is not excused, because it ends in a refusal anyway.
+//
 // # Decision
 //
 // Samples are compared with the two-sided Mann-Whitney U test of benchmath, the

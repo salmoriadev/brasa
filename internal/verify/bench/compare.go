@@ -110,6 +110,8 @@ func validate(req verify.BenchmarkRequest) (string, error) {
 		return "", fmt.Errorf("invalid benchmark configuration: minimum gain %v is not between 0 and 1", cfg.MinGain)
 	case !(cfg.MaxNoise > 0) || math.IsInf(cfg.MaxNoise, 0):
 		return "", fmt.Errorf("invalid benchmark configuration: maximum noise %v is not positive", cfg.MaxNoise)
+	case !(cfg.ClearGain >= 1) || math.IsInf(cfg.ClearGain, 0):
+		return "", fmt.Errorf("invalid benchmark configuration: clear gain %v is not at least 1", cfg.ClearGain)
 	case cfg.Timeout <= 0:
 		return "", fmt.Errorf("invalid benchmark configuration: timeout %v is not positive", cfg.Timeout)
 	}
@@ -370,7 +372,7 @@ func (s *session) sampleCandidate(ctx context.Context) (output, error) {
 
 func (s *session) judge(comparisons []verify.Comparison) verify.BenchmarkReport {
 	report := verify.BenchmarkReport{Comparisons: comparisons}
-	if found := noisy(comparisons, s.req.Config.MaxNoise); len(found) > 0 {
+	if found := noisy(comparisons, s.req.Config.MaxNoise, s.req.Config.ClearGain); len(found) > 0 {
 		report.Reason = verify.ReasonNoisy
 		report.Detail = fmt.Sprintf("spread above %.1f%%: %s", 100*s.req.Config.MaxNoise, strings.Join(found, ", "))
 		return report

@@ -67,7 +67,11 @@ func TestSimulatedFalseAcceptance(t *testing.T) {
 		{5, 0.03, 0.10},
 		{1, 0.06, 0.10},
 		{5, 0.06, 0.10},
-		{1, 0.06, 0.05}, // a stricter limit, to help calibrate it
+		{1, 0.06, 0.05}, // the default limit, from here on
+		{5, 0.06, 0.05},
+		{1, 0.10, 0.05},
+		{5, 0.10, 0.05},
+		{1, 0.20, 0.05},
 	} {
 		t.Run(fmt.Sprintf("%d benchmarks, noise %v, limit %v", tt.benchmarks, tt.deviation, tt.maxNoise), func(t *testing.T) {
 			t.Parallel()
@@ -95,6 +99,9 @@ func TestSimulatedDetection(t *testing.T) {
 		{0.90, 1, 0.03, 0.10, 0}, // reported only: near the limits of the rule
 		{0.80, 1, 0.06, 0.10, 0},
 		{0.80, 1, 0.03, 0.05, 0},
+		{0.20, 1, 0.06, 0.05, 95}, // a clear gain in a noisy benchmark
+		{0.04, 1, 0.10, 0.05, 80},
+		{0.50, 1, 0.10, 0.05, 0},
 	} {
 		t.Run(fmt.Sprintf("time x%v, %d benchmarks, noise %v, limit %v", tt.factor, tt.benchmarks, tt.deviation, tt.maxNoise), func(t *testing.T) {
 			t.Parallel()
