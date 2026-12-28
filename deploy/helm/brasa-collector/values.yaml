@@ -1,0 +1,42 @@
+image:
+  repository: brasa-collector
+  tag: "" # the appVersion of the chart when empty
+  pullPolicy: IfNotPresent
+
+# One replica collects and the others wait to take over.
+replicas: 2
+
+# Namespaces to search. Empty means all of them, and needs a ClusterRole. With a
+# list, the collector can only list pods in those namespaces.
+namespaces: []
+
+collector:
+  interval: 5m
+  spread: 1m
+  concurrency: 8
+  cpuDuration: 5s
+
+# The worst profile found that the limits of the fetcher accept took 325 MB to
+# parse, and one is parsed at a time. goMemLimit makes the garbage of one be
+# collected before the next: keep it below the memory limit.
+goMemLimit: 400MiB
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: "1"
+    memory: 512Mi
+
+networkPolicy:
+  enabled: true
+  # Ports the collector may reach on pods. A service that sets another one in
+  # the "brasa/port" annotation needs it here too.
+  pprofPorts: [6060]
+  # Where the Kubernetes API is. Narrow the block to the addresses of the
+  # cluster: with the default, these ports are open to any address.
+  apiServer:
+    cidr: 0.0.0.0/0
+    ports: [443, 6443]
+  # More egress rules, such as the ones of the storage and of the DNS.
+  extraEgress: []

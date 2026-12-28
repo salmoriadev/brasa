@@ -1,0 +1,73 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ include "collector.name" . }}
+  namespace: {{ .Release.Namespace }}
+  labels: {{- include "collector.labels" . | nindent 4 }}
+---
+# The Lease of the election, only in the namespace of the collector. RBAC cannot
+# limit "create" by name, because the object does not exist yet.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "collector.name" . }}-lease
+  namespace: {{ .Release.Namespace }}
+  labels: {{- include "collector.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [coordination.k8s.io]
+    resources: [leases]
+    verbs: [create]
+  - apiGroups: [coordination.k8s.io]
+    resources: [leases]
+    resourceNames: [{{ include "collector.name" . }}]
+    verbs: [get, update]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "collector.name" . }}-lease
+  namespace: {{ .Release.Namespace }}
+  labels: {{- include "collector.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "collector.name" . }}-lease
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "collector.name" . }}
+    namespace: {{ .Release.Namespace }}
+{{- /* Listing pods: everywhere, or only in the chosen namespaces. */}}
+{{- $scope := ternary (list "") .Values.namespaces (empty .Values.namespaces) }}
+{{- range $namespace := $scope }}
+{{- $prefix := ternary "" "Cluster" (ne $namespace "") }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: {{ $prefix }}Role
+metadata:
+  name: {{ $.Release.Namespace }}-{{ include "collector.name" $ }}-pods
+  {{- with $namespace }}
+  namespace: {{ . }}
+  {{- end }}
+  labels: {{- include "collector.labels" $ | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: {{ $prefix }}RoleBinding
+metadata:
+  name: {{ $.Release.Namespace }}-{{ include "collector.name" $ }}-pods
+  {{- with $namespace }}
+  namespace: {{ . }}
+  {{- end }}
+  labels: {{- include "collector.labels" $ | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: {{ $prefix }}Role
+  name: {{ $.Release.Namespace }}-{{ include "collector.name" $ }}-pods
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "collector.name" $ }}
+    namespace: {{ $.Release.Namespace }}
+{{- end }}

@@ -1,0 +1,7 @@
+apiVersion: v2
+name: brasa-collector
+description: Takes short CPU and heap profiles from one pod of each service that opted in.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+kubeVersion: ">=1.29.0-0"

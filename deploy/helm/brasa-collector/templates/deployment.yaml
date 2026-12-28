@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "collector.name" . }}
+  namespace: {{ .Release.Namespace }}
+  labels: {{- include "collector.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicas }}
+  selector:
+    matchLabels: {{- include "collector.selector" . | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "collector.labels" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "collector.name" . }}
+      # Time to stop the work and release the Lease.
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels: {{- include "collector.selector" . | nindent 20 }}
+      containers:
+        - name: collector
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            - -interval={{ .Values.collector.interval }}
+            - -spread={{ .Values.collector.spread }}
+            - -concurrency={{ .Values.collector.concurrency }}
+            - -cpu-duration={{ .Values.collector.cpuDuration }}
+            - -lease={{ include "collector.name" . }}
+            {{- with .Values.namespaces }}
+            - -namespaces={{ join "," . }}
+            {{- end }}
+          env:
+            - name: GOMEMLIMIT
+              value: {{ .Values.goMemLimit }}
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources: {{- toYaml .Values.resources | nindent 12 }}

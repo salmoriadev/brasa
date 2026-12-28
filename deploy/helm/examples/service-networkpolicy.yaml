@@ -1,0 +1,32 @@
+# Example for the owner of a service: only the collector reaches the profiling
+# port. Copy it to the namespace of the service and change the names and ports.
+#
+# pprof shows function names and the command line of the process, so its port must
+# be separate from the public one and never have a Service or Ingress.
+# This only works in a cluster whose network plugin enforces NetworkPolicy.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: shipping-quote
+  namespace: shop
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: shipping-quote
+  policyTypes: [Ingress]
+  ingress:
+    # The public port, for everyone, as before.
+    - ports:
+        - protocol: TCP
+          port: 8080
+    # The profiling port, only for the collector in the namespace "brasa".
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: brasa
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: brasa-collector
+      ports:
+        - protocol: TCP
+          port: 6060
