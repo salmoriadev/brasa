@@ -70,8 +70,8 @@ type StepName string
 
 // Steps, in execution order. Mutation never rejects a patch for now.
 const (
-	StepScope     StepName = "scope"
 	StepPrepare   StepName = "prepare"
+	StepScope     StepName = "scope"
 	StepBaseline  StepName = "baseline"
 	StepBuild     StepName = "build"
 	StepVet       StepName = "vet"

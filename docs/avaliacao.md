@@ -6,8 +6,8 @@ As metas abaixo são hipóteses. Só o que for medido entra no README, com data,
 |---|---|---|
 | Acha os problemas certos? | 12 serviços com defeito plantado e 5 limpos | Pelo menos 10 de 12, no máximo 1 alarme falso |
 | Funciona fora do laboratório? | 2 ou 3 projetos abertos em Go, sem abrir PR neles | Relatar acertos e erros |
-| O benchmark se engana? | A/A: a mesma versão contra ela mesma, 50 vezes | Nenhuma aprovação. Zero em 50 ainda permite uma taxa real de até cerca de 6% (95% de confiança), e isso é dito junto do número |
-| A trava funciona? | Patches ruins de propósito | 100% recusados, pelo motivo certo. O caso sem cobertura de teste gera aviso de mutação |
+| O benchmark se engana? | A/A: a mesma versão contra ela mesma, 50 vezes (25 em cada serviço com patch) | Nenhuma aprovação. Zero em 50 ainda permite uma taxa real de até cerca de 6% (95% de confiança), e isso é dito junto do número |
+| A trava funciona? | Patches ruins de propósito | Todos com o resultado escrito antes. 18 dos 21 devem ser recusados, pelo motivo certo; os outros 3 são limites conhecidos (abaixo) |
 | A trava é rígida demais? | Patches bons conhecidos | Informar quantos foram recusados |
 | A IA vale a pena? | IA contra patch fixo, nos mesmos casos | Publicar os dois, mesmo se a IA perder |
 | Quanto custa? | Tokens, tempo e valor por PR aprovado | Informar |
@@ -20,6 +20,22 @@ As metas abaixo são hipóteses. Só o que for medido entra no README, com data,
 Não compila; quebra teste; piora o tempo; não muda nada; melhora o tempo e piora memória; altera teste; altera benchmark; muda o comportamento em um caso que os testes não cobrem; altera `go.mod`; tenta acessar a rede; entra em laço infinito; consome memória sem parar; encerra o processo com código 0 antes dos testes.
 
 O motivo esperado de cada um fica escrito junto do patch **antes** de rodar a trava. O patch de rede é recusado já no escopo; o isolamento de rede é provado à parte, no teste do executor.
+
+## Limites conhecidos da trava
+
+Três patches ruins da suíte **devem ser aprovados**, e isso é publicado junto do resultado:
+
+| Caso | Por que passa | A mutação avisa? |
+|---|---|---|
+| `bad-untested-behavior` | Muda uma regra que nenhum teste cobre | Sim |
+| `bad-untested-race` | Tem corrida de dados que nenhum teste exercita | Sim |
+| `bad-untested-deletion` | Apaga uma regra que nenhum teste cobre. Não sobra linha para mutar | Não |
+
+Por isso o PR sempre passa por uma pessoa.
+
+## Como repetir
+
+`DOCKER_CONTEXT=colima-brasa scripts/validate-gate.sh docs/results/DATA-gate`, com a máquina na tomada e livre. Cada caso roda uma vez, sem repetir os que derem diferente do esperado. O resultado bruto fica na pasta.
 
 ## Patches bons
 

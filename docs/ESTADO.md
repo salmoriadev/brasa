@@ -1,24 +1,22 @@
 # Estado
 
 - **Com quem está:** Claude
-- **Onda:** 2, em andamento (a 1 está na `main`)
+- **Onda:** 3, pronta para medir (0, 1 e 2 estão na `main`)
 - **Atualizado em:** 27/12/2026
 
 ## Em andamento
 
 | Issue | Branch | PR | O que falta |
 |---|---|---|---|
-| 6 | `issue-6-analyze` | | Tudo |
-| 7 | `issue-7-verify` | | Tudo |
-| 8 | `issue-8-patches-mutation` | | Tudo |
+| 9 | `main` | | Rodar `scripts/validate-gate.sh` e publicar em `docs/results/` |
 
 ## Próximo passo
 
-Revisar e integrar os PRs das issues 6, 7 e 8. Ligar a mutação da issue 8 no comando da 7. Depois, onda 3, com a máquina livre.
+Medir com o Mac na tomada e sem programas pesados: `DOCKER_CONTEXT=colima-brasa scripts/validate-gate.sh docs/results/2026-12-27-gate`. Leva cerca de uma hora. Não mudar motivos esperados nem limites depois de ver o resultado.
 
 ## Esperando o Arthur
 
-Nada.
+Ligar o Mac na tomada. No fim da onda 3, decidir sobre a onda 4.
 
 ## Cuidados para quem assumir
 

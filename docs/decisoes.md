@@ -31,6 +31,15 @@
 | 25 | A impressão digital usa a pilha só entre a chamada cara e a função a corrigir | Trocar o roteador HTTP não cria achado novo |
 | 26 | Em perfil de memória, `concat-loop` compara a linha que alocou com o código-fonte | O Go esconde `runtime.concatstring*` nesse perfil |
 | 27 | Sem correção para vários benchmarks | Corrigir esconderia pioras. O custo é recusar alguns patches bons por acaso |
+| 28 | Limites das regras: 5% para `regex-hot` e `concat-loop`, 10% para `gc-pressure` | Calibrados com quatro serviços de exemplo no macOS. O serviço limpo ficou em 3,0% de GC e o menor sintoma real em 17,4%. Base pequena: rever com perfis de Linux |
+| 29 | `brasa analyze` exige `-service` | Sem o nome, achados do processo inteiro de serviços diferentes teriam a mesma impressão digital |
+| 30 | `brasa verify` só sai com código 0 para patch aprovado; recusa sai com 3 | Nenhum script confunde falha do verificador com aprovação |
+| 31 | Se a versão original também falha no build, no `vet` ou nos testes, o motivo é `baseline_unreliable` | A culpa não é do patch, e sem referência não há decisão |
+| 32 | Subteste cujo nome muda a cada execução é comparado por quantidade | Só vale se uma segunda execução da versão original também não tiver o nome |
+| 33 | O cache de build passa da versão original para a corrigida, nunca o contrário, e só comandos que não executam o patch escrevem nele | Poupa a recompilação sem deixar um patch alterar o binário da outra versão |
+| 34 | Risco aceito: um patch que forje toda a saída dos testes e saia com 0 não é distinguido no passo de testes | As importações necessárias são recusadas no escopo, e ele ainda teria de forjar o benchmark |
+| 35 | Mutador próprio, e não o Gremlins v0.10.2 | O Gremlins roda os testes ao lado dos próprios arquivos, então o patch poderia alterar o resultado, e não tem o operador que fixa uma condição. Avaliado pela documentação e pelo código, sem executar |
+| 36 | A mutação não vê regra apagada, e os mutantes rodam sem `-race` | Limites conhecidos do aviso. Chamadas a `Grow` não são mutadas, porque sempre sobreviveriam |
 
 ## Em aberto
 
@@ -40,6 +49,6 @@
 | Provedor de IA | API da Anthropic, atrás da interface | Etapa 3 |
 | Licença | Apache-2.0 | Publicação |
 | `kind` ou `k3d` | `k3d`, por usar k3s como na AWS | Etapa 4 |
-| Limites das regras | Calibrar com medição | Etapa 1 |
+| Limites das regras em Linux | Recalibrar com perfis de contêiner | Etapa 4 |
 | Dois programas do mesmo módulo com `main.handler` têm a mesma impressão digital | Incluir a pasta do pacote principal | Etapa 6 |
 | Isolamento além de contêiner | Só se rodar código de terceiros | Etapa 6 |
