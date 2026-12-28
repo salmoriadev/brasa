@@ -20,7 +20,7 @@ serviços Go no Kubernetes
 ## Pastas sugeridas
 
 ```text
-cmd/brasa/            linha de comando: analyze, verify, propose
+cmd/brasa/            linha de comando: analyze, verify, propose, publish
 cmd/collector/        a partir da etapa 4
 cmd/analyzer/         a partir da etapa 4
 internal/profile/     leitura e normalização de pprof
@@ -49,17 +49,17 @@ As implementações de uma interface passam pelo mesmo conjunto de testes. O pat
 
 ## Dados no DynamoDB
 
-Ponto de partida, a confirmar na etapa 4:
+Uma tabela, com um índice que tem chaves próprias:
 
-| Item | PK | SK |
-|---|---|---|
-| Achado | `FINDING#<impressão>` | `META` |
-| Ocorrência | `FINDING#<impressão>` | `SERVICE#<serviço>` |
-| Tentativa de patch | `FINDING#<impressão>` | `ATTEMPT#<ulid>` |
-| Perfil processado | `PROFILE#<sha256>` | `META`, com expiração |
+| Item | PK | SK | Chave no índice |
+|---|---|---|---|
+| Achado | `FINDING#<impressão>` | `META` | `STATE#<estado>#<parte>` |
+| Ocorrência | `FINDING#<impressão>` | `SERVICE#<serviço>` | `SERVICE#<serviço>` |
+| Tentativa de patch | `FINDING#<impressão>` | `ATTEMPT#<id>` | Fora do índice |
+| Coleta processada | `COLLECTION#<id>` | `META`, com expiração | Fora do índice |
 
-- Um índice invertido (SK, PK) responde "achados deste serviço".
-- A ordenação por desperdício precisa de outro índice. Evite uma partição única quente.
+- O índice responde "achados deste serviço" e "achados neste estado". Cada estado se divide em 8 partes, para não criar uma partição quente.
+- A ordenação por desperdício ainda não existe. Ela precisa de outro índice.
 - Escrita condicional garante que mensagem repetida não duplique achado.
 - **Estados:** `open → proposing → verifying → pr_open`, `rejected` ou `failed`. A passagem usa condição sobre o estado anterior e prazo de posse, para outro processo retomar se o dono cair.
 

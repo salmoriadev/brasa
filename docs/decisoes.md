@@ -46,6 +46,12 @@
 | 40 | `client-go` e SDK da AWS entram como dependências | Eleição de líder e assinatura de requisições são difíceis de acertar à mão |
 | 41 | A posse de um achado tem um código que muda a cada aquisição | Um processo que ficou parado e voltou não consegue alterar o trabalho de quem assumiu |
 | 42 | O PR parte do commit medido, e é recusado se a branch principal mudou os mesmos arquivos | O que foi medido é exatamente o que é publicado |
+| 43 | `brasa propose` propõe e verifica; `brasa publish` abre o PR, em outro processo | A credencial do GitHub nunca está no processo que testa o patch, e uma pessoa pode ler o resultado entre os dois |
+| 44 | `brasa propose` sai com 3 quando a IA recusa, responde errado ou não tem correção, e com 1 quando o provedor falha ou o orçamento acaba | Não ter patch é resultado e entra na estatística. Falha do provedor, não |
+| 45 | Modelo padrão `gemini-3.8-flash`, com teto de 3 chamadas e US$ 0,25 por execução. Outro modelo exige informar os preços | Está na cota gratuita. O preço usado é o que vale a partir de 01/01/2027, então antes disso o custo registrado sai maior que o real |
+| 46 | PR fechado ou mesclado conta como existente | Uma pessoa já decidiu. O Brasa não insiste, e só uma pessoa reabre |
+| 47 | Branch do Brasa com outro conteúdo e sem PR é erro, nunca sobrescrita | Pode ter trabalho de alguém. Uma pessoa precisa apagá-la |
+| 48 | Gravar uma coleta não é uma transação única: ocorrência, achado e, por último, a marca de coleta feita | Um achado de toda a frota faria os serviços disputarem o mesmo item. Se cair no meio, a mensagem repetida completa o resto |
 
 ## Em aberto
 
