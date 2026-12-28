@@ -1,0 +1,32 @@
+A/A measurement: the original version against itself, no patch.
+25 of 25 runs finished, 0 with a false gain.
+
+finding  concat-loop in github.com/salmoriadev/brasa/examples/invoice-export/invoice.Render
+commit   adc9db11b1a1e6065035d750a105bca4d424a0ec
+machine  go1.27.5 linux/arm64, Apple, CPUs 0-1, 2048 MB
+
+run 1   26.3s  benchmark_noisy  measured twice
+run 2   16.0s  benchmark_noisy  measured twice
+run 3   16.1s  benchmark_noisy  measured twice
+run 4   16.0s  benchmark_noisy  measured twice
+run 5   16.0s  benchmark_noisy  measured twice
+run 6   16.1s  benchmark_noisy  measured twice
+run 7   16.2s  benchmark_noisy  measured twice
+run 8   16.2s  benchmark_noisy  measured twice
+run 9   16.0s  benchmark_noisy  measured twice
+run 10  16.1s  benchmark_noisy  measured twice
+run 11  16.1s  benchmark_noisy  measured twice
+run 12  16.2s  benchmark_noisy  measured twice
+run 13  16.0s  benchmark_noisy  measured twice
+run 14  16.1s  benchmark_noisy  measured twice
+run 15  16.1s  benchmark_noisy  measured twice
+run 16  16.5s  benchmark_noisy  measured twice
+run 17  17.8s  benchmark_noisy  measured twice
+run 18  20.9s  benchmark_noisy  measured twice
+run 19  46.8s  benchmark_noisy  measured twice
+run 20  53.0s  benchmark_noisy  measured twice
+run 21  33.3s  benchmark_noisy  measured twice
+run 22  21.2s  benchmark_noisy  measured twice
+run 23  18.5s  benchmark_noisy  measured twice
+run 24  17.7s  benchmark_noisy  measured twice
+run 25  17.0s  benchmark_noisy  measured twice

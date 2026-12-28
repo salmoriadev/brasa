@@ -46,6 +46,7 @@
 
 | Pergunta | Recomendação | Até |
 |---|---|---|
+| Por que o benchmark do `invoice-export` varia tanto | Investigar o coletor de lixo. Até lá, ganho pequeno nesse serviço é recusado | Etapa 6 |
 | Nome definitivo | Manter Brasa, após checar conflitos | Etapa 3 |
 | Provedor de IA | API da Anthropic, atrás da interface | Etapa 3 |
 | Licença | Apache-2.0 | Publicação |

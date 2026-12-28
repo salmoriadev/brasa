@@ -1,6 +1,6 @@
 # Etapas
 
-**Estado atual:** ondas 0 a 3 prontas. A trava recusou os 18 patches ruins que devia, pelo motivo certo, e não aprovou nada falso em 50 comparações A/A, mas recusou 1 de 4 patches bons por ruído do benchmark. Ver `results/2026-12-27-gate/README.md`.
+**Estado atual:** ondas 0 a 3 prontas. Na segunda validação, a trava recusou os 20 patches ruins que devia, pelo motivo certo, aprovou os 7 bons e não aprovou nada falso em 50 comparações A/A. Um dos serviços continua com benchmark ruidoso. Ver `results/2026-12-27-gate-2/README.md`.
 
 As etapas dizem o que precisa funcionar. A ordem do trabalho e a divisão entre sessões estão em `plano-paralelo.md`.
 

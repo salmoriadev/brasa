@@ -1,0 +1,5456 @@
+{
+  "mode": "aa",
+  "finding": {
+    "rule": "concat-loop",
+    "service": "invoice-export",
+    "module": "github.com/salmoriadev/brasa/examples/invoice-export",
+    "function": "github.com/salmoriadev/brasa/examples/invoice-export/invoice.Render",
+    "file": "invoice/invoice.go",
+    "fingerprint": "",
+    "resource": "",
+    "share": 0,
+    "samples": 0
+  },
+  "requested": 25,
+  "runs": [
+    {
+      "outcome": "benchmark_noisy",
+      "detail": "spread above 5.0%: BenchmarkRender (original 11.6%, patched 10.8%)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            516020,
+            609986,
+            571115,
+            590201,
+            558255,
+            647873,
+            631541,
+            559577,
+            632604,
+            639366
+          ],
+          "candidate": [
+            547494,
+            610438,
+            519824,
+            600343,
+            622478,
+            609712,
+            574269,
+            518488,
+            641009,
+            660360
+          ],
+          "base_median": 600093.5,
+          "candidate_median": 605027.5,
+          "delta": 0.00822205206355343,
+          "p": 0.9117971811470266,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            5531041,
+            5531049,
+            5531042,
+            5531051,
+            5531053,
+            5531047,
+            5531046,
+            5531052,
+            5531048,
+            5531050
+          ],
+          "candidate": [
+            5531058,
+            5531052,
+            5531042,
+            5531056,
+            5531046,
+            5531058,
+            5531046,
+            5531047,
+            5531048,
+            5531063
+          ],
+          "base_median": 5531048.5,
+          "candidate_median": 5531050,
+          "delta": 2.7119632019137056e-7,
+          "p": 0.34042737448310206,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "candidate": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "base_median": 1892,
+          "candidate_median": 1892,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "discarded": {
+        "outcome": "benchmark_noisy",
+        "detail": "spread above 5.0%: BenchmarkRender (original 2.6%, patched 9.2%)",
+        "comparisons": [
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "ns/op",
+            "target": true,
+            "base": [
+              640065,
+              588718,
+              637440,
+              647117,
+              626154,
+              643558,
+              626598,
+              640527,
+              650856,
+              619845
+            ],
+            "candidate": [
+              586702,
+              508374,
+              532492,
+              607088,
+              616910,
+              549835,
+              603561,
+              676993,
+              594672,
+              628381
+            ],
+            "base_median": 638752.5,
+            "candidate_median": 599116.5,
+            "delta": -0.06205220331818662,
+            "p": 0.014689644720604475,
+            "significant": true
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "B/op",
+            "target": true,
+            "base": [
+              5531060,
+              5531043,
+              5531046,
+              5531058,
+              5531048,
+              5531061,
+              5531057,
+              5531058,
+              5531061,
+              5531058
+            ],
+            "candidate": [
+              5531045,
+              5531044,
+              5531043,
+              5531053,
+              5531056,
+              5531045,
+              5531058,
+              5531063,
+              5531047,
+              5531051
+            ],
+            "base_median": 5531058,
+            "candidate_median": 5531049,
+            "delta": -0.0000016271751263501486,
+            "p": 0.1361038342462491,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "allocs/op",
+            "target": true,
+            "base": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "candidate": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "base_median": 1892,
+            "candidate_median": 1892,
+            "delta": 0,
+            "p": 1,
+            "significant": false
+          }
+        ]
+      },
+      "duration_ns": 26304985333
+    },
+    {
+      "outcome": "benchmark_noisy",
+      "detail": "spread above 5.0%: BenchmarkRender (original 9.7%, patched 8.3%)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            594835,
+            579242,
+            525334,
+            633102,
+            629044,
+            562821,
+            654452,
+            519933,
+            611952,
+            594180
+          ],
+          "candidate": [
+            663632,
+            571680,
+            631004,
+            519477,
+            657630,
+            639850,
+            628936,
+            625583,
+            548965,
+            628463
+          ],
+          "base_median": 594507.5,
+          "candidate_median": 628699.5,
+          "delta": 0.05751315164232579,
+          "p": 0.35268137435320107,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            5531046,
+            5531045,
+            5531051,
+            5531054,
+            5531061,
+            5531064,
+            5531057,
+            5531050,
+            5531045,
+            5531056
+          ],
+          "candidate": [
+            5531050,
+            5531044,
+            5531056,
+            5531045,
+            5531055,
+            5531048,
+            5531046,
+            5531057,
+            5531062,
+            5531055
+          ],
+          "base_median": 5531052.5,
+          "candidate_median": 5531052.5,
+          "delta": 0,
+          "p": 0.724036025893611,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "candidate": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "base_median": 1892,
+          "candidate_median": 1892,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "discarded": {
+        "outcome": "benchmark_noisy",
+        "detail": "spread above 5.0%: BenchmarkRender (original 5.5%, patched 6.6%)",
+        "comparisons": [
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "ns/op",
+            "target": true,
+            "base": [
+              598221,
+              670950,
+              630575,
+              624128,
+              640563,
+              521029,
+              650191,
+              621031,
+              647142,
+              607902
+            ],
+            "candidate": [
+              587425,
+              519595,
+              628135,
+              581397,
+              619946,
+              635285,
+              649142,
+              623977,
+              662693,
+              606604
+            ],
+            "base_median": 627351.5,
+            "candidate_median": 621961.5,
+            "delta": -0.008591674683172033,
+            "p": 0.4358721773582456,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "B/op",
+            "target": true,
+            "base": [
+              5531041,
+              5531055,
+              5531054,
+              5531047,
+              5531056,
+              5531044,
+              5531047,
+              5531048,
+              5531046,
+              5531053
+            ],
+            "candidate": [
+              5531047,
+              5531051,
+              5531053,
+              5531045,
+              5531053,
+              5531053,
+              5531051,
+              5531050,
+              5531058,
+              5531045
+            ],
+            "base_median": 5531047.5,
+            "candidate_median": 5531051,
+            "delta": 6.327915281870206e-7,
+            "p": 0.6968001039208469,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "allocs/op",
+            "target": true,
+            "base": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "candidate": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "base_median": 1892,
+            "candidate_median": 1892,
+            "delta": 0,
+            "p": 1,
+            "significant": false
+          }
+        ]
+      },
+      "duration_ns": 15989739334
+    },
+    {
+      "outcome": "benchmark_noisy",
+      "detail": "spread above 5.0%: BenchmarkRender (original 7.7%, patched 9.5%)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            626804,
+            602732,
+            617319,
+            667668,
+            554990,
+            634736,
+            653404,
+            567170,
+            589948,
+            642906
+          ],
+          "candidate": [
+            557225,
+            657279,
+            714546,
+            635532,
+            663146,
+            743894,
+            666323,
+            617530,
+            600034,
+            549209
+          ],
+          "base_median": 622061.5,
+          "candidate_median": 646405.5,
+          "delta": 0.03913439426809086,
+          "p": 0.35268137435320107,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            5531057,
+            5531061,
+            5531046,
+            5531065,
+            5531059,
+            5531053,
+            5531051,
+            5531061,
+            5531048,
+            5531049
+          ],
+          "candidate": [
+            5531058,
+            5531055,
+            5531042,
+            5531050,
+            5531066,
+            5531055,
+            5531049,
+            5531039,
+            5531048,
+            5531064
+          ],
+          "base_median": 5531055,
+          "candidate_median": 5531052.5,
+          "delta": -4.5199333581025683e-7,
+          "p": 0.5649072289939163,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "candidate": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "base_median": 1892,
+          "candidate_median": 1892,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "discarded": {
+        "outcome": "benchmark_noisy",
+        "detail": "spread above 5.0%: BenchmarkRender (original 10.7%, patched 6.8%)",
+        "comparisons": [
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "ns/op",
+            "target": true,
+            "base": [
+              589602,
+              559977,
+              547087,
+              684376,
+              620075,
+              582520,
+              628570,
+              536414,
+              680744,
+              630965
+            ],
+            "candidate": [
+              606371,
+              638724,
+              669827,
+              615806,
+              565823,
+              640268,
+              597777,
+              553754,
+              650908,
+              599469
+            ],
+            "base_median": 604838.5,
+            "candidate_median": 611088.5,
+            "delta": 0.010333336915556797,
+            "p": 0.6305289138106478,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "B/op",
+            "target": true,
+            "base": [
+              5531045,
+              5531040,
+              5531049,
+              5531056,
+              5531050,
+              5531045,
+              5531061,
+              5531063,
+              5531064,
+              5531049
+            ],
+            "candidate": [
+              5531049,
+              5531048,
+              5531049,
+              5531060,
+              5531053,
+              5531059,
+              5531045,
+              5531049,
+              5531057,
+              5531049
+            ],
+            "base_median": 5531049.5,
+            "candidate_median": 5531049,
+            "delta": -9.039875705325002e-8,
+            "p": 0.897573015220074,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "allocs/op",
+            "target": true,
+            "base": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "candidate": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "base_median": 1892,
+            "candidate_median": 1892,
+            "delta": 0,
+            "p": 1,
+            "significant": false
+          }
+        ]
+      },
+      "duration_ns": 16144719458
+    },
+    {
+      "outcome": "benchmark_noisy",
+      "detail": "spread above 5.0%: BenchmarkRender (original 9.3%, patched 10.5%)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            605525,
+            595588,
+            509749,
+            640094,
+            598758,
+            666999,
+            596850,
+            527847,
+            672264,
+            569644
+          ],
+          "candidate": [
+            613217,
+            577292,
+            640900,
+            606456,
+            520855,
+            629203,
+            559002,
+            657940,
+            523754,
+            621951
+          ],
+          "base_median": 597804,
+          "candidate_median": 609836.5,
+          "delta": 0.020127834541087044,
+          "p": 0.9705124596765466,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            5531050,
+            5531045,
+            5531041,
+            5531064,
+            5531056,
+            5531040,
+            5531031,
+            5531053,
+            5531060,
+            5531051
+          ],
+          "candidate": [
+            5531057,
+            5531045,
+            5531059,
+            5531045,
+            5531047,
+            5531049,
+            5531054,
+            5531053,
+            5531048,
+            5531062
+          ],
+          "base_median": 5531050.5,
+          "candidate_median": 5531051,
+          "delta": 9.039874070938243e-8,
+          "p": 0.5915261209378856,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "candidate": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "base_median": 1892,
+          "candidate_median": 1892,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "discarded": {
+        "outcome": "benchmark_noisy",
+        "detail": "spread above 5.0%: BenchmarkRender (original 8.6%, patched 18.7%)",
+        "comparisons": [
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "ns/op",
+            "target": true,
+            "base": [
+              542956,
+              598340,
+              553003,
+              663442,
+              611150,
+              616078,
+              603016,
+              571519,
+              601596,
+              530398
+            ],
+            "candidate": [
+              667362,
+              694694,
+              672263,
+              535097,
+              540818,
+              585369,
+              648896,
+              545182,
+              589299,
+              575726
+            ],
+            "base_median": 599968,
+            "candidate_median": 587334,
+            "delta": -0.021057789748786603,
+            "p": 0.7393643508194594,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "B/op",
+            "target": true,
+            "base": [
+              5531064,
+              5531053,
+              5531054,
+              5531047,
+              5531047,
+              5531047,
+              5531052,
+              5531045,
+              5531053,
+              5531053
+            ],
+            "candidate": [
+              5531053,
+              5531056,
+              5531049,
+              5531052,
+              5531060,
+              5531048,
+              5531050,
+              5531044,
+              5531044,
+              5531048
+            ],
+            "base_median": 5531052.5,
+            "candidate_median": 5531049.5,
+            "delta": -5.423922481299897e-7,
+            "p": 0.724220052393427,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "allocs/op",
+            "target": true,
+            "base": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "candidate": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "base_median": 1892,
+            "candidate_median": 1892,
+            "delta": 0,
+            "p": 1,
+            "significant": false
+          }
+        ]
+      },
+      "duration_ns": 16040771125
+    },
+    {
+      "outcome": "benchmark_noisy",
+      "detail": "spread above 5.0%: BenchmarkRender (original 9.7%, patched 8.9%)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            556408,
+            612550,
+            671545,
+            542014,
+            540113,
+            620191,
+            623998,
+            606685,
+            587215,
+            635522
+          ],
+          "candidate": [
+            633621,
+            625551,
+            571771,
+            558874,
+            617278,
+            641109,
+            555260,
+            661915,
+            656798,
+            630390
+          ],
+          "base_median": 609617.5,
+          "candidate_median": 627970.5,
+          "delta": 0.030105763039938976,
+          "p": 0.27986100586719787,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            5531046,
+            5531054,
+            5531050,
+            5531052,
+            5531059,
+            5531060,
+            5531048,
+            5531034,
+            5531049,
+            5531053
+          ],
+          "candidate": [
+            5531049,
+            5531048,
+            5531046,
+            5531055,
+            5531071,
+            5531054,
+            5531049,
+            5531056,
+            5531049,
+            5531054
+          ],
+          "base_median": 5531051,
+          "candidate_median": 5531051.5,
+          "delta": 9.039873253745084e-8,
+          "p": 0.6963671003918682,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "candidate": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "base_median": 1892,
+          "candidate_median": 1892,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "discarded": {
+        "outcome": "benchmark_noisy",
+        "detail": "spread above 5.0%: BenchmarkRender (original 10.7%, patched 5.7%)",
+        "comparisons": [
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "ns/op",
+            "target": true,
+            "base": [
+              629903,
+              641616,
+              520192,
+              509768,
+              627262,
+              548984,
+              632456,
+              613212,
+              615788,
+              690100
+            ],
+            "candidate": [
+              609808,
+              558184,
+              621403,
+              582889,
+              673684,
+              587836,
+              647620,
+              608364,
+              596130,
+              548822
+            ],
+            "base_median": 621525,
+            "candidate_median": 602247,
+            "delta": -0.03101725594304332,
+            "p": 0.6305289138106478,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "B/op",
+            "target": true,
+            "base": [
+              5531059,
+              5531048,
+              5531046,
+              5531070,
+              5531052,
+              5531050,
+              5531056,
+              5531050,
+              5531056,
+              5531030
+            ],
+            "candidate": [
+              5531057,
+              5531051,
+              5531056,
+              5531050,
+              5531052,
+              5531064,
+              5531064,
+              5531048,
+              5531051,
+              5531052
+            ],
+            "base_median": 5531051,
+            "candidate_median": 5531052,
+            "delta": 1.807974650749017e-7,
+            "p": 0.44494360129035054,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "allocs/op",
+            "target": true,
+            "base": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "candidate": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "base_median": 1892,
+            "candidate_median": 1892,
+            "delta": 0,
+            "p": 1,
+            "significant": false
+          }
+        ]
+      },
+      "duration_ns": 16037605083
+    },
+    {
+      "outcome": "benchmark_noisy",
+      "detail": "spread above 5.0%: BenchmarkRender (original 14.5%, patched 4.0%)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            518991,
+            629190,
+            639872,
+            579221,
+            572131,
+            530081,
+            539706,
+            527923,
+            601339,
+            620876
+          ],
+          "candidate": [
+            601356,
+            629595,
+            583295,
+            628202,
+            624246,
+            614448,
+            553867,
+            631547,
+            616302,
+            645163
+          ],
+          "base_median": 575676,
+          "candidate_median": 620274,
+          "delta": 0.07747066057990953,
+          "p": 0.06301283855463423,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            5531060,
+            5531050,
+            5531046,
+            5531046,
+            5531060,
+            5531043,
+            5531047,
+            5531062,
+            5531047,
+            5531051
+          ],
+          "candidate": [
+            5531045,
+            5531043,
+            5531044,
+            5531060,
+            5531050,
+            5531048,
+            5531047,
+            5531046,
+            5531051,
+            5531053
+          ],
+          "base_median": 5531048.5,
+          "candidate_median": 5531047.5,
+          "delta": -1.8079754679424707e-7,
+          "p": 0.4904630972742428,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "candidate": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "base_median": 1892,
+          "candidate_median": 1892,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "discarded": {
+        "outcome": "benchmark_noisy",
+        "detail": "spread above 5.0%: BenchmarkRender (original 3.4%, patched 15.8%)",
+        "comparisons": [
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "ns/op",
+            "target": true,
+            "base": [
+              605323,
+              581783,
+              613076,
+              612897,
+              591768,
+              616919,
+              567669,
+              630662,
+              687021,
+              613135
+            ],
+            "candidate": [
+              603707,
+              630647,
+              593426,
+              696183,
+              551639,
+              658290,
+              514445,
+              526493,
+              519448,
+              617048
+            ],
+            "base_median": 612986.5,
+            "candidate_median": 598566.5,
+            "delta": -0.02352417222891532,
+            "p": 0.5288488601182102,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "B/op",
+            "target": true,
+            "base": [
+              5531048,
+              5531046,
+              5531048,
+              5531060,
+              5531047,
+              5531053,
+              5531046,
+              5531062,
+              5531052,
+              5531045
+            ],
+            "candidate": [
+              5531046,
+              5531049,
+              5531049,
+              5531043,
+              5531068,
+              5531058,
+              5531042,
+              5531047,
+              5531044,
+              5531046
+            ],
+            "base_median": 5531048,
+            "candidate_median": 5531046.5,
+            "delta": -2.711963447071875e-7,
+            "p": 0.3593929290523718,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "allocs/op",
+            "target": true,
+            "base": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "candidate": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "base_median": 1892,
+            "candidate_median": 1892,
+            "delta": 0,
+            "p": 1,
+            "significant": false
+          }
+        ]
+      },
+      "duration_ns": 16076391834
+    },
+    {
+      "outcome": "benchmark_noisy",
+      "detail": "spread above 5.0%: BenchmarkRender (original 9.1%, patched 11.3%)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            545620,
+            561343,
+            611789,
+            638738,
+            562853,
+            634560,
+            558690,
+            541107,
+            576800,
+            609396
+          ],
+          "candidate": [
+            548122,
+            637384,
+            619830,
+            534327,
+            579599,
+            615032,
+            639074,
+            634884,
+            561736,
+            568264
+          ],
+          "base_median": 569826.5,
+          "candidate_median": 597315.5,
+          "delta": 0.048240999672707396,
+          "p": 0.4358721773582456,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            5531053,
+            5531056,
+            5531051,
+            5531054,
+            5531058,
+            5531046,
+            5531060,
+            5531051,
+            5531045,
+            5531045
+          ],
+          "candidate": [
+            5531049,
+            5531049,
+            5531041,
+            5531047,
+            5531055,
+            5531045,
+            5531051,
+            5531053,
+            5531053,
+            5531058
+          ],
+          "base_median": 5531052,
+          "candidate_median": 5531050,
+          "delta": -3.6159486477436844e-7,
+          "p": 0.49034402130377364,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "candidate": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "base_median": 1892,
+          "candidate_median": 1892,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "discarded": {
+        "outcome": "benchmark_noisy",
+        "detail": "spread above 5.0%: BenchmarkRender (original 6.1%, patched 8.2%)",
+        "comparisons": [
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "ns/op",
+            "target": true,
+            "base": [
+              504866,
+              608964,
+              615062,
+              598713,
+              577380,
+              586591,
+              668025,
+              578272,
+              567905,
+              645753
+            ],
+            "candidate": [
+              601411,
+              576355,
+              670609,
+              623997,
+              635793,
+              635685,
+              578929,
+              551936,
+              623887,
+              637635
+            ],
+            "base_median": 592652,
+            "candidate_median": 623942,
+            "delta": 0.0527965821426402,
+            "p": 0.35268137435320107,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "B/op",
+            "target": true,
+            "base": [
+              5531048,
+              5531063,
+              5531046,
+              5531044,
+              5531045,
+              5531049,
+              5531061,
+              5531048,
+              5531049,
+              5531044
+            ],
+            "candidate": [
+              5531046,
+              5531045,
+              5531044,
+              5531047,
+              5531043,
+              5531052,
+              5531058,
+              5531055,
+              5531048,
+              5531064
+            ],
+            "base_median": 5531048,
+            "candidate_median": 5531047.5,
+            "delta": -9.03987815690625e-8,
+            "p": 1,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "allocs/op",
+            "target": true,
+            "base": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "candidate": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "base_median": 1892,
+            "candidate_median": 1892,
+            "delta": 0,
+            "p": 1,
+            "significant": false
+          }
+        ]
+      },
+      "duration_ns": 16205405292
+    },
+    {
+      "outcome": "benchmark_noisy",
+      "detail": "spread above 5.0%: BenchmarkRender (original 8.8%, patched 3.0%)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            589513,
+            646801,
+            587870,
+            651482,
+            703303,
+            605889,
+            686846,
+            589775,
+            640543,
+            641187
+          ],
+          "candidate": [
+            589472,
+            607759,
+            611931,
+            653419,
+            672927,
+            560192,
+            617469,
+            622216,
+            603526,
+            623241
+          ],
+          "base_median": 640865,
+          "candidate_median": 614700,
+          "delta": -0.04082763140442995,
+          "p": 0.4812509471952198,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            5531050,
+            5531049,
+            5531056,
+            5531050,
+            5531048,
+            5531053,
+            5531044,
+            5531045,
+            5531053,
+            5531058
+          ],
+          "candidate": [
+            5531046,
+            5531051,
+            5531058,
+            5531055,
+            5531053,
+            5531061,
+            5531048,
+            5531050,
+            5531057,
+            5531061
+          ],
+          "base_median": 5531050,
+          "candidate_median": 5531054,
+          "delta": 7.231899910505238e-7,
+          "p": 0.15832774037108402,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "candidate": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "base_median": 1892,
+          "candidate_median": 1892,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "discarded": {
+        "outcome": "benchmark_noisy",
+        "detail": "spread above 5.0%: BenchmarkRender (original 4.4%, patched 12.4%)",
+        "comparisons": [
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "ns/op",
+            "target": true,
+            "base": [
+              554759,
+              663675,
+              607931,
+              625163,
+              641757,
+              628834,
+              644468,
+              620188,
+              539119,
+              629428
+            ],
+            "candidate": [
+              636754,
+              557976,
+              629325,
+              651068,
+              602547,
+              614194,
+              564556,
+              522990,
+              741051,
+              552663
+            ],
+            "base_median": 626998.5,
+            "candidate_median": 608370.5,
+            "delta": -0.029709799943700026,
+            "p": 0.578741691744788,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "B/op",
+            "target": true,
+            "base": [
+              5531057,
+              5531051,
+              5531042,
+              5531055,
+              5531065,
+              5531060,
+              5531045,
+              5531045,
+              5531045,
+              5531056
+            ],
+            "candidate": [
+              5531044,
+              5531060,
+              5531058,
+              5531068,
+              5531055,
+              5531056,
+              5531055,
+              5531043,
+              5531043,
+              5531057
+            ],
+            "base_median": 5531053,
+            "candidate_median": 5531055.5,
+            "delta": 4.519934992486964e-7,
+            "p": 0.7518348524540475,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "allocs/op",
+            "target": true,
+            "base": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "candidate": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "base_median": 1892,
+            "candidate_median": 1892,
+            "delta": 0,
+            "p": 1,
+            "significant": false
+          }
+        ]
+      },
+      "duration_ns": 16212085250
+    },
+    {
+      "outcome": "benchmark_noisy",
+      "detail": "spread above 5.0%: BenchmarkRender (original 11.6%, patched 13.1%)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            609512,
+            553218,
+            630830,
+            637691,
+            604386,
+            672977,
+            527470,
+            561251,
+            539301,
+            610137
+          ],
+          "candidate": [
+            617791,
+            630621,
+            672557,
+            544155,
+            555501,
+            519533,
+            621551,
+            596183,
+            546526,
+            655677
+          ],
+          "base_median": 606949,
+          "candidate_median": 606987,
+          "delta": 0.00006260822573231029,
+          "p": 1,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            5531045,
+            5531052,
+            5531061,
+            5531055,
+            5531054,
+            5531043,
+            5531044,
+            5531049,
+            5531055,
+            5531054
+          ],
+          "candidate": [
+            5531050,
+            5531050,
+            5531030,
+            5531058,
+            5531047,
+            5531043,
+            5531047,
+            5531038,
+            5531058,
+            5531051
+          ],
+          "base_median": 5531053,
+          "candidate_median": 5531048.5,
+          "delta": -8.135882986476535e-7,
+          "p": 0.3225443287362792,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "candidate": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "base_median": 1892,
+          "candidate_median": 1892,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "discarded": {
+        "outcome": "benchmark_noisy",
+        "detail": "spread above 5.0%: BenchmarkRender (original 6.7%, patched 10.9%)",
+        "comparisons": [
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "ns/op",
+            "target": true,
+            "base": [
+              529249,
+              598985,
+              590722,
+              530875,
+              635598,
+              613748,
+              682016,
+              629754,
+              591588,
+              632054
+            ],
+            "candidate": [
+              628996,
+              616149,
+              599495,
+              557354,
+              571861,
+              570522,
+              648580,
+              544128,
+              547274,
+              626980
+            ],
+            "base_median": 606366.5,
+            "candidate_median": 585678,
+            "delta": -0.03411880438645604,
+            "p": 0.578741691744788,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "B/op",
+            "target": true,
+            "base": [
+              5531049,
+              5531045,
+              5531056,
+              5531052,
+              5531060,
+              5531043,
+              5531057,
+              5531051,
+              5531046,
+              5531046
+            ],
+            "candidate": [
+              5531049,
+              5531056,
+              5531046,
+              5531059,
+              5531047,
+              5531049,
+              5531055,
+              5531057,
+              5531048,
+              5531065
+            ],
+            "base_median": 5531050,
+            "candidate_median": 5531052,
+            "delta": 3.615949955252619e-7,
+            "p": 0.3808699040897183,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "allocs/op",
+            "target": true,
+            "base": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "candidate": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "base_median": 1892,
+            "candidate_median": 1892,
+            "delta": 0,
+            "p": 1,
+            "significant": false
+          }
+        ]
+      },
+      "duration_ns": 15999860084
+    },
+    {
+      "outcome": "benchmark_noisy",
+      "detail": "spread above 5.0%: BenchmarkRender (original 2.0%, patched 11.4%)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            614527,
+            535160,
+            616439,
+            602950,
+            606890,
+            588275,
+            612516,
+            611635,
+            610183,
+            598798
+          ],
+          "candidate": [
+            615602,
+            689484,
+            545549,
+            544327,
+            555906,
+            691801,
+            609205,
+            617529,
+            520540,
+            603286
+          ],
+          "base_median": 608536.5,
+          "candidate_median": 606245.5,
+          "delta": -0.003764770067202214,
+          "p": 0.9705124596765466,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            5531047,
+            5531055,
+            5531053,
+            5531048,
+            5531050,
+            5531046,
+            5531057,
+            5531051,
+            5531050,
+            5531045
+          ],
+          "candidate": [
+            5531033,
+            5531051,
+            5531046,
+            5531047,
+            5531049,
+            5531051,
+            5531047,
+            5531050,
+            5531043,
+            5531048
+          ],
+          "base_median": 5531050,
+          "candidate_median": 5531047.5,
+          "delta": -4.519937444065774e-7,
+          "p": 0.18160168005369243,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "candidate": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "base_median": 1892,
+          "candidate_median": 1892,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "discarded": {
+        "outcome": "benchmark_noisy",
+        "detail": "spread above 5.0%: BenchmarkRender (original 6.1%, patched 7.0%)",
+        "comparisons": [
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "ns/op",
+            "target": true,
+            "base": [
+              596303,
+              617367,
+              617881,
+              607594,
+              629995,
+              629631,
+              552702,
+              509853,
+              601002,
+              575931
+            ],
+            "candidate": [
+              617626,
+              616046,
+              588900,
+              637615,
+              601632,
+              515474,
+              628247,
+              551892,
+              647095,
+              655173
+            ],
+            "base_median": 604298,
+            "candidate_median": 616836,
+            "delta": 0.020748041529179313,
+            "p": 0.4358721773582456,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "B/op",
+            "target": true,
+            "base": [
+              5531045,
+              5531053,
+              5531050,
+              5531048,
+              5531048,
+              5531063,
+              5531051,
+              5531043,
+              5531050,
+              5531043
+            ],
+            "candidate": [
+              5531048,
+              5531045,
+              5531048,
+              5531046,
+              5531058,
+              5531046,
+              5531057,
+              5531059,
+              5531041,
+              5531043
+            ],
+            "base_median": 5531049,
+            "candidate_median": 5531047,
+            "delta": -3.6159506090074414e-7,
+            "p": 0.6955443936868085,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "allocs/op",
+            "target": true,
+            "base": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "candidate": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "base_median": 1892,
+            "candidate_median": 1892,
+            "delta": 0,
+            "p": 1,
+            "significant": false
+          }
+        ]
+      },
+      "duration_ns": 16133824500
+    },
+    {
+      "outcome": "benchmark_noisy",
+      "detail": "spread above 5.0%: BenchmarkRender (original 8.0%, patched 7.9%)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            623021,
+            578140,
+            616823,
+            641228,
+            568531,
+            617600,
+            598627,
+            571661,
+            635969,
+            537028
+          ],
+          "candidate": [
+            545256,
+            617177,
+            604084,
+            528948,
+            607138,
+            560850,
+            615664,
+            582403,
+            587357,
+            636777
+          ],
+          "base_median": 607725,
+          "candidate_median": 595720.5,
+          "delta": -0.019753177835369617,
+          "p": 0.4812509471952198,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            5531058,
+            5531046,
+            5531057,
+            5531049,
+            5531050,
+            5531046,
+            5531050,
+            5531053,
+            5531049,
+            5531045
+          ],
+          "candidate": [
+            5531041,
+            5531045,
+            5531047,
+            5531060,
+            5531058,
+            5531047,
+            5531044,
+            5531045,
+            5531055,
+            5531049
+          ],
+          "base_median": 5531049.5,
+          "candidate_median": 5531047,
+          "delta": -4.519937852662501e-7,
+          "p": 0.40197882612743296,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "candidate": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "base_median": 1892,
+          "candidate_median": 1892,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "discarded": {
+        "outcome": "benchmark_noisy",
+        "detail": "spread above 5.0%: BenchmarkRender (original 9.5%, patched 6.9%)",
+        "comparisons": [
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "ns/op",
+            "target": true,
+            "base": [
+              628313,
+              557719,
+              616728,
+              606371,
+              555610,
+              547540,
+              625612,
+              628888,
+              640966,
+              663199
+            ],
+            "candidate": [
+              572809,
+              614188,
+              510131,
+              621426,
+              625809,
+              621161,
+              517800,
+              590590,
+              614483,
+              601379
+            ],
+            "base_median": 621170,
+            "candidate_median": 607783.5,
+            "delta": -0.02155046122639535,
+            "p": 0.21756262313537858,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "B/op",
+            "target": true,
+            "base": [
+              5531048,
+              5531062,
+              5531052,
+              5531046,
+              5531058,
+              5531043,
+              5531044,
+              5531054,
+              5531045,
+              5531048
+            ],
+            "candidate": [
+              5531033,
+              5531057,
+              5531031,
+              5531048,
+              5531064,
+              5531052,
+              5531042,
+              5531055,
+              5531055,
+              5531054
+            ],
+            "base_median": 5531048,
+            "candidate_median": 5531053,
+            "delta": 9.03987815690625e-7,
+            "p": 0.8378510034856784,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "allocs/op",
+            "target": true,
+            "base": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "candidate": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "base_median": 1892,
+            "candidate_median": 1892,
+            "delta": 0,
+            "p": 1,
+            "significant": false
+          }
+        ]
+      },
+      "duration_ns": 16059248250
+    },
+    {
+      "outcome": "benchmark_noisy",
+      "detail": "spread above 5.0%: BenchmarkRender (original 10.3%, patched 9.6%)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            618329,
+            560427,
+            596374,
+            537968,
+            553625,
+            550370,
+            646028,
+            646876,
+            563317,
+            559460
+          ],
+          "candidate": [
+            659262,
+            552454,
+            535844,
+            589148,
+            536426,
+            609232,
+            647385,
+            548159,
+            557440,
+            587012
+          ],
+          "base_median": 561872,
+          "candidate_median": 572226,
+          "delta": 0.018427684597203633,
+          "p": 0.7393643508194594,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            5531047,
+            5531054,
+            5531045,
+            5531041,
+            5531043,
+            5531062,
+            5531052,
+            5531050,
+            5531034,
+            5531057
+          ],
+          "candidate": [
+            5531058,
+            5531049,
+            5531052,
+            5531045,
+            5531057,
+            5531060,
+            5531049,
+            5531055,
+            5531060,
+            5531055
+          ],
+          "base_median": 5531048.5,
+          "candidate_median": 5531055,
+          "delta": 0.000001175184054162606,
+          "p": 0.11083807833033839,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "candidate": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "base_median": 1892,
+          "candidate_median": 1892,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "discarded": {
+        "outcome": "benchmark_noisy",
+        "detail": "spread above 5.0%: BenchmarkRender (original 15.4%, patched 8.3%)",
+        "comparisons": [
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "ns/op",
+            "target": true,
+            "base": [
+              643380,
+              594290,
+              522778,
+              642551,
+              549225,
+              618374,
+              540533,
+              665184,
+              589561,
+              544079
+            ],
+            "candidate": [
+              603126,
+              627370,
+              565938,
+              619530,
+              599175,
+              642116,
+              583384,
+              689612,
+              554989,
+              573005
+            ],
+            "base_median": 591925.5,
+            "candidate_median": 601150.5,
+            "delta": 0.015584731524490835,
+            "p": 0.5288488601182102,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "B/op",
+            "target": true,
+            "base": [
+              5531049,
+              5531054,
+              5531041,
+              5531042,
+              5531057,
+              5531042,
+              5531054,
+              5531060,
+              5531059,
+              5531047
+            ],
+            "candidate": [
+              5531057,
+              5531057,
+              5531044,
+              5531041,
+              5531054,
+              5531048,
+              5531047,
+              5531050,
+              5531062,
+              5531056
+            ],
+            "base_median": 5531051.5,
+            "candidate_median": 5531052,
+            "delta": 9.039872436552073e-8,
+            "p": 0.7796228539262595,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "allocs/op",
+            "target": true,
+            "base": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "candidate": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "base_median": 1892,
+            "candidate_median": 1892,
+            "delta": 0,
+            "p": 1,
+            "significant": false
+          }
+        ]
+      },
+      "duration_ns": 16240299125
+    },
+    {
+      "outcome": "benchmark_noisy",
+      "detail": "spread above 5.0%: BenchmarkRender (original 12.1%, patched 13.5%)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            551607,
+            610060,
+            586813,
+            532418,
+            548509,
+            590480,
+            520087,
+            632186,
+            663898,
+            530299
+          ],
+          "candidate": [
+            662679,
+            608032,
+            620741,
+            642366,
+            555220,
+            542025,
+            624532,
+            632171,
+            540835,
+            544347
+          ],
+          "base_median": 569210,
+          "candidate_median": 614386.5,
+          "delta": 0.07936701744523111,
+          "p": 0.35268137435320107,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            5531050,
+            5531051,
+            5531049,
+            5531039,
+            5531045,
+            5531045,
+            5531046,
+            5531055,
+            5531055,
+            5531047
+          ],
+          "candidate": [
+            5531041,
+            5531048,
+            5531051,
+            5531060,
+            5531051,
+            5531050,
+            5531056,
+            5531050,
+            5531063,
+            5531044
+          ],
+          "base_median": 5531048,
+          "candidate_median": 5531050.5,
+          "delta": 4.519939078453125e-7,
+          "p": 0.26970707311264586,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "candidate": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "base_median": 1892,
+          "candidate_median": 1892,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "discarded": {
+        "outcome": "benchmark_noisy",
+        "detail": "spread above 5.0%: BenchmarkRender (original 11.1%, patched 7.5%)",
+        "comparisons": [
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "ns/op",
+            "target": true,
+            "base": [
+              595116,
+              552314,
+              586051,
+              686977,
+              645323,
+              543617,
+              565598,
+              616206,
+              614356,
+              678911
+            ],
+            "candidate": [
+              658999,
+              609318,
+              612355,
+              510647,
+              584630,
+              628063,
+              629691,
+              583244,
+              649029,
+              547575
+            ],
+            "base_median": 604736,
+            "candidate_median": 610836.5,
+            "delta": 0.010087873055349772,
+            "p": 0.8534283054406896,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "B/op",
+            "target": true,
+            "base": [
+              5531046,
+              5531061,
+              5531048,
+              5531054,
+              5531049,
+              5531042,
+              5531060,
+              5531045,
+              5531055,
+              5531046
+            ],
+            "candidate": [
+              5531058,
+              5531056,
+              5531047,
+              5531042,
+              5531033,
+              5531062,
+              5531046,
+              5531045,
+              5531045,
+              5531059
+            ],
+            "base_median": 5531048.5,
+            "candidate_median": 5531046.5,
+            "delta": -3.6159509358849414e-7,
+            "p": 0.6991058477126588,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "allocs/op",
+            "target": true,
+            "base": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "candidate": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "base_median": 1892,
+            "candidate_median": 1892,
+            "delta": 0,
+            "p": 1,
+            "significant": false
+          }
+        ]
+      },
+      "duration_ns": 15955003000
+    },
+    {
+      "outcome": "benchmark_noisy",
+      "detail": "spread above 5.0%: BenchmarkRender (original 6.0%, patched 9.6%)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            634834,
+            540289,
+            547559,
+            614661,
+            613639,
+            630891,
+            605408,
+            577592,
+            619795,
+            594228
+          ],
+          "candidate": [
+            630836,
+            617760,
+            655069,
+            531824,
+            605808,
+            613264,
+            586635,
+            540984,
+            629298,
+            561869
+          ],
+          "base_median": 609523.5,
+          "candidate_median": 609536,
+          "delta": 0.000020507822914128823,
+          "p": 0.9705124596765466,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            5531048,
+            5531055,
+            5531061,
+            5531047,
+            5531047,
+            5531059,
+            5531047,
+            5531047,
+            5531052,
+            5531056
+          ],
+          "candidate": [
+            5531047,
+            5531052,
+            5531044,
+            5531050,
+            5531047,
+            5531029,
+            5531054,
+            5531044,
+            5531049,
+            5531043
+          ],
+          "base_median": 5531050,
+          "candidate_median": 5531047,
+          "delta": -5.423924932878929e-7,
+          "p": 0.061951979908636254,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "candidate": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "base_median": 1892,
+          "candidate_median": 1892,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "discarded": {
+        "outcome": "benchmark_noisy",
+        "detail": "spread above 5.0%: BenchmarkRender (original 10.4%, patched 6.6%)",
+        "comparisons": [
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "ns/op",
+            "target": true,
+            "base": [
+              535558,
+              607290,
+              543629,
+              617488,
+              607836,
+              559735,
+              581639,
+              610954,
+              544932,
+              611993
+            ],
+            "candidate": [
+              630652,
+              606830,
+              612331,
+              643471,
+              605848,
+              541814,
+              541773,
+              650433,
+              581425,
+              619540
+            ],
+            "base_median": 594464.5,
+            "candidate_median": 609580.5,
+            "delta": 0.02542792715124284,
+            "p": 0.27986100586719787,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "B/op",
+            "target": true,
+            "base": [
+              5531051,
+              5531055,
+              5531059,
+              5531049,
+              5531052,
+              5531055,
+              5531048,
+              5531047,
+              5531055,
+              5531049
+            ],
+            "candidate": [
+              5531050,
+              5531052,
+              5531046,
+              5531058,
+              5531043,
+              5531044,
+              5531048,
+              5531047,
+              5531046,
+              5531060
+            ],
+            "base_median": 5531051.5,
+            "candidate_median": 5531047.5,
+            "delta": -7.231897949241658e-7,
+            "p": 0.14735110091147244,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "allocs/op",
+            "target": true,
+            "base": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "candidate": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "base_median": 1892,
+            "candidate_median": 1892,
+            "delta": 0,
+            "p": 1,
+            "significant": false
+          }
+        ]
+      },
+      "duration_ns": 16078271958
+    },
+    {
+      "outcome": "benchmark_noisy",
+      "detail": "spread above 5.0%: BenchmarkRender (original 9.5%, patched 3.5%)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            558894,
+            586961,
+            725297,
+            621261,
+            562170,
+            563259,
+            612130,
+            552647,
+            600833,
+            662437
+          ],
+          "candidate": [
+            589976,
+            577049,
+            580518,
+            580675,
+            551147,
+            608361,
+            620541,
+            580515,
+            600945,
+            567969
+          ],
+          "base_median": 593897,
+          "candidate_median": 580596.5,
+          "delta": -0.022395297501081837,
+          "p": 0.6842105263157897,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            5531058,
+            5531057,
+            5531046,
+            5531044,
+            5531044,
+            5531054,
+            5531070,
+            5531048,
+            5531046,
+            5531055
+          ],
+          "candidate": [
+            5531043,
+            5531045,
+            5531046,
+            5531048,
+            5531059,
+            5531052,
+            5531051,
+            5531047,
+            5531046,
+            5531051
+          ],
+          "base_median": 5531051,
+          "candidate_median": 5531047.5,
+          "delta": -6.327911277621559e-7,
+          "p": 0.4913291043322003,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "candidate": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "base_median": 1892,
+          "candidate_median": 1892,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "discarded": {
+        "outcome": "benchmark_noisy",
+        "detail": "spread above 5.0%: BenchmarkRender (original 5.0%, patched 11.5%)",
+        "comparisons": [
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "ns/op",
+            "target": true,
+            "base": [
+              608501,
+              598946,
+              645098,
+              606761,
+              620229,
+              640173,
+              647078,
+              551012,
+              616104,
+              631728
+            ],
+            "candidate": [
+              622153,
+              534555,
+              619725,
+              514823,
+              639550,
+              580786,
+              550031,
+              636294,
+              627076,
+              578323
+            ],
+            "base_median": 618166.5,
+            "candidate_median": 600255.5,
+            "delta": -0.028974394439038674,
+            "p": 0.21756262313537858,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "B/op",
+            "target": true,
+            "base": [
+              5531050,
+              5531054,
+              5531058,
+              5531045,
+              5531053,
+              5531054,
+              5531030,
+              5531048,
+              5531047,
+              5531048
+            ],
+            "candidate": [
+              5531049,
+              5531063,
+              5531048,
+              5531045,
+              5531052,
+              5531047,
+              5531053,
+              5531050,
+              5531047,
+              5531049
+            ],
+            "base_median": 5531049,
+            "candidate_median": 5531049,
+            "delta": 0,
+            "p": 0.9252960661629392,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "allocs/op",
+            "target": true,
+            "base": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "candidate": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "base_median": 1892,
+            "candidate_median": 1892,
+            "delta": 0,
+            "p": 1,
+            "significant": false
+          }
+        ]
+      },
+      "duration_ns": 16081937875
+    },
+    {
+      "outcome": "benchmark_noisy",
+      "detail": "spread above 5.0%: BenchmarkRender (original 18.0%, patched 8.0%)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            679880,
+            543888,
+            680161,
+            548606,
+            622671,
+            619101,
+            566689,
+            675784,
+            745453,
+            567885
+          ],
+          "candidate": [
+            618319,
+            626880,
+            690812,
+            711281,
+            697457,
+            655764,
+            677825,
+            636424,
+            690244,
+            771609
+          ],
+          "base_median": 620886,
+          "candidate_median": 684034.5,
+          "delta": 0.10170707666141611,
+          "p": 0.06301283855463423,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            5531054,
+            5531044,
+            5531059,
+            5531043,
+            5531051,
+            5531046,
+            5531045,
+            5531040,
+            5531041,
+            5531047
+          ],
+          "candidate": [
+            5531050,
+            5531048,
+            5531051,
+            5531051,
+            5531041,
+            5531038,
+            5531047,
+            5531046,
+            5531054,
+            5531050
+          ],
+          "base_median": 5531045.5,
+          "candidate_median": 5531049,
+          "delta": 6.327917570014566e-7,
+          "p": 0.5660113879928121,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "candidate": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "base_median": 1892,
+          "candidate_median": 1892,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "discarded": {
+        "outcome": "benchmark_noisy",
+        "detail": "spread above 5.0%: BenchmarkRender (original 15.3%, patched 9.5%)",
+        "comparisons": [
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "ns/op",
+            "target": true,
+            "base": [
+              584257,
+              688326,
+              538462,
+              654665,
+              596354,
+              622019,
+              587845,
+              686402,
+              695580,
+              573791
+            ],
+            "candidate": [
+              647721,
+              599939,
+              599855,
+              566723,
+              641399,
+              563274,
+              562804,
+              640047,
+              609719,
+              605041
+            ],
+            "base_median": 609186.5,
+            "candidate_median": 602490,
+            "delta": -0.010992528560629626,
+            "p": 0.5288488601182102,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "B/op",
+            "target": true,
+            "base": [
+              5531060,
+              5531058,
+              5531056,
+              5531055,
+              5531057,
+              5531045,
+              5531044,
+              5531036,
+              5531046,
+              5531044
+            ],
+            "candidate": [
+              5531057,
+              5531048,
+              5531054,
+              5531050,
+              5531052,
+              5531048,
+              5531047,
+              5531055,
+              5531049,
+              5531063
+            ],
+            "base_median": 5531050.5,
+            "candidate_median": 5531051,
+            "delta": 9.039874070938243e-8,
+            "p": 0.5652536318170993,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "allocs/op",
+            "target": true,
+            "base": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "candidate": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "base_median": 1892,
+            "candidate_median": 1892,
+            "delta": 0,
+            "p": 1,
+            "significant": false
+          }
+        ]
+      },
+      "duration_ns": 16537929500
+    },
+    {
+      "outcome": "benchmark_noisy",
+      "detail": "spread above 5.0%: BenchmarkRender (original 9.9%, patched 15.7%)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            888234,
+            736895,
+            673012,
+            701760,
+            769503,
+            779726,
+            632308,
+            746825,
+            687966,
+            731346
+          ],
+          "candidate": [
+            713949,
+            731392,
+            645547,
+            704123,
+            644705,
+            885789,
+            686660,
+            803230,
+            804765,
+            828707
+          ],
+          "base_median": 734120.5,
+          "candidate_median": 722670.5,
+          "delta": -0.015596894515273718,
+          "p": 0.8534283054406896,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            5531044,
+            5531051,
+            5531055,
+            5531048,
+            5531051,
+            5531052,
+            5531029,
+            5531049,
+            5531050,
+            5531049
+          ],
+          "candidate": [
+            5531055,
+            5531044,
+            5531052,
+            5531049,
+            5531045,
+            5531055,
+            5531030,
+            5531058,
+            5531061,
+            5531045
+          ],
+          "base_median": 5531049.5,
+          "candidate_median": 5531050.5,
+          "delta": 1.8079751410650003e-7,
+          "p": 0.5627855117019204,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "candidate": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "base_median": 1892,
+          "candidate_median": 1892,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "discarded": {
+        "outcome": "benchmark_noisy",
+        "detail": "spread above 5.0%: BenchmarkRender (original 36.2%, patched 11.8%)",
+        "comparisons": [
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "ns/op",
+            "target": true,
+            "base": [
+              1122625,
+              657205,
+              705821,
+              797448,
+              1227271,
+              678805,
+              982895,
+              787078,
+              941517,
+              638539
+            ],
+            "candidate": [
+              696188,
+              618592,
+              814209,
+              659835,
+              708688,
+              612221,
+              780696,
+              703245,
+              713171,
+              619118
+            ],
+            "base_median": 792263,
+            "candidate_median": 699716.5,
+            "delta": -0.11681285128801926,
+            "p": 0.0752560133365087,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "B/op",
+            "target": true,
+            "base": [
+              5531065,
+              5531057,
+              5531050,
+              5531053,
+              5531034,
+              5531049,
+              5531052,
+              5531061,
+              5531059,
+              5531045
+            ],
+            "candidate": [
+              5531068,
+              5531049,
+              5531053,
+              5531059,
+              5531049,
+              5531062,
+              5531046,
+              5531054,
+              5531054,
+              5531045
+            ],
+            "base_median": 5531052.5,
+            "candidate_median": 5531053.5,
+            "delta": 1.8079741604332992e-7,
+            "p": 0.8672194678386629,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "allocs/op",
+            "target": true,
+            "base": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "candidate": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "base_median": 1892,
+            "candidate_median": 1892,
+            "delta": 0,
+            "p": 1,
+            "significant": false
+          }
+        ]
+      },
+      "duration_ns": 17831321209
+    },
+    {
+      "outcome": "benchmark_noisy",
+      "detail": "spread above 5.0%: BenchmarkRender (original 35.8%, patched 43.6%)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            1370822,
+            941880,
+            983888,
+            967846,
+            880281,
+            1748601,
+            1476769,
+            1051349,
+            1399843,
+            1301358
+          ],
+          "candidate": [
+            955244,
+            841540,
+            952808,
+            882574,
+            1143801,
+            959349,
+            1479760,
+            1070057,
+            2537014,
+            1573714
+          ],
+          "base_median": 1176353.5,
+          "candidate_median": 1014703,
+          "delta": -0.13741660138725306,
+          "p": 0.7393643508194594,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            5531041,
+            5531045,
+            5531055,
+            5531059,
+            5531052,
+            5531044,
+            5531073,
+            5531053,
+            5531039,
+            5531029
+          ],
+          "candidate": [
+            5531037,
+            5531050,
+            5531074,
+            5531063,
+            5531039,
+            5531056,
+            5531070,
+            5531056,
+            5531097,
+            5531036
+          ],
+          "base_median": 5531048.5,
+          "candidate_median": 5531056,
+          "delta": 0.0000013559816009568529,
+          "p": 0.36203425057914224,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "candidate": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "base_median": 1892,
+          "candidate_median": 1892,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "discarded": {
+        "outcome": "benchmark_noisy",
+        "detail": "spread above 5.0%: BenchmarkRender (original 15.5%, patched 14.8%)",
+        "comparisons": [
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "ns/op",
+            "target": true,
+            "base": [
+              1154647,
+              808110,
+              1128708,
+              854814,
+              861912,
+              840329,
+              919391,
+              736909,
+              993373,
+              844643
+            ],
+            "candidate": [
+              1253977,
+              929222,
+              874675,
+              799126,
+              765299,
+              798418,
+              937906,
+              800225,
+              922860,
+              859179
+            ],
+            "base_median": 858363,
+            "candidate_median": 866927,
+            "delta": 0.009977130887514956,
+            "p": 0.7959362618805346,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "B/op",
+            "target": true,
+            "base": [
+              5531058,
+              5531054,
+              5531054,
+              5531050,
+              5531060,
+              5531056,
+              5531052,
+              5531061,
+              5531053,
+              5531044
+            ],
+            "candidate": [
+              5531072,
+              5531054,
+              5531060,
+              5531056,
+              5531063,
+              5531049,
+              5531033,
+              5531057,
+              5531042,
+              5531041
+            ],
+            "base_median": 5531054,
+            "candidate_median": 5531055,
+            "delta": 1.8079736701178473e-7,
+            "p": 0.8969668102795038,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "allocs/op",
+            "target": true,
+            "base": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "candidate": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "base_median": 1892,
+            "candidate_median": 1892,
+            "delta": 0,
+            "p": 1,
+            "significant": false
+          }
+        ]
+      },
+      "duration_ns": 20858088334
+    },
+    {
+      "outcome": "benchmark_noisy",
+      "detail": "spread above 5.0%: BenchmarkRender (original 8.3%, patched 13.2%)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            2918847,
+            2388564,
+            2804554,
+            2684766,
+            3024165,
+            3606986,
+            2801420,
+            3111626,
+            2752340,
+            2808781
+          ],
+          "candidate": [
+            2822945,
+            3339471,
+            2533936,
+            6273846,
+            2957945,
+            3228667,
+            2924383,
+            4875157,
+            3261166,
+            2907644
+          ],
+          "base_median": 2806667.5,
+          "candidate_median": 3093306,
+          "delta": 0.10212770126849725,
+          "p": 0.0752560133365087,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            5531111,
+            5531049,
+            5531068,
+            5531119,
+            5531123,
+            5531038,
+            5531112,
+            5531043,
+            5531033,
+            5531112
+          ],
+          "candidate": [
+            5531111,
+            5531142,
+            5531105,
+            5531146,
+            5531036,
+            5531110,
+            5531113,
+            5531102,
+            5531049,
+            5531039
+          ],
+          "base_median": 5531089.5,
+          "candidate_median": 5531107.5,
+          "delta": 0.0000032543317189136063,
+          "p": 0.7256489640390569,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "candidate": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "base_median": 1892,
+          "candidate_median": 1892,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "discarded": {
+        "outcome": "benchmark_noisy",
+        "detail": "spread above 5.0%: BenchmarkRender (original 26.2%, patched 21.1%)",
+        "comparisons": [
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "ns/op",
+            "target": true,
+            "base": [
+              2534696,
+              1704595,
+              3575604,
+              3219218,
+              1737156,
+              2079727,
+              2634848,
+              2855784,
+              2895994,
+              2658835
+            ],
+            "candidate": [
+              2567501,
+              1792332,
+              1594508,
+              2436361,
+              2694124,
+              3644194,
+              2512348,
+              2936360,
+              3034095,
+              5513578
+            ],
+            "base_median": 2646841.5,
+            "candidate_median": 2630812.5,
+            "delta": -0.00605589718915923,
+            "p": 0.7959362618805346,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "B/op",
+            "target": true,
+            "base": [
+              5531094,
+              5531076,
+              5531123,
+              5531048,
+              5531035,
+              5531086,
+              5531100,
+              5531111,
+              5531101,
+              5531108
+            ],
+            "candidate": [
+              5531113,
+              5531034,
+              5531055,
+              5531100,
+              5531046,
+              5531080,
+              5531093,
+              5531119,
+              5531135,
+              5531131
+            ],
+            "base_median": 5531097,
+            "candidate_median": 5531096.5,
+            "delta": -9.039798072606573e-8,
+            "p": 0.8109398341596484,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "allocs/op",
+            "target": true,
+            "base": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "candidate": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "base_median": 1892,
+            "candidate_median": 1892,
+            "delta": 0,
+            "p": 1,
+            "significant": false
+          }
+        ]
+      },
+      "duration_ns": 46799080125
+    },
+    {
+      "outcome": "benchmark_noisy",
+      "detail": "spread above 5.0%: BenchmarkRender (original 23.1%, patched 11.5%)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            3416655,
+            4231274,
+            2951006,
+            2682978,
+            2522265,
+            2913410,
+            2577631,
+            3412740,
+            2662660,
+            2647639
+          ],
+          "candidate": [
+            2968914,
+            2850309,
+            2789671,
+            6854483,
+            3100483,
+            2569005,
+            2823558,
+            2764122,
+            2563483,
+            2298709
+          ],
+          "base_median": 2798194,
+          "candidate_median": 2806614.5,
+          "delta": 0.003009262402821248,
+          "p": 0.7959362618805346,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            5531126,
+            5531036,
+            5531056,
+            5531053,
+            5531100,
+            5531036,
+            5531103,
+            5531117,
+            5531036,
+            5531106
+          ],
+          "candidate": [
+            5531109,
+            5531042,
+            5531111,
+            5531048,
+            5531068,
+            5531107,
+            5531043,
+            5531040,
+            5531095,
+            5531082
+          ],
+          "base_median": 5531078,
+          "candidate_median": 5531075,
+          "delta": -5.423897475320363e-7,
+          "p": 0.9705341098529953,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "candidate": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "base_median": 1892,
+          "candidate_median": 1892,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "discarded": {
+        "outcome": "benchmark_noisy",
+        "detail": "spread above 5.0%: BenchmarkRender (original 11.0%, patched 49.4%)",
+        "comparisons": [
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "ns/op",
+            "target": true,
+            "base": [
+              2942772,
+              2645629,
+              3381138,
+              2722999,
+              2798140,
+              2731635,
+              3059946,
+              2765677,
+              3382995,
+              2549717
+            ],
+            "candidate": [
+              3003940,
+              6201024,
+              2698367,
+              2692907,
+              2850058,
+              6312213,
+              3525776,
+              2883896,
+              4669525,
+              3173053
+            ],
+            "base_median": 2781908.5,
+            "candidate_median": 3088496.5,
+            "delta": 0.11020779439726361,
+            "p": 0.12300547749464161,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "B/op",
+            "target": true,
+            "base": [
+              5531120,
+              5531041,
+              5531133,
+              5531094,
+              5531110,
+              5531114,
+              5531036,
+              5531055,
+              5531051,
+              5531041
+            ],
+            "candidate": [
+              5531115,
+              5531149,
+              5531117,
+              5531056,
+              5531045,
+              5531057,
+              5531118,
+              5531117,
+              5531049,
+              5531037
+            ],
+            "base_median": 5531074.5,
+            "candidate_median": 5531086,
+            "delta": 0.000002079162014541659,
+            "p": 0.5165299097187642,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "allocs/op",
+            "target": true,
+            "base": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "candidate": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "base_median": 1892,
+            "candidate_median": 1892,
+            "delta": 0,
+            "p": 1,
+            "significant": false
+          }
+        ]
+      },
+      "duration_ns": 52977494875
+    },
+    {
+      "outcome": "benchmark_noisy",
+      "detail": "spread above 5.0%: BenchmarkRender (original 54.2%, patched 35.7%)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            1684177,
+            1301895,
+            1895218,
+            943468,
+            1761746,
+            901245,
+            1244500,
+            907756,
+            1023798,
+            1060978
+          ],
+          "candidate": [
+            931566,
+            896614,
+            1369353,
+            954608,
+            2246661,
+            1009766,
+            1598859,
+            848215,
+            937058,
+            1027802
+          ],
+          "base_median": 1152739,
+          "candidate_median": 982187,
+          "delta": -0.1479536998401199,
+          "p": 0.3930481283422461,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            5531033,
+            5531062,
+            5531033,
+            5531056,
+            5531084,
+            5531053,
+            5531058,
+            5531055,
+            5531057,
+            5531058
+          ],
+          "candidate": [
+            5531057,
+            5531053,
+            5531068,
+            5531056,
+            5531093,
+            5531047,
+            5531044,
+            5531044,
+            5531059,
+            5531055
+          ],
+          "base_median": 5531056.5,
+          "candidate_median": 5531055.5,
+          "delta": -1.8079728529260187e-7,
+          "p": 0.9552274351035961,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "candidate": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "base_median": 1892,
+          "candidate_median": 1892,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "discarded": {
+        "outcome": "benchmark_noisy",
+        "detail": "spread above 5.0%: BenchmarkRender (original 42.4%, patched 42.9%)",
+        "comparisons": [
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "ns/op",
+            "target": true,
+            "base": [
+              2653257,
+              2370099,
+              1765205,
+              2483319,
+              2163437,
+              1602474,
+              1578539,
+              1696818,
+              950852,
+              1447268
+            ],
+            "candidate": [
+              2583405,
+              3451707,
+              3499111,
+              2373520,
+              2234964,
+              1585647,
+              1970549,
+              1755097,
+              1276481,
+              1572063
+            ],
+            "base_median": 1731011.5,
+            "candidate_median": 2102756.5,
+            "delta": 0.21475593894090247,
+            "p": 0.4358721773582456,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "B/op",
+            "target": true,
+            "base": [
+              5531041,
+              5531055,
+              5531093,
+              5531105,
+              5531063,
+              5531075,
+              5531075,
+              5531069,
+              5531055,
+              5531081
+            ],
+            "candidate": [
+              5531100,
+              5531124,
+              5531064,
+              5531113,
+              5531047,
+              5531036,
+              5531052,
+              5531081,
+              5531059,
+              5531072
+            ],
+            "base_median": 5531072,
+            "candidate_median": 5531068,
+            "delta": -7.23187114541268e-7,
+            "p": 0.9843577475156422,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "allocs/op",
+            "target": true,
+            "base": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "candidate": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "base_median": 1892,
+            "candidate_median": 1892,
+            "delta": 0,
+            "p": 1,
+            "significant": false
+          }
+        ]
+      },
+      "duration_ns": 33283253500
+    },
+    {
+      "outcome": "benchmark_noisy",
+      "detail": "spread above 5.0%: BenchmarkRender (original 29.8%, patched 34.4%)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            1355723,
+            1603534,
+            874933,
+            1051942,
+            869453,
+            648948,
+            705369,
+            865544,
+            723590,
+            921275
+          ],
+          "candidate": [
+            1213432,
+            1312376,
+            824091,
+            1033579,
+            1491206,
+            1318772,
+            883965,
+            1249348,
+            895953,
+            954800
+          ],
+          "base_median": 872193,
+          "candidate_median": 1123505.5,
+          "delta": 0.28813863445361293,
+          "p": 0.143140141592154,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            5531063,
+            5531041,
+            5531043,
+            5531036,
+            5531052,
+            5531045,
+            5531063,
+            5531051,
+            5531049,
+            5531057
+          ],
+          "candidate": [
+            5531062,
+            5531033,
+            5531060,
+            5531055,
+            5531067,
+            5531033,
+            5531040,
+            5531060,
+            5531059,
+            5531047
+          ],
+          "base_median": 5531050,
+          "candidate_median": 5531057,
+          "delta": 0.0000012655824843384168,
+          "p": 0.7812249669834809,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "candidate": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "base_median": 1892,
+          "candidate_median": 1892,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "discarded": {
+        "outcome": "benchmark_noisy",
+        "detail": "spread above 5.0%: BenchmarkRender (original 40.5%, patched 24.8%)",
+        "comparisons": [
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "ns/op",
+            "target": true,
+            "base": [
+              1015854,
+              2013450,
+              1454482,
+              848552,
+              823676,
+              1066847,
+              1469829,
+              984470,
+              1210152,
+              967601
+            ],
+            "candidate": [
+              879259,
+              1140967,
+              1333849,
+              1048309,
+              1333425,
+              1026284,
+              1174270,
+              778471,
+              954066,
+              894187
+            ],
+            "base_median": 1041350.5,
+            "candidate_median": 1037296.5,
+            "delta": -0.0038930216099190428,
+            "p": 0.578741691744788,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "B/op",
+            "target": true,
+            "base": [
+              5531035,
+              5531089,
+              5531074,
+              5531060,
+              5531059,
+              5531056,
+              5531060,
+              5531070,
+              5531055,
+              5531055
+            ],
+            "candidate": [
+              5531062,
+              5531064,
+              5531068,
+              5531057,
+              5531062,
+              5531061,
+              5531072,
+              5531061,
+              5531032,
+              5531055
+            ],
+            "base_median": 5531059.5,
+            "candidate_median": 5531061.5,
+            "delta": 3.615943744593599e-7,
+            "p": 0.6718807508281193,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "allocs/op",
+            "target": true,
+            "base": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "candidate": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "base_median": 1892,
+            "candidate_median": 1892,
+            "delta": 0,
+            "p": 1,
+            "significant": false
+          }
+        ]
+      },
+      "duration_ns": 21215785541
+    },
+    {
+      "outcome": "benchmark_noisy",
+      "detail": "spread above 5.0%: BenchmarkRender (original 11.9%, patched 16.8%)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            737718,
+            854233,
+            819061,
+            832085,
+            710728,
+            803561,
+            695759,
+            717885,
+            777755,
+            770498
+          ],
+          "candidate": [
+            757445,
+            886386,
+            920340,
+            960875,
+            855233,
+            743125,
+            929506,
+            789004,
+            885096,
+            737452
+          ],
+          "base_median": 774126.5,
+          "candidate_median": 870164.5,
+          "delta": 0.12405982743130484,
+          "p": 0.04325705254497825,
+          "significant": true
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            5531062,
+            5531041,
+            5531045,
+            5531067,
+            5531052,
+            5531054,
+            5531064,
+            5531048,
+            5531062,
+            5531049
+          ],
+          "candidate": [
+            5531050,
+            5531060,
+            5531050,
+            5531058,
+            5531053,
+            5531049,
+            5531059,
+            5531070,
+            5531054,
+            5531050
+          ],
+          "base_median": 5531053,
+          "candidate_median": 5531053.5,
+          "delta": 9.039869984973928e-8,
+          "p": 0.7817770464829288,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "candidate": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "base_median": 1892,
+          "candidate_median": 1892,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "discarded": {
+        "outcome": "benchmark_noisy",
+        "detail": "spread above 5.0%: BenchmarkRender (original 16.9%, patched 11.1%)",
+        "comparisons": [
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "ns/op",
+            "target": true,
+            "base": [
+              728582,
+              864955,
+              893484,
+              848908,
+              776089,
+              1049289,
+              767260,
+              694822,
+              920656,
+              962831
+            ],
+            "candidate": [
+              998700,
+              767579,
+              888797,
+              778915,
+              830267,
+              759833,
+              862493,
+              883510,
+              865993,
+              937321
+            ],
+            "base_median": 856931.5,
+            "candidate_median": 864243,
+            "delta": 0.008532187228500762,
+            "p": 0.8534283054406896,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "B/op",
+            "target": true,
+            "base": [
+              5531054,
+              5531054,
+              5531056,
+              5531054,
+              5531052,
+              5531057,
+              5531049,
+              5531049,
+              5531046,
+              5531056
+            ],
+            "candidate": [
+              5531035,
+              5531049,
+              5531053,
+              5531059,
+              5531054,
+              5531049,
+              5531052,
+              5531052,
+              5531050,
+              5531058
+            ],
+            "base_median": 5531054,
+            "candidate_median": 5531052,
+            "delta": -3.6159473402356945e-7,
+            "p": 0.6431726168568274,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "allocs/op",
+            "target": true,
+            "base": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "candidate": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "base_median": 1892,
+            "candidate_median": 1892,
+            "delta": 0,
+            "p": 1,
+            "significant": false
+          }
+        ]
+      },
+      "duration_ns": 18533886458
+    },
+    {
+      "outcome": "benchmark_noisy",
+      "detail": "spread above 5.0%: BenchmarkRender (original 9.2%, patched 10.0%)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            677687,
+            848656,
+            706444,
+            773736,
+            728779,
+            629329,
+            658201,
+            664727,
+            645467,
+            698246
+          ],
+          "candidate": [
+            689202,
+            760484,
+            692713,
+            818065,
+            645736,
+            627224,
+            675514,
+            636061,
+            724473,
+            716604
+          ],
+          "base_median": 687966.5,
+          "candidate_median": 690957.5,
+          "delta": 0.0043475954134394625,
+          "p": 0.9117971811470266,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            5531064,
+            5531053,
+            5531043,
+            5531053,
+            5531049,
+            5531046,
+            5531048,
+            5531049,
+            5531044,
+            5531053
+          ],
+          "candidate": [
+            5531046,
+            5531049,
+            5531043,
+            5531041,
+            5531047,
+            5531064,
+            5531067,
+            5531048,
+            5531056,
+            5531047
+          ],
+          "base_median": 5531049,
+          "candidate_median": 5531047.5,
+          "delta": -2.711962956755581e-7,
+          "p": 0.7796769793673819,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "candidate": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "base_median": 1892,
+          "candidate_median": 1892,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "discarded": {
+        "outcome": "benchmark_noisy",
+        "detail": "spread above 5.0%: BenchmarkRender (original 20.3%, patched 21.5%)",
+        "comparisons": [
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "ns/op",
+            "target": true,
+            "base": [
+              840104,
+              758988,
+              888948,
+              891498,
+              695724,
+              898469,
+              823264,
+              649073,
+              693926,
+              806237
+            ],
+            "candidate": [
+              774170,
+              790457,
+              864640,
+              652042,
+              619429,
+              767554,
+              693885,
+              616795,
+              622041,
+              819755
+            ],
+            "base_median": 814750.5,
+            "candidate_median": 730719.5,
+            "delta": -0.10313709534391204,
+            "p": 0.0752560133365087,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "B/op",
+            "target": true,
+            "base": [
+              5531058,
+              5531052,
+              5531072,
+              5531054,
+              5531061,
+              5531051,
+              5531054,
+              5531057,
+              5531056,
+              5531059
+            ],
+            "candidate": [
+              5531051,
+              5531051,
+              5531042,
+              5531059,
+              5531042,
+              5531061,
+              5531044,
+              5531045,
+              5531049,
+              5531035
+            ],
+            "base_median": 5531056.5,
+            "candidate_median": 5531047,
+            "delta": -0.0000017175742102797177,
+            "p": 0.010467860313061551,
+            "significant": true
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "allocs/op",
+            "target": true,
+            "base": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "candidate": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "base_median": 1892,
+            "candidate_median": 1892,
+            "delta": 0,
+            "p": 1,
+            "significant": false
+          }
+        ]
+      },
+      "duration_ns": 17660757083
+    },
+    {
+      "outcome": "benchmark_noisy",
+      "detail": "spread above 5.0%: BenchmarkRender (original 17.3%, patched 12.2%)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            657302,
+            634633,
+            582427,
+            627604,
+            621692,
+            600521,
+            734466,
+            939906,
+            1187619,
+            586059
+          ],
+          "candidate": [
+            627110,
+            676581,
+            945549,
+            853816,
+            623116,
+            681796,
+            710577,
+            609113,
+            695011,
+            532608
+          ],
+          "base_median": 631118.5,
+          "candidate_median": 679188.5,
+          "delta": 0.07616636178467277,
+          "p": 0.6842105263157897,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            5531062,
+            5531053,
+            5531045,
+            5531055,
+            5531050,
+            5531051,
+            5531063,
+            5531069,
+            5531072,
+            5531058
+          ],
+          "candidate": [
+            5531048,
+            5531057,
+            5531056,
+            5531059,
+            5531062,
+            5531051,
+            5531054,
+            5531057,
+            5531056,
+            5531053
+          ],
+          "base_median": 5531056.5,
+          "candidate_median": 5531056,
+          "delta": -9.039864264630093e-8,
+          "p": 0.6417112299465241,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkRender",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "candidate": [
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892,
+            1892
+          ],
+          "base_median": 1892,
+          "candidate_median": 1892,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "discarded": {
+        "outcome": "benchmark_noisy",
+        "detail": "spread above 5.0%: BenchmarkRender (original 8.8%, patched 10.5%)",
+        "comparisons": [
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "ns/op",
+            "target": true,
+            "base": [
+              687429,
+              756329,
+              672631,
+              622341,
+              613900,
+              711728,
+              718307,
+              756918,
+              649737,
+              697801
+            ],
+            "candidate": [
+              674209,
+              713199,
+              852743,
+              751101,
+              750906,
+              663785,
+              656093,
+              713125,
+              671376,
+              668047
+            ],
+            "base_median": 692615,
+            "candidate_median": 693667,
+            "delta": 0.0015188813410047428,
+            "p": 0.6842105263157897,
+            "significant": false
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "B/op",
+            "target": true,
+            "base": [
+              5531049,
+              5531050,
+              5531046,
+              5531058,
+              5531046,
+              5531044,
+              5531051,
+              5531047,
+              5531047,
+              5531052
+            ],
+            "candidate": [
+              5531052,
+              5531061,
+              5531060,
+              5531063,
+              5531069,
+              5531060,
+              5531067,
+              5531058,
+              5531061,
+              5531048
+            ],
+            "base_median": 5531048,
+            "candidate_median": 5531060.5,
+            "delta": 0.0000022599695392265624,
+            "p": 0.00045465370542769923,
+            "significant": true
+          },
+          {
+            "benchmark": "BenchmarkRender",
+            "metric": "allocs/op",
+            "target": true,
+            "base": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "candidate": [
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892,
+              1892
+            ],
+            "base_median": 1892,
+            "candidate_median": 1892,
+            "delta": 0,
+            "p": 1,
+            "significant": false
+          }
+        ]
+      },
+      "duration_ns": 17034592250
+    }
+  ],
+  "false_gains": 0,
+  "environment": {
+    "commit": "adc9db11b1a1e6065035d750a105bca4d424a0ec",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+  },
+  "started_at": "2026-12-28T01:32:11.277903Z"
+}

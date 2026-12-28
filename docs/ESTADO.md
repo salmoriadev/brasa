@@ -1,20 +1,20 @@
 # Estado
 
 - **Com quem está:** Claude
-- **Onda:** 3, repetindo a validação com a regra do ganho claro
+- **Onda:** 3 terminada. A onda 4 não começou
 - **Atualizado em:** 27/12/2026
 
 ## Em andamento
 
-Nada. Resultado da trava em `docs/results/2026-12-27-gate/README.md`.
+Nada. Resultado da trava em `docs/results/2026-12-27-gate-2/README.md`.
 
 ## Próximo passo
 
-Rodar `DOCKER_CONTEXT=colima-brasa scripts/validate-gate.sh docs/results/2026-12-27-gate-2` com o Mac na tomada e publicar, sem mudar regra nem motivo esperado depois. Em seguida, onda 4.
+Onda 4, quando o Arthur autorizar.
 
 ## Esperando o Arthur
 
-O Mac na tomada e, depois, o início da onda 4.
+O início da onda 4: chave da API, limite de gasto, GitHub App e repositório de exemplo.
 
 ## Cuidados para quem assumir
 
