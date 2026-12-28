@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log/slog"
 	"maps"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -52,7 +53,7 @@ func TestDiscoverReadsTheAnnotations(t *testing.T) {
 		{Service: "shop/cart", Namespace: "shop", Pod: "cart-1", Module: "example.com/shop/cart",
 			BaseURL: "http://10.0.0.2:7070/internal/pprof"},
 	}
-	if len(got) != 2 || got[0] != want[0] || got[1] != want[1] {
+	if !reflect.DeepEqual(got, want) {
 		t.Errorf("got  %+v\nwant %+v", got, want)
 	}
 }

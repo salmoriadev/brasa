@@ -37,7 +37,7 @@ Números deste plano, não os do GitHub. Ao criar cada issue, use os números re
 | 12 | 4 | Storage contracts: memory, files and DynamoDB Local | `internal/store/` | 9 | Os mesmos testes passam em todas. Mensagem repetida não duplica achado |
 | 13 | 4 | Kubernetes collector with leader election | `cmd/collector/`, `internal/collect/`, `deploy/helm/` | 9 | Coleta de 5 serviços e continua após a queda do líder |
 | 14 | 4 | Analyzer worker and fleet grouping | `cmd/analyzer/`, `internal/fleet/` | 12 | Agrupa nos dois níveis e sobrevive a queda no meio do trabalho |
-| 15 | 4 | CPU throttling rule | `internal/rules/throttle.go`, `internal/collect/cgroup.go` | 13 | Acusa o serviço limitado e não acusa o que tem folga |
+| 15 | 4 | CPU throttling rule | `internal/rules/`, `internal/collect/`, `cmd/collector/`, `deploy/helm/`, `examples/quote-limited/` | 13 | Acusa o serviço limitado e não acusa o que tem folga |
 | 16 | 5 | AWS infrastructure and adapters | `deploy/terraform/`, `internal/store/aws/` | 12 | `terraform validate` e testes locais passam. O `apply` é feito depois, com o Arthur |
 | 17 | 6 | Fleet simulator and load tests | `test/load/`, `examples/eval/` | 12, 13 | Gera 1.000 serviços simulados e conta perdas e duplicatas. Cria os 12 serviços com defeito e 5 limpos da avaliação, sem usá-los para calibrar |
 | 18 | 6 | Evaluation report | `docs/results/` | 10 a 17 | Tabela de `avaliacao.md` preenchida com números medidos |

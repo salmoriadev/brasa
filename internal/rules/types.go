@@ -28,6 +28,8 @@ type Input struct {
 	// CPU and Heap are nil when that profile was not collected.
 	CPU  *profile.Profile
 	Heap *profile.Profile
+	// Throttling is nil when it was not measured, or when there is no CPU limit.
+	Throttling *finding.Throttling
 	// Source is the module root of the service, nil when unavailable.
 	// concat-loop needs it, because a profile does not show loops.
 	Source fs.FS
@@ -40,6 +42,9 @@ type Thresholds struct {
 	RegexShare  float64 `json:"regex_share"`
 	ConcatShare float64 `json:"concat_share"`
 	GCShare     float64 `json:"gc_share"`
+	// MinPeriods and ThrottledShare are for cpu-throttled.
+	MinPeriods     int64   `json:"min_periods"`
+	ThrottledShare float64 `json:"throttled_share"`
 }
 
 // Outcome is what a rule concluded.

@@ -32,8 +32,8 @@ type Profiles interface {
 	Get(ctx context.Context, id ProfileID) ([]byte, error)
 }
 
-// Collected is the message from the collector to the analyzer: the profiles of
-// one service, taken together.
+// Collected is the message from the collector to the analyzer: the profiles and
+// the CPU limit of one service, taken together.
 type Collected struct {
 	// ID identifies the collection. A redelivered message has the same one.
 	ID      string `json:"id"`
@@ -41,9 +41,14 @@ type Collected struct {
 	// Module is the Go module path, empty when unknown.
 	Module string `json:"module,omitempty"`
 	// CPU and Heap are empty when that profile was not collected.
-	CPU         ProfileID `json:"cpu,omitempty"`
-	Heap        ProfileID `json:"heap,omitempty"`
-	CollectedAt time.Time `json:"collected_at"`
+	CPU  ProfileID `json:"cpu,omitempty"`
+	Heap ProfileID `json:"heap,omitempty"`
+	// Replicas is the number of ready pods, 0 when unknown.
+	Replicas int `json:"replicas,omitempty"`
+	// Throttling is the most throttled container among the pods of the service.
+	// It is nil when it was not measured, or when there is no CPU limit.
+	Throttling  *finding.Throttling `json:"throttling,omitempty"`
+	CollectedAt time.Time           `json:"collected_at"`
 }
 
 // Delivery is one attempt to process a message.

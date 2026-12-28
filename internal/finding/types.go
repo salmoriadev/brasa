@@ -2,6 +2,8 @@
 // are recognized across a fleet.
 package finding
 
+import "time"
+
 // RuleID identifies a detection rule. Values are stable: they are part of the
 // fingerprint and of published statistics.
 type RuleID string
@@ -21,6 +23,8 @@ type Resource string
 const (
 	ResourceCPU   Resource = "cpu"
 	ResourceAlloc Resource = "alloc_space"
+	// ResourcePeriods are the periods of the CPU limit of a container.
+	ResourcePeriods Resource = "cpu_periods"
 )
 
 // Finding is one occurrence of a rule in one service.
@@ -46,8 +50,28 @@ type Finding struct {
 	// Grouping by the same pattern uses Rule alone.
 	Fingerprint string   `json:"fingerprint"`
 	Resource    Resource `json:"resource"`
-	// Share is the fraction of the profile total, from 0 to 1.
+	// Share is the fraction of the profile total, from 0 to 1. With
+	// ResourcePeriods, it is the fraction of the periods that were throttled.
 	Share float64 `json:"share"`
-	// Samples is the number of profile samples that support the finding.
+	// Cores is the average number of CPU cores that the waste takes in the whole
+	// service: the share of the sampled pod times its CPU use times the ready
+	// pods. It assumes that the pods are alike. It is 0 when unknown, and for
+	// waste that is not CPU time. It is never part of the fingerprint.
+	Cores float64 `json:"cores,omitempty"`
+	// Samples is the number of profile samples that support the finding, or of
+	// periods with ResourcePeriods.
 	Samples int64 `json:"samples"`
+}
+
+// Throttling is how much the CPU limit held back one container between two
+// readings of its counters.
+type Throttling struct {
+	Pod       string `json:"pod"`
+	Container string `json:"container"`
+	// Periods is how many periods of the limit passed with something to run, and
+	// Throttled how many of them used up the limit.
+	Periods   int64 `json:"periods"`
+	Throttled int64 `json:"throttled"`
+	// Window is the time between the two readings.
+	Window time.Duration `json:"window_ns"`
 }

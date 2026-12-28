@@ -54,6 +54,8 @@
 | 48 | Gravar uma coleta não é uma transação única: ocorrência, achado e, por último, a marca de coleta feita | Um achado de toda a frota faria os serviços disputarem o mesmo item. Se cair no meio, a mensagem repetida completa o resto |
 | 49 | `k3d` para o cluster local | Usa k3s, como na AWS, e aplica NetworkPolicy sem instalar mais nada |
 | 50 | O coletor só tem armazenamento de teste (`-test-storage`) até a issue 16 | S3 e SQS entram lá. As mensagens do modo de teste ficam na memória do pod, então o analisador não as lê |
+| 51 | O desperdício de CPU é medido em núcleos: parcela do perfil × uso de CPU do pod × réplicas prontas | Só a parcela não serve para ordenar a frota: 30% de um serviço parado vale menos que 5% de um serviço grande. Supõe que os pods são parecidos |
+| 52 | `cpu-throttled` compara duas leituras dos contadores do mesmo contêiner, entre rodadas de coleta | O kubelet atualiza essas métricas a cada vários segundos, então ler antes e depois de um perfil de 5 s não serve. Depois de trocar o líder, a primeira rodada não tem resposta |
 
 ## Em aberto
 

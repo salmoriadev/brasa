@@ -1,8 +1,15 @@
 # Estado
 
 - **Com quem está:** Claude
-- **Onda:** 4, com o código integrado e faltando o primeiro PR real
+- **Onda:** 5, com as issues 14 e 15 em andamento. Da onda 4 falta o primeiro PR real
 - **Atualizado em:** 27/12/2026
+
+## Em andamento
+
+| Issue | Branch | O que falta |
+|---|---|---|
+| 14 | `issue-14-analyzer` | Tudo |
+| 15 | `issue-15-throttling` | Tudo |
 
 ## Pronto na onda 4
 
@@ -20,7 +27,7 @@ Em 27/12/2026, nos dois serviços de exemplo com defeito corrigível, os dois pa
 ## Próximo passo
 
 1. Primeiro PR real, com o GitHub App.
-2. Issues 14 (analisador) e 15 (`cpu-throttled`).
+2. Revisar e integrar as issues 14 e 15, e ligar a regra `cpu-throttled` no analisador.
 
 ## Esperando o Arthur
 
