@@ -45,6 +45,7 @@
 
 | Pergunta | Recomendação | Até |
 |---|---|---|
+| O limite de ruído recusa ganhos de 96% no `invoice-export` (`results/2026-12-27-gate`) | Manter 5% para ganhos pequenos e aceitar mais ruído só quando as amostras das duas versões não se cruzam e o ganho é várias vezes maior que o ruído. Escrever a regra antes de medir e repetir a validação inteira | Antes da onda 4 |
 | Nome definitivo | Manter Brasa, após checar conflitos | Etapa 3 |
 | Provedor de IA | API da Anthropic, atrás da interface | Etapa 3 |
 | Licença | Apache-2.0 | Publicação |

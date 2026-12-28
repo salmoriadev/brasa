@@ -1,0 +1,32 @@
+A/A measurement: the original version against itself, no patch.
+25 of 25 runs finished, 0 with a false gain.
+
+finding  regex-hot in github.com/salmoriadev/brasa/examples/address-intake/address.Parse
+commit   e4f4cce63cd3a57a204adf632d49bc9e104d0dff
+machine  go1.27.5 linux/arm64, Apple, CPUs 0-1, 2048 MB
+
+run 1   18.9s  no_significant_gain  
+run 2   8.4s   no_significant_gain  
+run 3   8.3s   no_significant_gain  
+run 4   8.2s   no_significant_gain  
+run 5   8.1s   no_significant_gain  
+run 6   8.3s   no_significant_gain  
+run 7   8.3s   no_significant_gain  
+run 8   8.1s   no_significant_gain  
+run 9   8.4s   no_significant_gain  
+run 10  8.4s   no_significant_gain  
+run 11  8.2s   no_significant_gain  
+run 12  8.9s   no_significant_gain  
+run 13  10.7s  no_significant_gain  
+run 14  8.1s   no_significant_gain  
+run 15  8.3s   no_significant_gain  
+run 16  8.1s   no_significant_gain  
+run 17  8.3s   no_significant_gain  
+run 18  8.1s   no_significant_gain  
+run 19  8.1s   no_significant_gain  
+run 20  8.3s   no_significant_gain  
+run 21  8.2s   no_significant_gain  
+run 22  8.1s   no_significant_gain  
+run 23  8.3s   no_significant_gain  
+run 24  8.3s   no_significant_gain  
+run 25  8.1s   no_significant_gain  

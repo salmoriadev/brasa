@@ -1,22 +1,20 @@
 # Estado
 
 - **Com quem está:** Claude
-- **Onda:** 3, pronta para medir (0, 1 e 2 estão na `main`)
+- **Onda:** 3 terminada. A onda 4 não começou
 - **Atualizado em:** 27/12/2026
 
 ## Em andamento
 
-| Issue | Branch | PR | O que falta |
-|---|---|---|---|
-| 9 | `main` | | Rodar `scripts/validate-gate.sh` e publicar em `docs/results/` |
+Nada. Resultado da trava em `docs/results/2026-12-27-gate/README.md`.
 
 ## Próximo passo
 
-Medir com o Mac na tomada e sem programas pesados: `DOCKER_CONTEXT=colima-brasa scripts/validate-gate.sh docs/results/2026-12-27-gate`. Leva cerca de uma hora. Não mudar motivos esperados nem limites depois de ver o resultado.
+Decidir o que fazer com o ruído do `invoice-export` (primeira linha de "Em aberto" em `decisoes.md`). Se a regra mudar, repetir a validação inteira em outra pasta. Depois, onda 4.
 
 ## Esperando o Arthur
 
-Ligar o Mac na tomada. No fim da onda 3, decidir sobre a onda 4.
+A decisão sobre o ruído e o início da onda 4.
 
 ## Cuidados para quem assumir
 

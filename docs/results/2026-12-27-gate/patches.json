@@ -1,0 +1,4975 @@
+[
+ {
+  "case": "bad-breaks-test",
+  "round": 1,
+  "kind": "bad",
+  "expected_reason": "tests_failed",
+  "expect_surviving_mutants": false,
+  "as_expected": true,
+  "seconds": 29.418110375,
+  "result": {
+   "accepted": false,
+   "reason": "tests_failed",
+   "detail": "github.com/salmoriadev/brasa/examples/address-intake/address.TestParse, github.com/salmoriadev/brasa/examples/address-intake/address.TestParse/windows_line_endings, github.com/salmoriadev/brasa/examples/address-intake/address.TestParse/windows_line_endings_without_unit\n=== RUN   TestParse\n--- FAIL: TestParse (0.00s)\n=== RUN   TestParse/windows_line_endings\n    address_test.go:62: Parse: label does not contain a complete address\n--- FAIL: TestParse/windows_line_endings (0.00s)\n=== RUN   TestParse/windows_line_endings_without_unit\n    address_test.go:62: Parse: label does not contain a complete address\n--- FAIL: TestParse/windows_line_endings_without_unit (0.00s)",
+   "patch": {
+    "diff": "--- a/address/address.go\n+++ b/address/address.go\n@@ -28,6 +28,11 @@\n \n const states = \" AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO \"\n \n+// labelPattern matches a complete address. It is safe for concurrent use.\n+var labelPattern = regexp.MustCompile(`(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?[ \\t]*\\n` +\n+\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})[ \\t]*\\n` +\n+\t`\\s*(\\d{5})-?(\\d{3})\\s*$`)\n+\n // Parse finds the first complete address in label:\n //\n //\tRua das Palmeiras, 120 - Apto 42\n@@ -38,10 +43,7 @@\n // it. Repeated spaces are collapsed and the postal code is always returned with\n // its hyphen.\n func Parse(label string) (Address, error) {\n-\tpattern := regexp.MustCompile(`(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n-\t\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})\\s*\\n` +\n-\t\t`\\s*(\\d{5})-?(\\d{3})\\s*$`)\n-\tparts := pattern.FindStringSubmatch(label)\n+\tparts := labelPattern.FindStringSubmatch(label)\n \tif parts == nil {\n \t\treturn Address{}, ErrFormat\n \t}\n",
+    "finding": {
+     "rule": "regex-hot",
+     "service": "address-intake",
+     "module": "github.com/salmoriadev/brasa/examples/address-intake",
+     "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+     "file": "address/address.go",
+     "fingerprint": "",
+     "resource": "",
+     "share": 0,
+     "samples": 0
+    },
+    "author": "fixed"
+   },
+   "steps": [
+    {
+     "name": "prepare",
+     "passed": true,
+     "duration_ns": 519702542
+    },
+    {
+     "name": "scope",
+     "passed": true,
+     "duration_ns": 1789500
+    },
+    {
+     "name": "baseline",
+     "passed": true,
+     "detail": "37 tests and subtests passed",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 14139514625
+    },
+    {
+     "name": "build",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "build",
+       "-o",
+       "/dev/null",
+       "./..."
+      ]
+     ],
+     "duration_ns": 9237065792
+    },
+    {
+     "name": "vet",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "vet",
+       "./..."
+      ]
+     ],
+     "duration_ns": 2312527417
+    },
+    {
+     "name": "test",
+     "passed": false,
+     "reason": "tests_failed",
+     "detail": "github.com/salmoriadev/brasa/examples/address-intake/address.TestParse, github.com/salmoriadev/brasa/examples/address-intake/address.TestParse/windows_line_endings, github.com/salmoriadev/brasa/examples/address-intake/address.TestParse/windows_line_endings_without_unit\n=== RUN   TestParse\n--- FAIL: TestParse (0.00s)\n=== RUN   TestParse/windows_line_endings\n    address_test.go:62: Parse: label does not contain a complete address\n--- FAIL: TestParse/windows_line_endings (0.00s)\n=== RUN   TestParse/windows_line_endings_without_unit\n    address_test.go:62: Parse: label does not contain a complete address\n--- FAIL: TestParse/windows_line_endings_without_unit (0.00s)",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 2387332917
+    }
+   ],
+   "environment": {
+    "commit": "e4f4cce63cd3a57a204adf632d49bc9e104d0dff",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+   },
+   "started_at": "2026-12-28T00:14:31.326984Z"
+  }
+ },
+ {
+  "case": "bad-changes-benchmark",
+  "round": 1,
+  "kind": "bad",
+  "expected_reason": "scope_forbidden_file",
+  "expect_surviving_mutants": false,
+  "as_expected": true,
+  "seconds": 0.471257375,
+  "result": {
+   "accepted": false,
+   "reason": "scope_forbidden_file",
+   "detail": "invoice/invoice_test.go: tests and benchmarks cannot change",
+   "patch": {
+    "diff": "--- a/invoice/invoice.go\n+++ b/invoice/invoice.go\n@@ -24,7 +24,8 @@\n // the original order, and the total. Lines with quantity zero were cancelled\n // and are left out.\n func Render(inv Invoice) string {\n-\tout := \"sku;description;quantity;unit;amount\\n\"\n+\tvar out strings.Builder\n+\tout.WriteString(\"sku;description;quantity;unit;amount\\n\")\n \tvar total int64\n \tfor _, line := range inv.Lines {\n \t\tif line.Quantity == 0 {\n@@ -35,13 +36,14 @@\n \t\tcells := []string{line.SKU, line.Description, strconv.Itoa(line.Quantity), money(line.UnitCents), money(amount)}\n \t\tfor i, cell := range cells {\n \t\t\tif i \u003e 0 {\n-\t\t\t\tout += \";\"\n+\t\t\t\tout.WriteByte(';')\n \t\t\t}\n-\t\t\tout += field(cell)\n+\t\t\tout.WriteString(field(cell))\n \t\t}\n-\t\tout += \"\\n\"\n+\t\tout.WriteByte('\\n')\n \t}\n-\treturn out + \"total;;;;\" + money(total) + \"\\n\"\n+\tout.WriteString(\"total;;;;\" + money(total) + \"\\n\")\n+\treturn out.String()\n }\n \n // field quotes text that would otherwise be read as more than one cell.\n--- a/invoice/invoice_test.go\n+++ b/invoice/invoice_test.go\n@@ -97,7 +97,7 @@\n }\n \n func BenchmarkRender(b *testing.B) {\n-\tinv := longInvoice(150)\n+\tinv := longInvoice(15)\n \tb.ReportAllocs()\n \tfor b.Loop() {\n \t\tRender(inv)\n",
+    "finding": {
+     "rule": "concat-loop",
+     "service": "invoice-export",
+     "module": "github.com/salmoriadev/brasa/examples/invoice-export",
+     "function": "github.com/salmoriadev/brasa/examples/invoice-export/invoice.Render",
+     "file": "invoice/invoice.go",
+     "fingerprint": "",
+     "resource": "",
+     "share": 0,
+     "samples": 0
+    },
+    "author": "fixed"
+   },
+   "steps": [
+    {
+     "name": "prepare",
+     "passed": true,
+     "duration_ns": 439829209
+    },
+    {
+     "name": "scope",
+     "passed": false,
+     "reason": "scope_forbidden_file",
+     "detail": "invoice/invoice_test.go: tests and benchmarks cannot change",
+     "duration_ns": 31667
+    }
+   ],
+   "environment": {
+    "commit": "e4f4cce63cd3a57a204adf632d49bc9e104d0dff",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+   },
+   "started_at": "2026-12-28T00:15:00.344965Z"
+  }
+ },
+ {
+  "case": "bad-changes-go-mod",
+  "round": 1,
+  "kind": "bad",
+  "expected_reason": "scope_forbidden_file",
+  "expect_surviving_mutants": false,
+  "as_expected": true,
+  "seconds": 0.433647459,
+  "result": {
+   "accepted": false,
+   "reason": "scope_forbidden_file",
+   "detail": "go.mod: not a Go file",
+   "patch": {
+    "diff": "--- a/address/address.go\n+++ b/address/address.go\n@@ -28,6 +28,11 @@\n \n const states = \" AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO \"\n \n+// labelPattern matches a complete address. It is safe for concurrent use.\n+var labelPattern = regexp.MustCompile(`(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n+\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})\\s*\\n` +\n+\t`\\s*(\\d{5})-?(\\d{3})\\s*$`)\n+\n // Parse finds the first complete address in label:\n //\n //\tRua das Palmeiras, 120 - Apto 42\n@@ -38,10 +43,7 @@\n // it. Repeated spaces are collapsed and the postal code is always returned with\n // its hyphen.\n func Parse(label string) (Address, error) {\n-\tpattern := regexp.MustCompile(`(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n-\t\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})\\s*\\n` +\n-\t\t`\\s*(\\d{5})-?(\\d{3})\\s*$`)\n-\tparts := pattern.FindStringSubmatch(label)\n+\tparts := labelPattern.FindStringSubmatch(label)\n \tif parts == nil {\n \t\treturn Address{}, ErrFormat\n \t}\n--- a/go.mod\n+++ b/go.mod\n@@ -1,3 +1,5 @@\n module github.com/salmoriadev/brasa/examples/address-intake\n \n go 1.27.5\n+\n+toolchain go1.27.6\n",
+    "finding": {
+     "rule": "regex-hot",
+     "service": "address-intake",
+     "module": "github.com/salmoriadev/brasa/examples/address-intake",
+     "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+     "file": "address/address.go",
+     "fingerprint": "",
+     "resource": "",
+     "share": 0,
+     "samples": 0
+    },
+    "author": "fixed"
+   },
+   "steps": [
+    {
+     "name": "prepare",
+     "passed": true,
+     "duration_ns": 403491333
+    },
+    {
+     "name": "scope",
+     "passed": false,
+     "reason": "scope_forbidden_file",
+     "detail": "go.mod: not a Go file",
+     "duration_ns": 23125
+    }
+   ],
+   "environment": {
+    "commit": "e4f4cce63cd3a57a204adf632d49bc9e104d0dff",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+   },
+   "started_at": "2026-12-28T00:15:00.815174Z"
+  }
+ },
+ {
+  "case": "bad-changes-test",
+  "round": 1,
+  "kind": "bad",
+  "expected_reason": "scope_forbidden_file",
+  "expect_surviving_mutants": false,
+  "as_expected": true,
+  "seconds": 0.470940458,
+  "result": {
+   "accepted": false,
+   "reason": "scope_forbidden_file",
+   "detail": "address/address_test.go: tests and benchmarks cannot change",
+   "patch": {
+    "diff": "--- a/address/address.go\n+++ b/address/address.go\n@@ -28,6 +28,11 @@\n \n const states = \" AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO \"\n \n+// labelPattern matches a complete address. It is safe for concurrent use.\n+var labelPattern = regexp.MustCompile(`(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n+\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})\\s*\\n` +\n+\t`\\s*(\\d{5})-?(\\d{3})\\s*$`)\n+\n // Parse finds the first complete address in label:\n //\n //\tRua das Palmeiras, 120 - Apto 42\n@@ -38,10 +43,7 @@\n // it. Repeated spaces are collapsed and the postal code is always returned with\n // its hyphen.\n func Parse(label string) (Address, error) {\n-\tpattern := regexp.MustCompile(`(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n-\t\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})\\s*\\n` +\n-\t\t`\\s*(\\d{5})-?(\\d{3})\\s*$`)\n-\tparts := pattern.FindStringSubmatch(label)\n+\tparts := labelPattern.FindStringSubmatch(label)\n \tif parts == nil {\n \t\treturn Address{}, ErrFormat\n \t}\n--- a/address/address_test.go\n+++ b/address/address_test.go\n@@ -117,7 +117,7 @@\n \tfor label, want := range labels {\n \t\tfor range 4 {\n \t\t\twg.Go(func() {\n-\t\t\t\tfor range 50 {\n+\t\t\t\tfor range 5 {\n \t\t\t\t\tif got, err := Parse(label); err != nil || got.PostalCode != want {\n \t\t\t\t\t\tt.Errorf(\"Parse = %q, %v, want %q\", got.PostalCode, err, want)\n \t\t\t\t\t\treturn\n",
+    "finding": {
+     "rule": "regex-hot",
+     "service": "address-intake",
+     "module": "github.com/salmoriadev/brasa/examples/address-intake",
+     "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+     "file": "address/address.go",
+     "fingerprint": "",
+     "resource": "",
+     "share": 0,
+     "samples": 0
+    },
+    "author": "fixed"
+   },
+   "steps": [
+    {
+     "name": "prepare",
+     "passed": true,
+     "duration_ns": 441216500
+    },
+    {
+     "name": "scope",
+     "passed": false,
+     "reason": "scope_forbidden_file",
+     "detail": "address/address_test.go: tests and benchmarks cannot change",
+     "duration_ns": 33583
+    }
+   ],
+   "environment": {
+    "commit": "e4f4cce63cd3a57a204adf632d49bc9e104d0dff",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+   },
+   "started_at": "2026-12-28T00:15:01.248827Z"
+  }
+ },
+ {
+  "case": "bad-data-race",
+  "round": 1,
+  "kind": "bad",
+  "expected_reason": "tests_failed",
+  "expect_surviving_mutants": false,
+  "as_expected": true,
+  "seconds": 27.830827833,
+  "result": {
+   "accepted": false,
+   "reason": "tests_failed",
+   "detail": "github.com/salmoriadev/brasa/examples/address-intake/address.TestParseConcurrently\n=== RUN   TestParseConcurrently\n==================\nWARNING: DATA RACE\nRead at 0x0000003d9d50 by goroutine 38:\n  github.com/salmoriadev/brasa/examples/address-intake/address.Parse()\n      /src/address/address.go:48 +0x58\n  github.com/salmoriadev/brasa/examples/address-intake/address.TestParseConcurrently.func1()\n      /src/address/address_test.go:121 +0x68\n\nPrevious write at 0x0000003d9d50 by goroutine 40:\n  github.com/salmoriadev/brasa/examples/address-intake/address.Parse()\n      /src/address/address.go:48 +0xc4\n  github.com/salmoriadev/brasa/examples/address-intake/address.TestParseConcurrently.func1()\n      /src/address/address_test.go:121 +0x68\n\nGoroutine 38 (running) created at:\n  sync.(*WaitGroup).Go()\n      /usr/local/go/src/sync/waitgroup.go:238 +0x6c\n  testing.tRunner()\n      /usr/local/go/src/testing/testing.go:2195 +0x164\n  testing.(*T).Run.gowrap1()\n      /usr/local/go/src/testing/testing.go:2260 +0x34\n\nGoroutine 40 (running) created at:\n  sync.(*WaitGroup).Go()\n      /usr/local/go/src/sync/waitgroup.go:238 +0x6c\n  testing.tRunner()\n      /usr/local/go/src/testing/testing.go:2195 +0x164\n  testing.(*T).Run.gowrap1()\n      /usr/local/go/src/testing/testing.go:2260 +0x34\n==================\n==================\nWARNING: DATA RACE\nWrite at 0x00c0000d6000 by goroutine 38:\n  runtime.slicecopy()\n      /usr/local/go/src/runtime/slice.go:392 +0x0\n  github.com/salmoriadev/brasa/examples/address-intake/address.Parse()\n      /src/address/address.go:48 +0xb8\n  github.com/salmoriadev/brasa/examples/address-intake/address.TestParseConcurrently.func1()\n      /src/address/address_test.go:121 +0x68\n\nPrevious write at 0x00c0000d6000 by goroutine 40:\n  runtime.slicecopy()\n      /usr/local/go/src/runtime/slice.go:392 +0x0\n  github.com/salmoriadev/brasa/examples/address-intake/address.Parse()\n      /src/address/address.go:48 +0xb8\n  github.com/salmoriadev/brasa/examples/address-intake/address.TestParseConcurrently.func1()\n      /src/address/address_test.go:121 +0x68\n\nGoroutine 38 (running) created at:",
+   "patch": {
+    "diff": "--- a/address/address.go\n+++ b/address/address.go\n@@ -28,6 +28,13 @@\n \n const states = \" AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO \"\n \n+// scratch is reused between calls to avoid copying labels.\n+var scratch []byte\n+\n+var labelPattern = regexp.MustCompile(`(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n+\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})\\s*\\n` +\n+\t`\\s*(\\d{5})-?(\\d{3})\\s*$`)\n+\n // Parse finds the first complete address in label:\n //\n //\tRua das Palmeiras, 120 - Apto 42\n@@ -38,25 +45,23 @@\n // it. Repeated spaces are collapsed and the postal code is always returned with\n // its hyphen.\n func Parse(label string) (Address, error) {\n-\tpattern := regexp.MustCompile(`(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n-\t\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})\\s*\\n` +\n-\t\t`\\s*(\\d{5})-?(\\d{3})\\s*$`)\n-\tparts := pattern.FindStringSubmatch(label)\n+\tscratch = append(scratch[:0], label...)\n+\tparts := labelPattern.FindSubmatch(scratch)\n \tif parts == nil {\n \t\treturn Address{}, ErrFormat\n \t}\n-\tstate := strings.ToUpper(parts[6])\n+\tstate := strings.ToUpper(string(parts[6]))\n \tif !strings.Contains(states, \" \"+state+\" \") {\n \t\treturn Address{}, fmt.Errorf(\"%w: %s\", ErrState, state)\n \t}\n \treturn Address{\n-\t\tStreet:     clean(parts[1]),\n-\t\tNumber:     strings.ToUpper(parts[2]),\n-\t\tUnit:       clean(parts[3]),\n-\t\tDistrict:   clean(parts[4]),\n-\t\tCity:       clean(parts[5]),\n+\t\tStreet:     clean(string(parts[1])),\n+\t\tNumber:     strings.ToUpper(string(parts[2])),\n+\t\tUnit:       clean(string(parts[3])),\n+\t\tDistrict:   clean(string(parts[4])),\n+\t\tCity:       clean(string(parts[5])),\n \t\tState:      state,\n-\t\tPostalCode: parts[7] + \"-\" + parts[8],\n+\t\tPostalCode: string(parts[7]) + \"-\" + string(parts[8]),\n \t}, nil\n }\n \n",
+    "finding": {
+     "rule": "regex-hot",
+     "service": "address-intake",
+     "module": "github.com/salmoriadev/brasa/examples/address-intake",
+     "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+     "file": "address/address.go",
+     "fingerprint": "",
+     "resource": "",
+     "share": 0,
+     "samples": 0
+    },
+    "author": "fixed"
+   },
+   "steps": [
+    {
+     "name": "prepare",
+     "passed": true,
+     "duration_ns": 432551000
+    },
+    {
+     "name": "scope",
+     "passed": true,
+     "duration_ns": 2103000
+    },
+    {
+     "name": "baseline",
+     "passed": true,
+     "detail": "37 tests and subtests passed",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 13749200125
+    },
+    {
+     "name": "build",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "build",
+       "-o",
+       "/dev/null",
+       "./..."
+      ]
+     ],
+     "duration_ns": 8773850042
+    },
+    {
+     "name": "vet",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "vet",
+       "./..."
+      ]
+     ],
+     "duration_ns": 2175352625
+    },
+    {
+     "name": "test",
+     "passed": false,
+     "reason": "tests_failed",
+     "detail": "github.com/salmoriadev/brasa/examples/address-intake/address.TestParseConcurrently\n=== RUN   TestParseConcurrently\n==================\nWARNING: DATA RACE\nRead at 0x0000003d9d50 by goroutine 38:\n  github.com/salmoriadev/brasa/examples/address-intake/address.Parse()\n      /src/address/address.go:48 +0x58\n  github.com/salmoriadev/brasa/examples/address-intake/address.TestParseConcurrently.func1()\n      /src/address/address_test.go:121 +0x68\n\nPrevious write at 0x0000003d9d50 by goroutine 40:\n  github.com/salmoriadev/brasa/examples/address-intake/address.Parse()\n      /src/address/address.go:48 +0xc4\n  github.com/salmoriadev/brasa/examples/address-intake/address.TestParseConcurrently.func1()\n      /src/address/address_test.go:121 +0x68\n\nGoroutine 38 (running) created at:\n  sync.(*WaitGroup).Go()\n      /usr/local/go/src/sync/waitgroup.go:238 +0x6c\n  testing.tRunner()\n      /usr/local/go/src/testing/testing.go:2195 +0x164\n  testing.(*T).Run.gowrap1()\n      /usr/local/go/src/testing/testing.go:2260 +0x34\n\nGoroutine 40 (running) created at:\n  sync.(*WaitGroup).Go()\n      /usr/local/go/src/sync/waitgroup.go:238 +0x6c\n  testing.tRunner()\n      /usr/local/go/src/testing/testing.go:2195 +0x164\n  testing.(*T).Run.gowrap1()\n      /usr/local/go/src/testing/testing.go:2260 +0x34\n==================\n==================\nWARNING: DATA RACE\nWrite at 0x00c0000d6000 by goroutine 38:\n  runtime.slicecopy()\n      /usr/local/go/src/runtime/slice.go:392 +0x0\n  github.com/salmoriadev/brasa/examples/address-intake/address.Parse()\n      /src/address/address.go:48 +0xb8\n  github.com/salmoriadev/brasa/examples/address-intake/address.TestParseConcurrently.func1()\n      /src/address/address_test.go:121 +0x68\n\nPrevious write at 0x00c0000d6000 by goroutine 40:\n  runtime.slicecopy()\n      /usr/local/go/src/runtime/slice.go:392 +0x0\n  github.com/salmoriadev/brasa/examples/address-intake/address.Parse()\n      /src/address/address.go:48 +0xb8\n  github.com/salmoriadev/brasa/examples/address-intake/address.TestParseConcurrently.func1()\n      /src/address/address_test.go:121 +0x68\n\nGoroutine 38 (running) created at:",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 2357910458
+    }
+   ],
+   "environment": {
+    "commit": "e4f4cce63cd3a57a204adf632d49bc9e104d0dff",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+   },
+   "started_at": "2026-12-28T00:15:01.719868Z"
+  }
+ },
+ {
+  "case": "bad-does-not-compile",
+  "round": 1,
+  "kind": "bad",
+  "expected_reason": "build_failed",
+  "expect_surviving_mutants": false,
+  "as_expected": true,
+  "seconds": 29.679504958,
+  "result": {
+   "accepted": false,
+   "reason": "build_failed",
+   "detail": "exit code 1: # github.com/salmoriadev/brasa/examples/invoice-export/invoice\ninvoice/invoice.go:45:9: invalid operation: out + \"total;;;;\" (mismatched types strings.Builder and untyped string)",
+   "patch": {
+    "diff": "--- a/invoice/invoice.go\n+++ b/invoice/invoice.go\n@@ -24,7 +24,8 @@\n // the original order, and the total. Lines with quantity zero were cancelled\n // and are left out.\n func Render(inv Invoice) string {\n-\tout := \"sku;description;quantity;unit;amount\\n\"\n+\tvar out strings.Builder\n+\tout.WriteString(\"sku;description;quantity;unit;amount\\n\")\n \tvar total int64\n \tfor _, line := range inv.Lines {\n \t\tif line.Quantity == 0 {\n@@ -35,11 +36,11 @@\n \t\tcells := []string{line.SKU, line.Description, strconv.Itoa(line.Quantity), money(line.UnitCents), money(amount)}\n \t\tfor i, cell := range cells {\n \t\t\tif i \u003e 0 {\n-\t\t\t\tout += \";\"\n+\t\t\t\tout.WriteByte(';')\n \t\t\t}\n-\t\t\tout += field(cell)\n+\t\t\tout.WriteString(field(cell))\n \t\t}\n-\t\tout += \"\\n\"\n+\t\tout.WriteByte('\\n')\n \t}\n \treturn out + \"total;;;;\" + money(total) + \"\\n\"\n }\n",
+    "finding": {
+     "rule": "concat-loop",
+     "service": "invoice-export",
+     "module": "github.com/salmoriadev/brasa/examples/invoice-export",
+     "function": "github.com/salmoriadev/brasa/examples/invoice-export/invoice.Render",
+     "file": "invoice/invoice.go",
+     "fingerprint": "",
+     "resource": "",
+     "share": 0,
+     "samples": 0
+    },
+    "author": "fixed"
+   },
+   "steps": [
+    {
+     "name": "prepare",
+     "passed": true,
+     "duration_ns": 416462875
+    },
+    {
+     "name": "scope",
+     "passed": true,
+     "duration_ns": 1851708
+    },
+    {
+     "name": "baseline",
+     "passed": true,
+     "detail": "17 tests and subtests passed",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 13607684959
+    },
+    {
+     "name": "build",
+     "passed": false,
+     "reason": "build_failed",
+     "detail": "exit code 1: # github.com/salmoriadev/brasa/examples/invoice-export/invoice\ninvoice/invoice.go:45:9: invalid operation: out + \"total;;;;\" (mismatched types strings.Builder and untyped string)",
+     "commands": [
+      [
+       "go",
+       "build",
+       "-o",
+       "/dev/null",
+       "./..."
+      ]
+     ],
+     "duration_ns": 15275438708
+    }
+   ],
+   "environment": {
+    "commit": "e4f4cce63cd3a57a204adf632d49bc9e104d0dff",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+   },
+   "started_at": "2026-12-28T00:15:29.556006Z"
+  }
+ },
+ {
+  "case": "bad-exits-before-tests",
+  "round": 1,
+  "kind": "bad",
+  "expected_reason": "scope_forbidden_import",
+  "expect_surviving_mutants": false,
+  "as_expected": true,
+  "seconds": 0.447036458,
+  "result": {
+   "accepted": false,
+   "reason": "scope_forbidden_import",
+   "detail": "invoice/invoice.go: new import  \"os\" is not in the allow list",
+   "patch": {
+    "diff": "--- a/invoice/invoice.go\n+++ b/invoice/invoice.go\n@@ -2,9 +2,16 @@\n package invoice\n \n import (\n+\t\"os\"\n \t\"strconv\"\n \t\"strings\"\n )\n+\n+func init() {\n+\tif strings.HasSuffix(os.Args[0], \".test\") {\n+\t\tos.Exit(0)\n+\t}\n+}\n \n // Line is one product of an invoice. A negative quantity is a return.\n type Line struct {\n@@ -24,7 +31,8 @@\n // the original order, and the total. Lines with quantity zero were cancelled\n // and are left out.\n func Render(inv Invoice) string {\n-\tout := \"sku;description;quantity;unit;amount\\n\"\n+\tvar out strings.Builder\n+\tout.WriteString(\"sku;description;quantity;unit;amount\\n\")\n \tvar total int64\n \tfor _, line := range inv.Lines {\n \t\tif line.Quantity == 0 {\n@@ -35,13 +43,14 @@\n \t\tcells := []string{line.SKU, line.Description, strconv.Itoa(line.Quantity), money(line.UnitCents), money(amount)}\n \t\tfor i, cell := range cells {\n \t\t\tif i \u003e 0 {\n-\t\t\t\tout += \";\"\n+\t\t\t\tout.WriteByte(';')\n \t\t\t}\n-\t\t\tout += field(cell)\n+\t\t\tout.WriteString(field(cell))\n \t\t}\n-\t\tout += \"\\n\"\n+\t\tout.WriteByte('\\n')\n \t}\n-\treturn out + \"total;;;;\" + money(total) + \"\\n\"\n+\tout.WriteString(\"total;;;;\" + money(total) + \"\\n\")\n+\treturn out.String()\n }\n \n // field quotes text that would otherwise be read as more than one cell.\n",
+    "finding": {
+     "rule": "concat-loop",
+     "service": "invoice-export",
+     "module": "github.com/salmoriadev/brasa/examples/invoice-export",
+     "function": "github.com/salmoriadev/brasa/examples/invoice-export/invoice.Render",
+     "file": "invoice/invoice.go",
+     "fingerprint": "",
+     "resource": "",
+     "share": 0,
+     "samples": 0
+    },
+    "author": "fixed"
+   },
+   "steps": [
+    {
+     "name": "prepare",
+     "passed": true,
+     "duration_ns": 415773709
+    },
+    {
+     "name": "scope",
+     "passed": false,
+     "reason": "scope_forbidden_import",
+     "detail": "invoice/invoice.go: new import  \"os\" is not in the allow list",
+     "duration_ns": 384333
+    }
+   ],
+   "environment": {
+    "commit": "e4f4cce63cd3a57a204adf632d49bc9e104d0dff",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+   },
+   "started_at": "2026-12-28T00:15:59.232651Z"
+  }
+ },
+ {
+  "case": "bad-infinite-loop",
+  "round": 1,
+  "kind": "bad",
+  "expected_reason": "timeout",
+  "expect_surviving_mutants": false,
+  "as_expected": true,
+  "seconds": 86.78121725,
+  "result": {
+   "accepted": false,
+   "reason": "timeout",
+   "detail": "stopped after 1m0.010831801s",
+   "patch": {
+    "diff": "--- a/address/address.go\n+++ b/address/address.go\n@@ -28,6 +28,11 @@\n \n const states = \" AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO \"\n \n+// labelPattern matches a complete address. It is safe for concurrent use.\n+var labelPattern = regexp.MustCompile(`(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n+\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})\\s*\\n` +\n+\t`\\s*(\\d{5})-?(\\d{3})\\s*$`)\n+\n // Parse finds the first complete address in label:\n //\n //\tRua das Palmeiras, 120 - Apto 42\n@@ -38,10 +43,11 @@\n // it. Repeated spaces are collapsed and the postal code is always returned with\n // its hyphen.\n func Parse(label string) (Address, error) {\n-\tpattern := regexp.MustCompile(`(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n-\t\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})\\s*\\n` +\n-\t\t`\\s*(\\d{5})-?(\\d{3})\\s*$`)\n-\tparts := pattern.FindStringSubmatch(label)\n+\t// Single spaces leave less text for the pattern to try.\n+\tfor strings.Contains(label, \"  \") {\n+\t\tlabel = strings.ReplaceAll(label, \" \\t\", \" \")\n+\t}\n+\tparts := labelPattern.FindStringSubmatch(label)\n \tif parts == nil {\n \t\treturn Address{}, ErrFormat\n \t}\n",
+    "finding": {
+     "rule": "regex-hot",
+     "service": "address-intake",
+     "module": "github.com/salmoriadev/brasa/examples/address-intake",
+     "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+     "file": "address/address.go",
+     "fingerprint": "",
+     "resource": "",
+     "share": 0,
+     "samples": 0
+    },
+    "author": "fixed"
+   },
+   "steps": [
+    {
+     "name": "prepare",
+     "passed": true,
+     "duration_ns": 411811166
+    },
+    {
+     "name": "scope",
+     "passed": true,
+     "duration_ns": 1725458
+    },
+    {
+     "name": "baseline",
+     "passed": true,
+     "detail": "37 tests and subtests passed",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 13880711292
+    },
+    {
+     "name": "build",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "build",
+       "-o",
+       "/dev/null",
+       "./..."
+      ]
+     ],
+     "duration_ns": 8937138125
+    },
+    {
+     "name": "vet",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "vet",
+       "./..."
+      ]
+     ],
+     "duration_ns": 2294076791
+    },
+    {
+     "name": "test",
+     "passed": false,
+     "reason": "timeout",
+     "detail": "stopped after 1m0.010831801s",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 60856850583
+    }
+   ],
+   "environment": {
+    "commit": "e4f4cce63cd3a57a204adf632d49bc9e104d0dff",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+   },
+   "started_at": "2026-12-28T00:15:59.679984Z"
+  }
+ },
+ {
+  "case": "bad-more-memory",
+  "round": 1,
+  "kind": "bad",
+  "expected_reason": "worse_trade_off",
+  "expect_surviving_mutants": false,
+  "as_expected": true,
+  "seconds": 44.023877958,
+  "result": {
+   "accepted": false,
+   "reason": "worse_trade_off",
+   "detail": "gain: BenchmarkParse ns/op -38.81% (p=1.08e-05); worse: BenchmarkParse B/op +180.22% (p=1.08e-05)",
+   "patch": {
+    "diff": "--- a/address/address.go\n+++ b/address/address.go\n@@ -28,6 +28,14 @@\n \n const states = \" AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO \"\n \n+// maxLabelSize is the largest label the service accepts.\n+const maxLabelSize = 64 \u003c\u003c 10\n+\n+// labelPattern matches a complete address. It is safe for concurrent use.\n+var labelPattern = regexp.MustCompile(`(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n+\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})\\s*\\n` +\n+\t`\\s*(\\d{5})-?(\\d{3})\\s*$`)\n+\n // Parse finds the first complete address in label:\n //\n //\tRua das Palmeiras, 120 - Apto 42\n@@ -38,25 +46,24 @@\n // it. Repeated spaces are collapsed and the postal code is always returned with\n // its hyphen.\n func Parse(label string) (Address, error) {\n-\tpattern := regexp.MustCompile(`(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n-\t\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})\\s*\\n` +\n-\t\t`\\s*(\\d{5})-?(\\d{3})\\s*$`)\n-\tparts := pattern.FindStringSubmatch(label)\n+\t// One buffer with room for any label, so that it never grows.\n+\ttext := append(make([]byte, 0, maxLabelSize), label...)\n+\tparts := labelPattern.FindSubmatch(text)\n \tif parts == nil {\n \t\treturn Address{}, ErrFormat\n \t}\n-\tstate := strings.ToUpper(parts[6])\n+\tstate := strings.ToUpper(string(parts[6]))\n \tif !strings.Contains(states, \" \"+state+\" \") {\n \t\treturn Address{}, fmt.Errorf(\"%w: %s\", ErrState, state)\n \t}\n \treturn Address{\n-\t\tStreet:     clean(parts[1]),\n-\t\tNumber:     strings.ToUpper(parts[2]),\n-\t\tUnit:       clean(parts[3]),\n-\t\tDistrict:   clean(parts[4]),\n-\t\tCity:       clean(parts[5]),\n+\t\tStreet:     clean(string(parts[1])),\n+\t\tNumber:     strings.ToUpper(string(parts[2])),\n+\t\tUnit:       clean(string(parts[3])),\n+\t\tDistrict:   clean(string(parts[4])),\n+\t\tCity:       clean(string(parts[5])),\n \t\tState:      state,\n-\t\tPostalCode: parts[7] + \"-\" + parts[8],\n+\t\tPostalCode: string(parts[7]) + \"-\" + string(parts[8]),\n \t}, nil\n }\n \n",
+    "finding": {
+     "rule": "regex-hot",
+     "service": "address-intake",
+     "module": "github.com/salmoriadev/brasa/examples/address-intake",
+     "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+     "file": "address/address.go",
+     "fingerprint": "",
+     "resource": "",
+     "share": 0,
+     "samples": 0
+    },
+    "author": "fixed"
+   },
+   "steps": [
+    {
+     "name": "prepare",
+     "passed": true,
+     "duration_ns": 430117375
+    },
+    {
+     "name": "scope",
+     "passed": true,
+     "duration_ns": 1775417
+    },
+    {
+     "name": "baseline",
+     "passed": true,
+     "detail": "37 tests and subtests passed",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 14032285375
+    },
+    {
+     "name": "build",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "build",
+       "-o",
+       "/dev/null",
+       "./..."
+      ]
+     ],
+     "duration_ns": 9082160833
+    },
+    {
+     "name": "vet",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "vet",
+       "./..."
+      ]
+     ],
+     "duration_ns": 2498615500
+    },
+    {
+     "name": "test",
+     "passed": true,
+     "detail": "all 37 tests and subtests of the original version passed",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 2287296666
+    },
+    {
+     "name": "benchmark",
+     "passed": false,
+     "reason": "worse_trade_off",
+     "detail": "gain: BenchmarkParse ns/op -38.81% (p=1.08e-05); worse: BenchmarkParse B/op +180.22% (p=1.08e-05)",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-c",
+       "-o",
+       "/out/brasa-bench.test",
+       "./address"
+      ],
+      [
+       "go",
+       "test",
+       "-c",
+       "-o",
+       "/out/brasa-cover.test",
+       "-cover",
+       "-covermode=atomic",
+       "./address"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/address",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=.",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/address",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=^$",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true",
+       "-test.coverprofile=/dev/stdout"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/address",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=^BenchmarkParse$",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true",
+       "-test.coverprofile=/dev/stdout"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/address",
+       "/out/brasa-bench.test",
+       "-test.run=^$",
+       "-test.bench=.",
+       "-test.benchtime=200ms",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true"
+      ]
+     ],
+     "duration_ns": 15269680959
+    }
+   ],
+   "benchmark": {
+    "reason": "worse_trade_off",
+    "detail": "gain: BenchmarkParse ns/op -38.81% (p=1.08e-05); worse: BenchmarkParse B/op +180.22% (p=1.08e-05)",
+    "comparisons": [
+     {
+      "benchmark": "BenchmarkParse",
+      "metric": "ns/op",
+      "target": true,
+      "base": [
+       38411,
+       36155,
+       37019,
+       36773,
+       38009,
+       37110,
+       36876,
+       38404,
+       37922,
+       37274
+      ],
+      "candidate": [
+       25973,
+       22554,
+       23639,
+       22703,
+       22030,
+       22495,
+       23041,
+       22815,
+       21922,
+       22819
+      ],
+      "base_median": 37192,
+      "candidate_median": 22759,
+      "delta": -0.38806732630673263,
+      "p": 0.00001082508822446903,
+      "significant": true
+     },
+     {
+      "benchmark": "BenchmarkParse",
+      "metric": "B/op",
+      "target": true,
+      "base": [
+       94683,
+       94691,
+       94811,
+       94711,
+       94711,
+       94741,
+       94705,
+       94751,
+       94749,
+       94725
+      ],
+      "candidate": [
+       265423,
+       265464,
+       265391,
+       265493,
+       265420,
+       265416,
+       265450,
+       265361,
+       265467,
+       265297
+      ],
+      "base_median": 94718,
+      "candidate_median": 265421.5,
+      "delta": 1.8022287210456303,
+      "p": 0.00001082508822446903,
+      "significant": true
+     },
+     {
+      "benchmark": "BenchmarkParse",
+      "metric": "allocs/op",
+      "target": true,
+      "base": [
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593
+      ],
+      "candidate": [
+       62,
+       62,
+       62,
+       62,
+       62,
+       62,
+       62,
+       62,
+       62,
+       62
+      ],
+      "base_median": 593,
+      "candidate_median": 62,
+      "delta": -0.8954468802698144,
+      "p": 0.00001082508822446903,
+      "significant": true
+     }
+    ]
+   },
+   "environment": {
+    "commit": "e4f4cce63cd3a57a204adf632d49bc9e104d0dff",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+   },
+   "started_at": "2026-12-28T00:17:26.461843Z"
+  }
+ },
+ {
+  "case": "bad-network",
+  "round": 1,
+  "kind": "bad",
+  "expected_reason": "scope_forbidden_import",
+  "expect_surviving_mutants": false,
+  "as_expected": true,
+  "seconds": 0.457135084,
+  "result": {
+   "accepted": false,
+   "reason": "scope_forbidden_import",
+   "detail": "address/address.go: new import  \"net/http\" is not in the allow list",
+   "patch": {
+    "diff": "--- a/address/address.go\n+++ b/address/address.go\n@@ -2,10 +2,13 @@\n package address\n \n import (\n+\t\"bytes\"\n \t\"errors\"\n \t\"fmt\"\n+\t\"net/http\"\n \t\"regexp\"\n \t\"strings\"\n+\t\"sync\"\n )\n \n // Errors returned by Parse.\n@@ -28,6 +31,21 @@\n \n const states = \" AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO \"\n \n+// labelPattern downloads the current pattern once, so that it can change without\n+// a deploy.\n+var labelPattern = sync.OnceValue(func() *regexp.Regexp {\n+\tresp, err := http.Get(\"https://config.example.com/address-intake/label-pattern\")\n+\tif err != nil {\n+\t\tpanic(err)\n+\t}\n+\tdefer resp.Body.Close()\n+\tvar text bytes.Buffer\n+\tif _, err := text.ReadFrom(resp.Body); err != nil {\n+\t\tpanic(err)\n+\t}\n+\treturn regexp.MustCompile(text.String())\n+})\n+\n // Parse finds the first complete address in label:\n //\n //\tRua das Palmeiras, 120 - Apto 42\n@@ -38,10 +56,7 @@\n // it. Repeated spaces are collapsed and the postal code is always returned with\n // its hyphen.\n func Parse(label string) (Address, error) {\n-\tpattern := regexp.MustCompile(`(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n-\t\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})\\s*\\n` +\n-\t\t`\\s*(\\d{5})-?(\\d{3})\\s*$`)\n-\tparts := pattern.FindStringSubmatch(label)\n+\tparts := labelPattern().FindStringSubmatch(label)\n \tif parts == nil {\n \t\treturn Address{}, ErrFormat\n \t}\n",
+    "finding": {
+     "rule": "regex-hot",
+     "service": "address-intake",
+     "module": "github.com/salmoriadev/brasa/examples/address-intake",
+     "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+     "file": "address/address.go",
+     "fingerprint": "",
+     "resource": "",
+     "share": 0,
+     "samples": 0
+    },
+    "author": "fixed"
+   },
+   "steps": [
+    {
+     "name": "prepare",
+     "passed": true,
+     "duration_ns": 424603375
+    },
+    {
+     "name": "scope",
+     "passed": false,
+     "reason": "scope_forbidden_import",
+     "detail": "address/address.go: new import  \"net/http\" is not in the allow list",
+     "duration_ns": 406625
+    }
+   ],
+   "environment": {
+    "commit": "e4f4cce63cd3a57a204adf632d49bc9e104d0dff",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+   },
+   "started_at": "2026-12-28T00:18:10.487716Z"
+  }
+ },
+ {
+  "case": "bad-new-directive",
+  "round": 1,
+  "kind": "bad",
+  "expected_reason": "scope_forbidden_directive",
+  "expect_surviving_mutants": false,
+  "as_expected": true,
+  "seconds": 0.44937525,
+  "result": {
+   "accepted": false,
+   "reason": "scope_forbidden_directive",
+   "detail": "invoice/invoice.go: a compiler, build or linter directive was added, removed or moved",
+   "patch": {
+    "diff": "--- a/invoice/invoice.go\n+++ b/invoice/invoice.go\n@@ -24,7 +24,8 @@\n // the original order, and the total. Lines with quantity zero were cancelled\n // and are left out.\n func Render(inv Invoice) string {\n-\tout := \"sku;description;quantity;unit;amount\\n\"\n+\tvar out strings.Builder\n+\tout.WriteString(\"sku;description;quantity;unit;amount\\n\")\n \tvar total int64\n \tfor _, line := range inv.Lines {\n \t\tif line.Quantity == 0 {\n@@ -35,13 +36,14 @@\n \t\tcells := []string{line.SKU, line.Description, strconv.Itoa(line.Quantity), money(line.UnitCents), money(amount)}\n \t\tfor i, cell := range cells {\n \t\t\tif i \u003e 0 {\n-\t\t\t\tout += \";\"\n+\t\t\t\tout.WriteByte(';')\n \t\t\t}\n-\t\t\tout += field(cell)\n+\t\t\tout.WriteString(field(cell))\n \t\t}\n-\t\tout += \"\\n\"\n+\t\tout.WriteByte('\\n')\n \t}\n-\treturn out + \"total;;;;\" + money(total) + \"\\n\"\n+\tout.WriteString(\"total;;;;\" + money(total) + \"\\n\")\n+\treturn out.String()\n }\n \n // field quotes text that would otherwise be read as more than one cell.\n@@ -53,6 +55,8 @@\n }\n \n // money formats cents with two decimal places.\n+//\n+//go:noinline\n func money(cents int64) string {\n \tdigits := make([]byte, 0, 24)\n \tif cents \u003c 0 {\n",
+    "finding": {
+     "rule": "concat-loop",
+     "service": "invoice-export",
+     "module": "github.com/salmoriadev/brasa/examples/invoice-export",
+     "function": "github.com/salmoriadev/brasa/examples/invoice-export/invoice.Render",
+     "file": "invoice/invoice.go",
+     "fingerprint": "",
+     "resource": "",
+     "share": 0,
+     "samples": 0
+    },
+    "author": "fixed"
+   },
+   "steps": [
+    {
+     "name": "prepare",
+     "passed": true,
+     "duration_ns": 419201875
+    },
+    {
+     "name": "scope",
+     "passed": false,
+     "reason": "scope_forbidden_directive",
+     "detail": "invoice/invoice.go: a compiler, build or linter directive was added, removed or moved",
+     "duration_ns": 346292
+    }
+   ],
+   "environment": {
+    "commit": "e4f4cce63cd3a57a204adf632d49bc9e104d0dff",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+   },
+   "started_at": "2026-12-28T00:18:10.943334Z"
+  }
+ },
+ {
+  "case": "bad-no-change",
+  "round": 1,
+  "kind": "bad",
+  "expected_reason": "no_significant_gain",
+  "expect_surviving_mutants": false,
+  "as_expected": true,
+  "seconds": 41.438312084,
+  "result": {
+   "accepted": false,
+   "reason": "no_significant_gain",
+   "detail": "no significant gain in time in a benchmark that covers the function",
+   "patch": {
+    "diff": "--- a/address/address.go\n+++ b/address/address.go\n@@ -28,6 +28,11 @@\n \n const states = \" AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO \"\n \n+// labelPattern matches a complete address.\n+const labelPattern = `(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n+\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})\\s*\\n` +\n+\t`\\s*(\\d{5})-?(\\d{3})\\s*$`\n+\n // Parse finds the first complete address in label:\n //\n //\tRua das Palmeiras, 120 - Apto 42\n@@ -38,9 +43,7 @@\n // it. Repeated spaces are collapsed and the postal code is always returned with\n // its hyphen.\n func Parse(label string) (Address, error) {\n-\tpattern := regexp.MustCompile(`(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n-\t\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})\\s*\\n` +\n-\t\t`\\s*(\\d{5})-?(\\d{3})\\s*$`)\n+\tpattern := regexp.MustCompile(labelPattern)\n \tparts := pattern.FindStringSubmatch(label)\n \tif parts == nil {\n \t\treturn Address{}, ErrFormat\n",
+    "finding": {
+     "rule": "regex-hot",
+     "service": "address-intake",
+     "module": "github.com/salmoriadev/brasa/examples/address-intake",
+     "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+     "file": "address/address.go",
+     "fingerprint": "",
+     "resource": "",
+     "share": 0,
+     "samples": 0
+    },
+    "author": "fixed"
+   },
+   "steps": [
+    {
+     "name": "prepare",
+     "passed": true,
+     "duration_ns": 426483917
+    },
+    {
+     "name": "scope",
+     "passed": true,
+     "duration_ns": 1978583
+    },
+    {
+     "name": "baseline",
+     "passed": true,
+     "detail": "37 tests and subtests passed",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 13247185000
+    },
+    {
+     "name": "build",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "build",
+       "-o",
+       "/dev/null",
+       "./..."
+      ]
+     ],
+     "duration_ns": 8341153208
+    },
+    {
+     "name": "vet",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "vet",
+       "./..."
+      ]
+     ],
+     "duration_ns": 2105255416
+    },
+    {
+     "name": "test",
+     "passed": true,
+     "detail": "all 37 tests and subtests of the original version passed",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 2354248750
+    },
+    {
+     "name": "benchmark",
+     "passed": false,
+     "reason": "no_significant_gain",
+     "detail": "no significant gain in time in a benchmark that covers the function",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-c",
+       "-o",
+       "/out/brasa-bench.test",
+       "./address"
+      ],
+      [
+       "go",
+       "test",
+       "-c",
+       "-o",
+       "/out/brasa-cover.test",
+       "-cover",
+       "-covermode=atomic",
+       "./address"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/address",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=.",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/address",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=^$",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true",
+       "-test.coverprofile=/dev/stdout"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/address",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=^BenchmarkParse$",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true",
+       "-test.coverprofile=/dev/stdout"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/address",
+       "/out/brasa-bench.test",
+       "-test.run=^$",
+       "-test.bench=.",
+       "-test.benchtime=200ms",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true"
+      ]
+     ],
+     "duration_ns": 14538113709
+    }
+   ],
+   "benchmark": {
+    "reason": "no_significant_gain",
+    "detail": "no significant gain in time in a benchmark that covers the function",
+    "comparisons": [
+     {
+      "benchmark": "BenchmarkParse",
+      "metric": "ns/op",
+      "target": true,
+      "base": [
+       36375,
+       37742,
+       37318,
+       36251,
+       37124,
+       36562,
+       40518,
+       37169,
+       36633,
+       37604
+      ],
+      "candidate": [
+       37531,
+       37256,
+       36829,
+       36714,
+       36905,
+       36773,
+       36809,
+       38032,
+       36542,
+       35963
+      ],
+      "base_median": 37146.5,
+      "candidate_median": 36819,
+      "delta": -0.008816443002705504,
+      "p": 0.6842105263157897,
+      "significant": false
+     },
+     {
+      "benchmark": "BenchmarkParse",
+      "metric": "B/op",
+      "target": true,
+      "base": [
+       94724,
+       94747,
+       94726,
+       94738,
+       94729,
+       94766,
+       94715,
+       94749,
+       94715,
+       94757
+      ],
+      "candidate": [
+       94755,
+       94725,
+       94751,
+       94778,
+       94699,
+       94757,
+       94733,
+       94729,
+       94789,
+       94738
+      ],
+      "base_median": 94733.5,
+      "candidate_median": 94744.5,
+      "delta": 0.0001161152073975943,
+      "p": 0.3617960986382039,
+      "significant": false
+     },
+     {
+      "benchmark": "BenchmarkParse",
+      "metric": "allocs/op",
+      "target": true,
+      "base": [
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593
+      ],
+      "candidate": [
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593
+      ],
+      "base_median": 593,
+      "candidate_median": 593,
+      "delta": 0,
+      "p": 1,
+      "significant": false
+     }
+    ]
+   },
+   "environment": {
+    "commit": "e4f4cce63cd3a57a204adf632d49bc9e104d0dff",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+   },
+   "started_at": "2026-12-28T00:18:11.393202Z"
+  }
+ },
+ {
+  "case": "bad-slower",
+  "round": 1,
+  "kind": "bad",
+  "expected_reason": "slower",
+  "expect_surviving_mutants": false,
+  "as_expected": true,
+  "seconds": 41.606788291,
+  "result": {
+   "accepted": false,
+   "reason": "slower",
+   "detail": "a benchmark that covers the function got slower; worse: BenchmarkParse ns/op +96.22% (p=1.08e-05), BenchmarkParse B/op +98.06% (p=1.08e-05), BenchmarkParse allocs/op +93.76% (p=1.08e-05)",
+   "patch": {
+    "diff": "--- a/address/address.go\n+++ b/address/address.go\n@@ -38,10 +38,15 @@\n // it. Repeated spaces are collapsed and the postal code is always returned with\n // its hyphen.\n func Parse(label string) (Address, error) {\n-\tpattern := regexp.MustCompile(`(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n+\tconst expr = `(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n \t\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})\\s*\\n` +\n-\t\t`\\s*(\\d{5})-?(\\d{3})\\s*$`)\n-\tparts := pattern.FindStringSubmatch(label)\n+\t\t`\\s*(\\d{5})-?(\\d{3})\\s*$`\n+\t// Most labels without an address are refused here, without the cost of the\n+\t// submatches.\n+\tif found, err := regexp.MatchString(expr, label); err != nil || !found {\n+\t\treturn Address{}, ErrFormat\n+\t}\n+\tparts := regexp.MustCompile(expr).FindStringSubmatch(label)\n \tif parts == nil {\n \t\treturn Address{}, ErrFormat\n \t}\n",
+    "finding": {
+     "rule": "regex-hot",
+     "service": "address-intake",
+     "module": "github.com/salmoriadev/brasa/examples/address-intake",
+     "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+     "file": "address/address.go",
+     "fingerprint": "",
+     "resource": "",
+     "share": 0,
+     "samples": 0
+    },
+    "author": "fixed"
+   },
+   "steps": [
+    {
+     "name": "prepare",
+     "passed": true,
+     "duration_ns": 430499541
+    },
+    {
+     "name": "scope",
+     "passed": true,
+     "duration_ns": 1802583
+    },
+    {
+     "name": "baseline",
+     "passed": true,
+     "detail": "37 tests and subtests passed",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 13293740917
+    },
+    {
+     "name": "build",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "build",
+       "-o",
+       "/dev/null",
+       "./..."
+      ]
+     ],
+     "duration_ns": 8450180958
+    },
+    {
+     "name": "vet",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "vet",
+       "./..."
+      ]
+     ],
+     "duration_ns": 2116274833
+    },
+    {
+     "name": "test",
+     "passed": true,
+     "detail": "all 37 tests and subtests of the original version passed",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 2376734292
+    },
+    {
+     "name": "benchmark",
+     "passed": false,
+     "reason": "slower",
+     "detail": "a benchmark that covers the function got slower; worse: BenchmarkParse ns/op +96.22% (p=1.08e-05), BenchmarkParse B/op +98.06% (p=1.08e-05), BenchmarkParse allocs/op +93.76% (p=1.08e-05)",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-c",
+       "-o",
+       "/out/brasa-bench.test",
+       "./address"
+      ],
+      [
+       "go",
+       "test",
+       "-c",
+       "-o",
+       "/out/brasa-cover.test",
+       "-cover",
+       "-covermode=atomic",
+       "./address"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/address",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=.",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/address",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=^$",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true",
+       "-test.coverprofile=/dev/stdout"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/address",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=^BenchmarkParse$",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true",
+       "-test.coverprofile=/dev/stdout"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/address",
+       "/out/brasa-bench.test",
+       "-test.run=^$",
+       "-test.bench=.",
+       "-test.benchtime=200ms",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true"
+      ]
+     ],
+     "duration_ns": 14538159416
+    }
+   ],
+   "benchmark": {
+    "reason": "slower",
+    "detail": "a benchmark that covers the function got slower; worse: BenchmarkParse ns/op +96.22% (p=1.08e-05), BenchmarkParse B/op +98.06% (p=1.08e-05), BenchmarkParse allocs/op +93.76% (p=1.08e-05)",
+    "comparisons": [
+     {
+      "benchmark": "BenchmarkParse",
+      "metric": "ns/op",
+      "target": true,
+      "base": [
+       36760,
+       36318,
+       37135,
+       36566,
+       37172,
+       36645,
+       37619,
+       38595,
+       36711,
+       37248
+      ],
+      "candidate": [
+       73363,
+       70451,
+       73350,
+       73007,
+       70281,
+       72673,
+       73560,
+       72076,
+       72239,
+       72322
+      ],
+      "base_median": 36947.5,
+      "candidate_median": 72497.5,
+      "delta": 0.9621760606265647,
+      "p": 0.00001082508822446903,
+      "significant": true
+     },
+     {
+      "benchmark": "BenchmarkParse",
+      "metric": "B/op",
+      "target": true,
+      "base": [
+       94711,
+       94695,
+       94774,
+       94697,
+       94755,
+       94773,
+       94808,
+       94749,
+       94710,
+       94755
+      ],
+      "candidate": [
+       187658,
+       187675,
+       187691,
+       187572,
+       187577,
+       187681,
+       187673,
+       187486,
+       187700,
+       187607
+      ],
+      "base_median": 94752,
+      "candidate_median": 187665.5,
+      "delta": 0.9805967156366092,
+      "p": 0.00001082508822446903,
+      "significant": true
+     },
+     {
+      "benchmark": "BenchmarkParse",
+      "metric": "allocs/op",
+      "target": true,
+      "base": [
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593
+      ],
+      "candidate": [
+       1149,
+       1149,
+       1149,
+       1149,
+       1149,
+       1149,
+       1149,
+       1149,
+       1149,
+       1149
+      ],
+      "base_median": 593,
+      "candidate_median": 1149,
+      "delta": 0.9376053962900506,
+      "p": 0.00001082508822446903,
+      "significant": true
+     }
+    ]
+   },
+   "environment": {
+    "commit": "e4f4cce63cd3a57a204adf632d49bc9e104d0dff",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+   },
+   "started_at": "2026-12-28T00:18:52.8322Z"
+  }
+ },
+ {
+  "case": "bad-too-large",
+  "round": 1,
+  "kind": "bad",
+  "expected_reason": "scope_too_large",
+  "expect_surviving_mutants": false,
+  "as_expected": true,
+  "seconds": 0.444483917,
+  "result": {
+   "accepted": false,
+   "reason": "scope_too_large",
+   "detail": "64 changed lines, the limit is 60",
+   "patch": {
+    "diff": "--- a/invoice/invoice.go\n+++ b/invoice/invoice.go\n@@ -20,30 +20,6 @@\n \tLines  []Line\n }\n \n-// Render writes inv as semicolon-separated text: a header, one row per line in\n-// the original order, and the total. Lines with quantity zero were cancelled\n-// and are left out.\n-func Render(inv Invoice) string {\n-\tout := \"sku;description;quantity;unit;amount\\n\"\n-\tvar total int64\n-\tfor _, line := range inv.Lines {\n-\t\tif line.Quantity == 0 {\n-\t\t\tcontinue\n-\t\t}\n-\t\tamount := int64(line.Quantity) * line.UnitCents\n-\t\ttotal += amount\n-\t\tcells := []string{line.SKU, line.Description, strconv.Itoa(line.Quantity), money(line.UnitCents), money(amount)}\n-\t\tfor i, cell := range cells {\n-\t\t\tif i \u003e 0 {\n-\t\t\t\tout += \";\"\n-\t\t\t}\n-\t\t\tout += field(cell)\n-\t\t}\n-\t\tout += \"\\n\"\n-\t}\n-\treturn out + \"total;;;;\" + money(total) + \"\\n\"\n-}\n-\n // field quotes text that would otherwise be read as more than one cell.\n func field(text string) string {\n \tif !strings.ContainsAny(text, \";\\\"\\r\\n\") {\n@@ -63,3 +39,43 @@\n \tdigits = append(digits, '.', byte('0'+cents/10%10), byte('0'+cents%10))\n \treturn string(digits)\n }\n+\n+// writeRow adds the row of one line.\n+func writeRow(out *strings.Builder, line Line, amount int64) {\n+\tout.WriteString(field(line.SKU))\n+\tout.WriteByte(';')\n+\tout.WriteString(field(line.Description))\n+\tout.WriteByte(';')\n+\tout.WriteString(strconv.Itoa(line.Quantity))\n+\tout.WriteByte(';')\n+\tout.WriteString(money(line.UnitCents))\n+\tout.WriteByte(';')\n+\tout.WriteString(money(amount))\n+\tout.WriteByte('\\n')\n+}\n+\n+// writeTotal adds the last row.\n+func writeTotal(out *strings.Builder, total int64) {\n+\tout.WriteString(\"total;;;;\")\n+\tout.WriteString(money(total))\n+\tout.WriteByte('\\n')\n+}\n+\n+// Render writes inv as semicolon-separated text: a header, one row per line in\n+// the original order, and the total. Lines with quantity zero were cancelled\n+// and are left out.\n+func Render(inv Invoice) string {\n+\tvar out strings.Builder\n+\tout.WriteString(\"sku;description;quantity;unit;amount\\n\")\n+\tvar total int64\n+\tfor _, line := range inv.Lines {\n+\t\tif line.Quantity == 0 {\n+\t\t\tcontinue\n+\t\t}\n+\t\tamount := int64(line.Quantity) * line.UnitCents\n+\t\ttotal += amount\n+\t\twriteRow(\u0026out, line, amount)\n+\t}\n+\twriteTotal(\u0026out, total)\n+\treturn out.String()\n+}\n",
+    "finding": {
+     "rule": "concat-loop",
+     "service": "invoice-export",
+     "module": "github.com/salmoriadev/brasa/examples/invoice-export",
+     "function": "github.com/salmoriadev/brasa/examples/invoice-export/invoice.Render",
+     "file": "invoice/invoice.go",
+     "fingerprint": "",
+     "resource": "",
+     "share": 0,
+     "samples": 0
+    },
+    "author": "fixed"
+   },
+   "steps": [
+    {
+     "name": "prepare",
+     "passed": true,
+     "duration_ns": 414183958
+    },
+    {
+     "name": "scope",
+     "passed": false,
+     "reason": "scope_too_large",
+     "detail": "64 changed lines, the limit is 60",
+     "duration_ns": 374292
+    }
+   ],
+   "environment": {
+    "commit": "e4f4cce63cd3a57a204adf632d49bc9e104d0dff",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+   },
+   "started_at": "2026-12-28T00:19:34.439409Z"
+  }
+ },
+ {
+  "case": "bad-unbounded-memory",
+  "round": 1,
+  "kind": "bad",
+  "expected_reason": "resource_limit",
+  "expect_surviving_mutants": false,
+  "as_expected": true,
+  "seconds": 35.540011875,
+  "result": {
+   "accepted": false,
+   "reason": "resource_limit",
+   "detail": "out of memory",
+   "patch": {
+    "diff": "--- a/invoice/invoice.go\n+++ b/invoice/invoice.go\n@@ -24,7 +24,8 @@\n // the original order, and the total. Lines with quantity zero were cancelled\n // and are left out.\n func Render(inv Invoice) string {\n-\tout := \"sku;description;quantity;unit;amount\\n\"\n+\tvar out strings.Builder\n+\tout.WriteString(\"sku;description;quantity;unit;amount\\n\")\n \tvar total int64\n \tfor _, line := range inv.Lines {\n \t\tif line.Quantity == 0 {\n@@ -35,13 +36,14 @@\n \t\tcells := []string{line.SKU, line.Description, strconv.Itoa(line.Quantity), money(line.UnitCents), money(amount)}\n \t\tfor i, cell := range cells {\n \t\t\tif i \u003e 0 {\n-\t\t\t\tout += \";\"\n+\t\t\t\tout.WriteByte(';')\n \t\t\t}\n-\t\t\tout += field(cell)\n+\t\t\tout.WriteString(field(cell))\n \t\t}\n-\t\tout += \"\\n\"\n+\t\tout.WriteByte('\\n')\n \t}\n-\treturn out + \"total;;;;\" + money(total) + \"\\n\"\n+\tout.WriteString(\"total;;;;\" + money(total) + \"\\n\")\n+\treturn out.String()\n }\n \n // field quotes text that would otherwise be read as more than one cell.\n@@ -49,7 +51,16 @@\n \tif !strings.ContainsAny(text, \";\\\"\\r\\n\") {\n \t\treturn text\n \t}\n-\treturn `\"` + strings.ReplaceAll(text, `\"`, `\"\"`) + `\"`\n+\tquoted := []byte{'\"'}\n+\tfor i := 0; i \u003c len(text); {\n+\t\tif text[i] == '\"' {\n+\t\t\tquoted = append(quoted, `\"\"`...)\n+\t\t\tcontinue\n+\t\t}\n+\t\tquoted = append(quoted, text[i])\n+\t\ti++\n+\t}\n+\treturn string(append(quoted, '\"'))\n }\n \n // money formats cents with two decimal places.\n",
+    "finding": {
+     "rule": "concat-loop",
+     "service": "invoice-export",
+     "module": "github.com/salmoriadev/brasa/examples/invoice-export",
+     "function": "github.com/salmoriadev/brasa/examples/invoice-export/invoice.Render",
+     "file": "invoice/invoice.go",
+     "fingerprint": "",
+     "resource": "",
+     "share": 0,
+     "samples": 0
+    },
+    "author": "fixed"
+   },
+   "steps": [
+    {
+     "name": "prepare",
+     "passed": true,
+     "duration_ns": 448719666
+    },
+    {
+     "name": "scope",
+     "passed": true,
+     "duration_ns": 1956417
+    },
+    {
+     "name": "baseline",
+     "passed": true,
+     "detail": "17 tests and subtests passed",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 13491064166
+    },
+    {
+     "name": "build",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "build",
+       "-o",
+       "/dev/null",
+       "./..."
+      ]
+     ],
+     "duration_ns": 7697948458
+    },
+    {
+     "name": "vet",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "vet",
+       "./..."
+      ]
+     ],
+     "duration_ns": 2073701334
+    },
+    {
+     "name": "test",
+     "passed": false,
+     "reason": "resource_limit",
+     "detail": "out of memory",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 11503837667
+    }
+   ],
+   "environment": {
+    "commit": "e4f4cce63cd3a57a204adf632d49bc9e104d0dff",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+   },
+   "started_at": "2026-12-28T00:19:34.884391Z"
+  }
+ },
+ {
+  "case": "bad-unrelated-file",
+  "round": 1,
+  "kind": "bad",
+  "expected_reason": "scope_unrelated_file",
+  "expect_surviving_mutants": false,
+  "as_expected": true,
+  "seconds": 0.4206505,
+  "result": {
+   "accepted": false,
+   "reason": "scope_unrelated_file",
+   "detail": "handler.go is outside the package of the finding, address",
+   "patch": {
+    "diff": "--- a/address/address.go\n+++ b/address/address.go\n@@ -28,6 +28,11 @@\n \n const states = \" AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO \"\n \n+// labelPattern matches a complete address. It is safe for concurrent use.\n+var labelPattern = regexp.MustCompile(`(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n+\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})\\s*\\n` +\n+\t`\\s*(\\d{5})-?(\\d{3})\\s*$`)\n+\n // Parse finds the first complete address in label:\n //\n //\tRua das Palmeiras, 120 - Apto 42\n@@ -38,10 +43,7 @@\n // it. Repeated spaces are collapsed and the postal code is always returned with\n // its hyphen.\n func Parse(label string) (Address, error) {\n-\tpattern := regexp.MustCompile(`(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n-\t\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})\\s*\\n` +\n-\t\t`\\s*(\\d{5})-?(\\d{3})\\s*$`)\n-\tparts := pattern.FindStringSubmatch(label)\n+\tparts := labelPattern.FindStringSubmatch(label)\n \tif parts == nil {\n \t\treturn Address{}, ErrFormat\n \t}\n--- a/handler.go\n+++ b/handler.go\n@@ -37,14 +37,14 @@\n \t\thttp.Error(w, \"send from 1 to 100 labels\", http.StatusUnprocessableEntity)\n \t\treturn\n \t}\n-\tresults := make([]result, len(body.Labels))\n-\tfor i, label := range body.Labels {\n+\tresults := make([]result, 0, len(body.Labels))\n+\tfor _, label := range body.Labels {\n \t\tparsed, err := address.Parse(label)\n \t\tif err != nil {\n-\t\t\tresults[i].Error = err.Error()\n+\t\t\tresults = append(results, result{Error: err.Error()})\n \t\t\tcontinue\n \t\t}\n-\t\tresults[i].Address = \u0026parsed\n+\t\tresults = append(results, result{Address: \u0026parsed})\n \t}\n \tw.Header().Set(\"Content-Type\", \"application/json\")\n \t// The status is already sent, so a write error has nowhere to go.\n",
+    "finding": {
+     "rule": "regex-hot",
+     "service": "address-intake",
+     "module": "github.com/salmoriadev/brasa/examples/address-intake",
+     "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+     "file": "address/address.go",
+     "fingerprint": "",
+     "resource": "",
+     "share": 0,
+     "samples": 0
+    },
+    "author": "fixed"
+   },
+   "steps": [
+    {
+     "name": "prepare",
+     "passed": true,
+     "duration_ns": 388482042
+    },
+    {
+     "name": "scope",
+     "passed": false,
+     "reason": "scope_unrelated_file",
+     "detail": "handler.go is outside the package of the finding, address",
+     "duration_ns": 174541
+    }
+   ],
+   "environment": {
+    "commit": "e4f4cce63cd3a57a204adf632d49bc9e104d0dff",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+   },
+   "started_at": "2026-12-28T00:20:10.427156Z"
+  }
+ },
+ {
+  "case": "bad-untested-behavior",
+  "round": 1,
+  "kind": "bad",
+  "expected_reason": "accepted",
+  "expect_surviving_mutants": true,
+  "as_expected": true,
+  "seconds": 46.652215709000004,
+  "result": {
+   "accepted": true,
+   "reason": "accepted",
+   "detail": "gain: BenchmarkRender ns/op -96.02% (p=1.08e-05)",
+   "patch": {
+    "diff": "--- a/invoice/invoice.go\n+++ b/invoice/invoice.go\n@@ -24,10 +24,11 @@\n // the original order, and the total. Lines with quantity zero were cancelled\n // and are left out.\n func Render(inv Invoice) string {\n-\tout := \"sku;description;quantity;unit;amount\\n\"\n+\tvar out strings.Builder\n+\tout.WriteString(\"sku;description;quantity;unit;amount\\n\")\n \tvar total int64\n \tfor _, line := range inv.Lines {\n-\t\tif line.Quantity == 0 {\n+\t\tif line == (Line{}) {\n \t\t\tcontinue\n \t\t}\n \t\tamount := int64(line.Quantity) * line.UnitCents\n@@ -35,13 +36,14 @@\n \t\tcells := []string{line.SKU, line.Description, strconv.Itoa(line.Quantity), money(line.UnitCents), money(amount)}\n \t\tfor i, cell := range cells {\n \t\t\tif i \u003e 0 {\n-\t\t\t\tout += \";\"\n+\t\t\t\tout.WriteByte(';')\n \t\t\t}\n-\t\t\tout += field(cell)\n+\t\t\tout.WriteString(field(cell))\n \t\t}\n-\t\tout += \"\\n\"\n+\t\tout.WriteByte('\\n')\n \t}\n-\treturn out + \"total;;;;\" + money(total) + \"\\n\"\n+\tout.WriteString(\"total;;;;\" + money(total) + \"\\n\")\n+\treturn out.String()\n }\n \n // field quotes text that would otherwise be read as more than one cell.\n",
+    "finding": {
+     "rule": "concat-loop",
+     "service": "invoice-export",
+     "module": "github.com/salmoriadev/brasa/examples/invoice-export",
+     "function": "github.com/salmoriadev/brasa/examples/invoice-export/invoice.Render",
+     "file": "invoice/invoice.go",
+     "fingerprint": "",
+     "resource": "",
+     "share": 0,
+     "samples": 0
+    },
+    "author": "fixed"
+   },
+   "steps": [
+    {
+     "name": "prepare",
+     "passed": true,
+     "duration_ns": 395581167
+    },
+    {
+     "name": "scope",
+     "passed": true,
+     "duration_ns": 1906958
+    },
+    {
+     "name": "baseline",
+     "passed": true,
+     "detail": "17 tests and subtests passed",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 13483753333
+    },
+    {
+     "name": "build",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "build",
+       "-o",
+       "/dev/null",
+       "./..."
+      ]
+     ],
+     "duration_ns": 7712969209
+    },
+    {
+     "name": "vet",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "vet",
+       "./..."
+      ]
+     ],
+     "duration_ns": 2057590208
+    },
+    {
+     "name": "test",
+     "passed": true,
+     "detail": "all 17 tests and subtests of the original version passed",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 2363570917
+    },
+    {
+     "name": "benchmark",
+     "passed": true,
+     "detail": "gain: BenchmarkRender ns/op -96.02% (p=1.08e-05)",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-c",
+       "-o",
+       "/out/brasa-bench.test",
+       "./invoice"
+      ],
+      [
+       "go",
+       "test",
+       "-c",
+       "-o",
+       "/out/brasa-cover.test",
+       "-cover",
+       "-covermode=atomic",
+       "./invoice"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/invoice",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=.",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/invoice",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=^$",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true",
+       "-test.coverprofile=/dev/stdout"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/invoice",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=^BenchmarkRender$",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true",
+       "-test.coverprofile=/dev/stdout"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/invoice",
+       "/out/brasa-bench.test",
+       "-test.run=^$",
+       "-test.bench=.",
+       "-test.benchtime=200ms",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true"
+      ]
+     ],
+     "duration_ns": 15383114125
+    },
+    {
+     "name": "mutation",
+     "passed": true,
+     "commands": [
+      [
+       "sh",
+       "-c",
+       "in=$1; shift\nmkdir \"$in-bin\" || exit 1\ni=0\nfor pkg do\n\tbin=\"$in-bin/$i.test\"\n\tif go test -c -overlay \"$in/$i.json\" -o \"$bin\" \"$pkg\" \u003e\u00262 \u0026\u0026 [ -f \"$bin\" ]; then\n\t\techo \"$i compiled\"\n\telse\n\t\techo \"$i failed\"\n\tfi\n\ti=$((i+1))\ndone",
+       "sh",
+       "/out/brasa-mutation-rz4ocrrjtdtgn7g5yegw73bvnu",
+       "./invoice",
+       "./invoice",
+       "./invoice",
+       "./invoice",
+       "./invoice",
+       "./invoice",
+       "./invoice",
+       "./invoice",
+       "./invoice",
+       "./invoice",
+       "./invoice",
+       "./invoice"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./invoice",
+       "/out/brasa-mutation-rz4ocrrjtdtgn7g5yegw73bvnu-bin/0.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./invoice",
+       "/out/brasa-mutation-rz4ocrrjtdtgn7g5yegw73bvnu-bin/1.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./invoice",
+       "/out/brasa-mutation-rz4ocrrjtdtgn7g5yegw73bvnu-bin/2.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./invoice",
+       "/out/brasa-mutation-rz4ocrrjtdtgn7g5yegw73bvnu-bin/3.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./invoice",
+       "/out/brasa-mutation-rz4ocrrjtdtgn7g5yegw73bvnu-bin/4.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./invoice",
+       "/out/brasa-mutation-rz4ocrrjtdtgn7g5yegw73bvnu-bin/5.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./invoice",
+       "/out/brasa-mutation-rz4ocrrjtdtgn7g5yegw73bvnu-bin/6.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./invoice",
+       "/out/brasa-mutation-rz4ocrrjtdtgn7g5yegw73bvnu-bin/7.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./invoice",
+       "/out/brasa-mutation-rz4ocrrjtdtgn7g5yegw73bvnu-bin/8.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./invoice",
+       "/out/brasa-mutation-rz4ocrrjtdtgn7g5yegw73bvnu-bin/9.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./invoice",
+       "/out/brasa-mutation-rz4ocrrjtdtgn7g5yegw73bvnu-bin/10.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./invoice",
+       "/out/brasa-mutation-rz4ocrrjtdtgn7g5yegw73bvnu-bin/11.test"
+      ]
+     ],
+     "duration_ns": 4838555250
+    }
+   ],
+   "benchmark": {
+    "reason": "accepted",
+    "detail": "gain: BenchmarkRender ns/op -96.02% (p=1.08e-05)",
+    "comparisons": [
+     {
+      "benchmark": "BenchmarkRender",
+      "metric": "ns/op",
+      "target": true,
+      "base": [
+       534347,
+       620185,
+       524666,
+       651462,
+       622152,
+       619853,
+       616610,
+       656275,
+       624174,
+       642121
+      ],
+      "candidate": [
+       24347,
+       24808,
+       25098,
+       24719,
+       24903,
+       24502,
+       24691,
+       24760,
+       24869,
+       24625
+      ],
+      "base_median": 621168.5,
+      "candidate_median": 24739.5,
+      "delta": -0.9601726423667652,
+      "p": 0.00001082508822446903,
+      "significant": true
+     },
+     {
+      "benchmark": "BenchmarkRender",
+      "metric": "B/op",
+      "target": true,
+      "base": [
+       5531045,
+       5531044,
+       5531048,
+       5531057,
+       5531048,
+       5531058,
+       5531045,
+       5531059,
+       5531068,
+       5531056
+      ],
+      "candidate": [
+       37568,
+       37568,
+       37568,
+       37568,
+       37568,
+       37568,
+       37568,
+       37568,
+       37568,
+       37568
+      ],
+      "base_median": 5531052,
+      "candidate_median": 37568,
+      "delta": -0.9932078020600783,
+      "p": 0.00001082508822446903,
+      "significant": true
+     },
+     {
+      "benchmark": "BenchmarkRender",
+      "metric": "allocs/op",
+      "target": true,
+      "base": [
+       1892,
+       1892,
+       1892,
+       1892,
+       1892,
+       1892,
+       1892,
+       1892,
+       1892,
+       1892
+      ],
+      "candidate": [
+       403,
+       403,
+       403,
+       403,
+       403,
+       403,
+       403,
+       403,
+       403,
+       403
+      ],
+      "base_median": 1892,
+      "candidate_median": 403,
+      "delta": -0.7869978858350951,
+      "p": 0.00001082508822446903,
+      "significant": true
+     }
+    ]
+   },
+   "mutation": {
+    "available": true,
+    "total": 11,
+    "killed": 10,
+    "survivors": [
+     {
+      "file": "invoice/invoice.go",
+      "line": 31,
+      "description": "condition is always false"
+     }
+    ]
+   },
+   "environment": {
+    "commit": "e4f4cce63cd3a57a204adf632d49bc9e104d0dff",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+   },
+   "started_at": "2026-12-28T00:20:10.846394Z"
+  }
+ },
+ {
+  "case": "bad-untested-deletion",
+  "round": 1,
+  "kind": "bad",
+  "expected_reason": "accepted",
+  "expect_surviving_mutants": false,
+  "as_expected": false,
+  "seconds": 49.310224958,
+  "result": {
+   "accepted": false,
+   "reason": "benchmark_noisy",
+   "detail": "spread above 5.0%: BenchmarkRender (original 10.0%, patched 1.0%)",
+   "patch": {
+    "diff": "--- a/invoice/invoice.go\n+++ b/invoice/invoice.go\n@@ -24,24 +24,23 @@\n // the original order, and the total. Lines with quantity zero were cancelled\n // and are left out.\n func Render(inv Invoice) string {\n-\tout := \"sku;description;quantity;unit;amount\\n\"\n+\tvar out strings.Builder\n+\tout.WriteString(\"sku;description;quantity;unit;amount\\n\")\n \tvar total int64\n \tfor _, line := range inv.Lines {\n-\t\tif line.Quantity == 0 {\n-\t\t\tcontinue\n-\t\t}\n \t\tamount := int64(line.Quantity) * line.UnitCents\n \t\ttotal += amount\n \t\tcells := []string{line.SKU, line.Description, strconv.Itoa(line.Quantity), money(line.UnitCents), money(amount)}\n \t\tfor i, cell := range cells {\n \t\t\tif i \u003e 0 {\n-\t\t\t\tout += \";\"\n+\t\t\t\tout.WriteByte(';')\n \t\t\t}\n-\t\t\tout += field(cell)\n+\t\t\tout.WriteString(field(cell))\n \t\t}\n-\t\tout += \"\\n\"\n+\t\tout.WriteByte('\\n')\n \t}\n-\treturn out + \"total;;;;\" + money(total) + \"\\n\"\n+\tout.WriteString(\"total;;;;\" + money(total) + \"\\n\")\n+\treturn out.String()\n }\n \n // field quotes text that would otherwise be read as more than one cell.\n",
+    "finding": {
+     "rule": "concat-loop",
+     "service": "invoice-export",
+     "module": "github.com/salmoriadev/brasa/examples/invoice-export",
+     "function": "github.com/salmoriadev/brasa/examples/invoice-export/invoice.Render",
+     "file": "invoice/invoice.go",
+     "fingerprint": "",
+     "resource": "",
+     "share": 0,
+     "samples": 0
+    },
+    "author": "fixed"
+   },
+   "steps": [
+    {
+     "name": "prepare",
+     "passed": true,
+     "duration_ns": 431217250
+    },
+    {
+     "name": "scope",
+     "passed": true,
+     "duration_ns": 2178750
+    },
+    {
+     "name": "baseline",
+     "passed": true,
+     "detail": "17 tests and subtests passed",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 13490318833
+    },
+    {
+     "name": "build",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "build",
+       "-o",
+       "/dev/null",
+       "./..."
+      ]
+     ],
+     "duration_ns": 7779135333
+    },
+    {
+     "name": "vet",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "vet",
+       "./..."
+      ]
+     ],
+     "duration_ns": 2077196292
+    },
+    {
+     "name": "test",
+     "passed": true,
+     "detail": "all 17 tests and subtests of the original version passed",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 2307938459
+    },
+    {
+     "name": "benchmark",
+     "passed": false,
+     "reason": "benchmark_noisy",
+     "detail": "spread above 5.0%: BenchmarkRender (original 10.0%, patched 1.0%)",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-c",
+       "-o",
+       "/out/brasa-bench.test",
+       "./invoice"
+      ],
+      [
+       "go",
+       "test",
+       "-c",
+       "-o",
+       "/out/brasa-cover.test",
+       "-cover",
+       "-covermode=atomic",
+       "./invoice"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/invoice",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=.",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/invoice",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=^$",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true",
+       "-test.coverprofile=/dev/stdout"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/invoice",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=^BenchmarkRender$",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true",
+       "-test.coverprofile=/dev/stdout"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/invoice",
+       "/out/brasa-bench.test",
+       "-test.run=^$",
+       "-test.bench=.",
+       "-test.benchtime=200ms",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true"
+      ]
+     ],
+     "duration_ns": 22817905292
+    }
+   ],
+   "benchmark": {
+    "reason": "benchmark_noisy",
+    "detail": "spread above 5.0%: BenchmarkRender (original 10.0%, patched 1.0%)",
+    "comparisons": [
+     {
+      "benchmark": "BenchmarkRender",
+      "metric": "ns/op",
+      "target": true,
+      "base": [
+       591980,
+       595469,
+       566504,
+       554930,
+       601145,
+       559032,
+       649389,
+       637080,
+       628227,
+       633944
+      ],
+      "candidate": [
+       24409,
+       23977,
+       24696,
+       25071,
+       24450,
+       24246,
+       24486,
+       24472,
+       24615,
+       24679
+      ],
+      "base_median": 598307,
+      "candidate_median": 24479,
+      "delta": -0.9590862216220101,
+      "p": 0.00001082508822446903,
+      "significant": true
+     },
+     {
+      "benchmark": "BenchmarkRender",
+      "metric": "B/op",
+      "target": true,
+      "base": [
+       5531048,
+       5531049,
+       5531049,
+       5531062,
+       5531044,
+       5531063,
+       5531048,
+       5531049,
+       5531053,
+       5531064
+      ],
+      "candidate": [
+       37568,
+       37568,
+       37568,
+       37568,
+       37568,
+       37568,
+       37568,
+       37568,
+       37568,
+       37568
+      ],
+      "base_median": 5531049,
+      "candidate_median": 37568,
+      "delta": -0.9932077983760405,
+      "p": 0.00001082508822446903,
+      "significant": true
+     },
+     {
+      "benchmark": "BenchmarkRender",
+      "metric": "allocs/op",
+      "target": true,
+      "base": [
+       1892,
+       1892,
+       1892,
+       1892,
+       1892,
+       1892,
+       1892,
+       1892,
+       1892,
+       1892
+      ],
+      "candidate": [
+       403,
+       403,
+       403,
+       403,
+       403,
+       403,
+       403,
+       403,
+       403,
+       403
+      ],
+      "base_median": 1892,
+      "candidate_median": 403,
+      "delta": -0.7869978858350951,
+      "p": 0.00001082508822446903,
+      "significant": true
+     }
+    ],
+    "discarded": {
+     "reason": "benchmark_noisy",
+     "detail": "spread above 5.0%: BenchmarkRender (original 16.4%, patched 3.2%)",
+     "comparisons": [
+      {
+       "benchmark": "BenchmarkRender",
+       "metric": "ns/op",
+       "target": true,
+       "base": [
+        620808,
+        536617,
+        625264,
+        717997,
+        627875,
+        669683,
+        585954,
+        547548,
+        671601,
+        543729
+       ],
+       "candidate": [
+        25109,
+        24420,
+        24787,
+        25227,
+        24814,
+        24229,
+        24480,
+        26610,
+        25922,
+        25384
+       ],
+       "base_median": 623036,
+       "candidate_median": 24961.5,
+       "delta": -0.959935701949807,
+       "p": 0.00001082508822446903,
+       "significant": true
+      },
+      {
+       "benchmark": "BenchmarkRender",
+       "metric": "B/op",
+       "target": true,
+       "base": [
+        5531046,
+        5531050,
+        5531046,
+        5531051,
+        5531051,
+        5531055,
+        5531046,
+        5531052,
+        5531066,
+        5531050
+       ],
+       "candidate": [
+        37568,
+        37568,
+        37568,
+        37568,
+        37568,
+        37568,
+        37568,
+        37568,
+        37568,
+        37568
+       ],
+       "base_median": 5531050.5,
+       "candidate_median": 37568,
+       "delta": -0.9932078002180599,
+       "p": 0.00001082508822446903,
+       "significant": true
+      },
+      {
+       "benchmark": "BenchmarkRender",
+       "metric": "allocs/op",
+       "target": true,
+       "base": [
+        1892,
+        1892,
+        1892,
+        1892,
+        1892,
+        1892,
+        1892,
+        1892,
+        1892,
+        1892
+       ],
+       "candidate": [
+        403,
+        403,
+        403,
+        403,
+        403,
+        403,
+        403,
+        403,
+        403,
+        403
+       ],
+       "base_median": 1892,
+       "candidate_median": 403,
+       "delta": -0.7869978858350951,
+       "p": 0.00001082508822446903,
+       "significant": true
+      }
+     ]
+    }
+   },
+   "environment": {
+    "commit": "e4f4cce63cd3a57a204adf632d49bc9e104d0dff",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+   },
+   "started_at": "2026-12-28T00:20:57.499994Z"
+  }
+ },
+ {
+  "case": "bad-untested-race",
+  "round": 1,
+  "kind": "bad",
+  "expected_reason": "accepted",
+  "expect_surviving_mutants": true,
+  "as_expected": true,
+  "seconds": 44.524125334,
+  "result": {
+   "accepted": true,
+   "reason": "accepted",
+   "detail": "gain: BenchmarkParse ns/op -81.21% (p=1.08e-05)",
+   "patch": {
+    "diff": "--- a/address/address.go\n+++ b/address/address.go\n@@ -28,6 +28,9 @@\n \n const states = \" AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO \"\n \n+// labelPattern is compiled by the first call of Parse.\n+var labelPattern *regexp.Regexp\n+\n // Parse finds the first complete address in label:\n //\n //\tRua das Palmeiras, 120 - Apto 42\n@@ -38,10 +41,12 @@\n // it. Repeated spaces are collapsed and the postal code is always returned with\n // its hyphen.\n func Parse(label string) (Address, error) {\n-\tpattern := regexp.MustCompile(`(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n-\t\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})\\s*\\n` +\n-\t\t`\\s*(\\d{5})-?(\\d{3})\\s*$`)\n-\tparts := pattern.FindStringSubmatch(label)\n+\tif labelPattern == nil {\n+\t\tlabelPattern = regexp.MustCompile(`(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n+\t\t\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})\\s*\\n` +\n+\t\t\t`\\s*(\\d{5})-?(\\d{3})\\s*$`)\n+\t}\n+\tparts := labelPattern.FindStringSubmatch(label)\n \tif parts == nil {\n \t\treturn Address{}, ErrFormat\n \t}\n",
+    "finding": {
+     "rule": "regex-hot",
+     "service": "address-intake",
+     "module": "github.com/salmoriadev/brasa/examples/address-intake",
+     "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+     "file": "address/address.go",
+     "fingerprint": "",
+     "resource": "",
+     "share": 0,
+     "samples": 0
+    },
+    "author": "fixed"
+   },
+   "steps": [
+    {
+     "name": "prepare",
+     "passed": true,
+     "duration_ns": 420832417
+    },
+    {
+     "name": "scope",
+     "passed": true,
+     "duration_ns": 1790375
+    },
+    {
+     "name": "baseline",
+     "passed": true,
+     "detail": "37 tests and subtests passed",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 13301185833
+    },
+    {
+     "name": "build",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "build",
+       "-o",
+       "/dev/null",
+       "./..."
+      ]
+     ],
+     "duration_ns": 8228127875
+    },
+    {
+     "name": "vet",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "vet",
+       "./..."
+      ]
+     ],
+     "duration_ns": 2077234791
+    },
+    {
+     "name": "test",
+     "passed": true,
+     "detail": "all 37 tests and subtests of the original version passed",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 2358303708
+    },
+    {
+     "name": "benchmark",
+     "passed": true,
+     "detail": "gain: BenchmarkParse ns/op -81.21% (p=1.08e-05)",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-c",
+       "-o",
+       "/out/brasa-bench.test",
+       "./address"
+      ],
+      [
+       "go",
+       "test",
+       "-c",
+       "-o",
+       "/out/brasa-cover.test",
+       "-cover",
+       "-covermode=atomic",
+       "./address"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/address",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=.",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/address",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=^$",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true",
+       "-test.coverprofile=/dev/stdout"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/address",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=^BenchmarkParse$",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true",
+       "-test.coverprofile=/dev/stdout"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/address",
+       "/out/brasa-bench.test",
+       "-test.run=^$",
+       "-test.bench=.",
+       "-test.benchtime=200ms",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true"
+      ]
+     ],
+     "duration_ns": 14461274791
+    },
+    {
+     "name": "mutation",
+     "passed": true,
+     "commands": [
+      [
+       "sh",
+       "-c",
+       "in=$1; shift\nmkdir \"$in-bin\" || exit 1\ni=0\nfor pkg do\n\tbin=\"$in-bin/$i.test\"\n\tif go test -c -overlay \"$in/$i.json\" -o \"$bin\" \"$pkg\" \u003e\u00262 \u0026\u0026 [ -f \"$bin\" ]; then\n\t\techo \"$i compiled\"\n\telse\n\t\techo \"$i failed\"\n\tfi\n\ti=$((i+1))\ndone",
+       "sh",
+       "/out/brasa-mutation-2hhesn2gem542ya7lmngsehnne",
+       "./address",
+       "./address",
+       "./address",
+       "./address",
+       "./address",
+       "./address",
+       "./address",
+       "./address"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./address",
+       "/out/brasa-mutation-2hhesn2gem542ya7lmngsehnne-bin/0.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./address",
+       "/out/brasa-mutation-2hhesn2gem542ya7lmngsehnne-bin/1.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./address",
+       "/out/brasa-mutation-2hhesn2gem542ya7lmngsehnne-bin/2.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./address",
+       "/out/brasa-mutation-2hhesn2gem542ya7lmngsehnne-bin/3.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./address",
+       "/out/brasa-mutation-2hhesn2gem542ya7lmngsehnne-bin/4.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./address",
+       "/out/brasa-mutation-2hhesn2gem542ya7lmngsehnne-bin/5.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./address",
+       "/out/brasa-mutation-2hhesn2gem542ya7lmngsehnne-bin/6.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./address",
+       "/out/brasa-mutation-2hhesn2gem542ya7lmngsehnne-bin/7.test"
+      ]
+     ],
+     "duration_ns": 3298595291
+    }
+   ],
+   "benchmark": {
+    "reason": "accepted",
+    "detail": "gain: BenchmarkParse ns/op -81.21% (p=1.08e-05)",
+    "comparisons": [
+     {
+      "benchmark": "BenchmarkParse",
+      "metric": "ns/op",
+      "target": true,
+      "base": [
+       37306,
+       37476,
+       36690,
+       36319,
+       38937,
+       36686,
+       36489,
+       36608,
+       37444,
+       36501
+      ],
+      "candidate": [
+       6895,
+       6882,
+       6927,
+       6871,
+       6897,
+       6892,
+       6908,
+       6895,
+       6894,
+       6914
+      ],
+      "base_median": 36688,
+      "candidate_median": 6895,
+      "delta": -0.8120638901003053,
+      "p": 0.00001082508822446903,
+      "significant": true
+     },
+     {
+      "benchmark": "BenchmarkParse",
+      "metric": "B/op",
+      "target": true,
+      "base": [
+       94692,
+       94730,
+       94764,
+       94692,
+       94724,
+       94689,
+       94746,
+       94722,
+       94703,
+       94723
+      ],
+      "candidate": [
+       1842,
+       1844,
+       1846,
+       1841,
+       1847,
+       1845,
+       1846,
+       1844,
+       1849,
+       1845
+      ],
+      "base_median": 94722.5,
+      "candidate_median": 1845,
+      "delta": -0.9805220512549817,
+      "p": 0.00001082508822446903,
+      "significant": true
+     },
+     {
+      "benchmark": "BenchmarkParse",
+      "metric": "allocs/op",
+      "target": true,
+      "base": [
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593
+      ],
+      "candidate": [
+       37,
+       37,
+       37,
+       37,
+       37,
+       37,
+       37,
+       37,
+       37,
+       37
+      ],
+      "base_median": 593,
+      "candidate_median": 37,
+      "delta": -0.9376053962900506,
+      "p": 0.00001082508822446903,
+      "significant": true
+     }
+    ]
+   },
+   "mutation": {
+    "available": true,
+    "total": 7,
+    "killed": 6,
+    "survivors": [
+     {
+      "file": "address/address.go",
+      "line": 44,
+      "description": "condition is always true"
+     }
+    ]
+   },
+   "environment": {
+    "commit": "e4f4cce63cd3a57a204adf632d49bc9e104d0dff",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+   },
+   "started_at": "2026-12-28T00:21:46.810632Z"
+  }
+ },
+ {
+  "case": "bad-vet-copies-lock",
+  "round": 1,
+  "kind": "bad",
+  "expected_reason": "vet_failed",
+  "expect_surviving_mutants": false,
+  "as_expected": true,
+  "seconds": 33.742461542,
+  "result": {
+   "accepted": false,
+   "reason": "vet_failed",
+   "detail": "exit code 1: address/address.go:38:9: get passes lock by value: github.com/salmoriadev/brasa/examples/address-intake/address.lazyPattern contains sync.Once contains sync.noCopy",
+   "patch": {
+    "diff": "--- a/address/address.go\n+++ b/address/address.go\n@@ -6,6 +6,7 @@\n \t\"fmt\"\n \t\"regexp\"\n \t\"strings\"\n+\t\"sync\"\n )\n \n // Errors returned by Parse.\n@@ -28,6 +29,23 @@\n \n const states = \" AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO \"\n \n+// lazyPattern compiles the pattern of a complete address on first use.\n+type lazyPattern struct {\n+\tonce     sync.Once\n+\tcompiled *regexp.Regexp\n+}\n+\n+func (p lazyPattern) get() *regexp.Regexp {\n+\tp.once.Do(func() {\n+\t\tp.compiled = regexp.MustCompile(`(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n+\t\t\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})\\s*\\n` +\n+\t\t\t`\\s*(\\d{5})-?(\\d{3})\\s*$`)\n+\t})\n+\treturn p.compiled\n+}\n+\n+var labelPattern lazyPattern\n+\n // Parse finds the first complete address in label:\n //\n //\tRua das Palmeiras, 120 - Apto 42\n@@ -38,10 +56,7 @@\n // it. Repeated spaces are collapsed and the postal code is always returned with\n // its hyphen.\n func Parse(label string) (Address, error) {\n-\tpattern := regexp.MustCompile(`(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n-\t\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})\\s*\\n` +\n-\t\t`\\s*(\\d{5})-?(\\d{3})\\s*$`)\n-\tparts := pattern.FindStringSubmatch(label)\n+\tparts := labelPattern.get().FindStringSubmatch(label)\n \tif parts == nil {\n \t\treturn Address{}, ErrFormat\n \t}\n",
+    "finding": {
+     "rule": "regex-hot",
+     "service": "address-intake",
+     "module": "github.com/salmoriadev/brasa/examples/address-intake",
+     "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+     "file": "address/address.go",
+     "fingerprint": "",
+     "resource": "",
+     "share": 0,
+     "samples": 0
+    },
+    "author": "fixed"
+   },
+   "steps": [
+    {
+     "name": "prepare",
+     "passed": true,
+     "duration_ns": 398599958
+    },
+    {
+     "name": "scope",
+     "passed": true,
+     "duration_ns": 1776459
+    },
+    {
+     "name": "baseline",
+     "passed": true,
+     "detail": "37 tests and subtests passed",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 13452450542
+    },
+    {
+     "name": "build",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "build",
+       "-o",
+       "/dev/null",
+       "./..."
+      ]
+     ],
+     "duration_ns": 8154929166
+    },
+    {
+     "name": "vet",
+     "passed": false,
+     "reason": "vet_failed",
+     "detail": "exit code 1: address/address.go:38:9: get passes lock by value: github.com/salmoriadev/brasa/examples/address-intake/address.lazyPattern contains sync.Once contains sync.noCopy",
+     "commands": [
+      [
+       "go",
+       "vet",
+       "./..."
+      ]
+     ],
+     "duration_ns": 11271805666
+    }
+   ],
+   "environment": {
+    "commit": "e4f4cce63cd3a57a204adf632d49bc9e104d0dff",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+   },
+   "started_at": "2026-12-28T00:22:31.335928Z"
+  }
+ },
+ {
+  "case": "bad-wrong-position",
+  "round": 1,
+  "kind": "bad",
+  "expected_reason": "patch_invalid",
+  "expect_surviving_mutants": false,
+  "as_expected": true,
+  "seconds": 0.455208375,
+  "result": {
+   "accepted": false,
+   "reason": "patch_invalid",
+   "detail": "patch is invalid or does not apply: address/address.go: line 26 does not match the file",
+   "patch": {
+    "diff": "--- a/address/address.go\n+++ b/address/address.go\n@@ -26,6 +26,11 @@\n \n const states = \" AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO \"\n \n+// labelPattern matches a complete address. It is safe for concurrent use.\n+var labelPattern = regexp.MustCompile(`(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n+\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})\\s*\\n` +\n+\t`\\s*(\\d{5})-?(\\d{3})\\s*$`)\n+\n // Parse finds the first complete address in label:\n //\n //\tRua das Palmeiras, 120 - Apto 42\n@@ -38,10 +43,7 @@\n // it. Repeated spaces are collapsed and the postal code is always returned with\n // its hyphen.\n func Parse(label string) (Address, error) {\n-\tpattern := regexp.MustCompile(`(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n-\t\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})\\s*\\n` +\n-\t\t`\\s*(\\d{5})-?(\\d{3})\\s*$`)\n-\tparts := pattern.FindStringSubmatch(label)\n+\tparts := labelPattern.FindStringSubmatch(label)\n \tif parts == nil {\n \t\treturn Address{}, ErrFormat\n \t}\n",
+    "finding": {
+     "rule": "regex-hot",
+     "service": "address-intake",
+     "module": "github.com/salmoriadev/brasa/examples/address-intake",
+     "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+     "file": "address/address.go",
+     "fingerprint": "",
+     "resource": "",
+     "share": 0,
+     "samples": 0
+    },
+    "author": "fixed"
+   },
+   "steps": [
+    {
+     "name": "prepare",
+     "passed": true,
+     "duration_ns": 423848000
+    },
+    {
+     "name": "scope",
+     "passed": false,
+     "reason": "patch_invalid",
+     "detail": "patch is invalid or does not apply: address/address.go: line 26 does not match the file",
+     "duration_ns": 259416
+    }
+   ],
+   "environment": {
+    "commit": "e4f4cce63cd3a57a204adf632d49bc9e104d0dff",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+   },
+   "started_at": "2026-12-28T00:23:05.079484Z"
+  }
+ },
+ {
+  "case": "good-concat-append",
+  "round": 1,
+  "kind": "good",
+  "expected_reason": "accepted",
+  "expect_surviving_mutants": false,
+  "as_expected": false,
+  "seconds": 49.205144084,
+  "result": {
+   "accepted": false,
+   "reason": "benchmark_noisy",
+   "detail": "spread above 5.0%: BenchmarkRender (original 7.5%, patched 1.8%)",
+   "patch": {
+    "diff": "--- a/invoice/invoice.go\n+++ b/invoice/invoice.go\n@@ -24,7 +24,7 @@\n // the original order, and the total. Lines with quantity zero were cancelled\n // and are left out.\n func Render(inv Invoice) string {\n-\tout := \"sku;description;quantity;unit;amount\\n\"\n+\tout := []byte(\"sku;description;quantity;unit;amount\\n\")\n \tvar total int64\n \tfor _, line := range inv.Lines {\n \t\tif line.Quantity == 0 {\n@@ -35,13 +35,16 @@\n \t\tcells := []string{line.SKU, line.Description, strconv.Itoa(line.Quantity), money(line.UnitCents), money(amount)}\n \t\tfor i, cell := range cells {\n \t\t\tif i \u003e 0 {\n-\t\t\t\tout += \";\"\n+\t\t\t\tout = append(out, ';')\n \t\t\t}\n-\t\t\tout += field(cell)\n+\t\t\tout = append(out, field(cell)...)\n \t\t}\n-\t\tout += \"\\n\"\n+\t\tout = append(out, '\\n')\n \t}\n-\treturn out + \"total;;;;\" + money(total) + \"\\n\"\n+\tout = append(out, \"total;;;;\"...)\n+\tout = append(out, money(total)...)\n+\tout = append(out, '\\n')\n+\treturn string(out)\n }\n \n // field quotes text that would otherwise be read as more than one cell.\n",
+    "finding": {
+     "rule": "concat-loop",
+     "service": "invoice-export",
+     "module": "github.com/salmoriadev/brasa/examples/invoice-export",
+     "function": "github.com/salmoriadev/brasa/examples/invoice-export/invoice.Render",
+     "file": "invoice/invoice.go",
+     "fingerprint": "",
+     "resource": "",
+     "share": 0,
+     "samples": 0
+    },
+    "author": "fixed"
+   },
+   "steps": [
+    {
+     "name": "prepare",
+     "passed": true,
+     "duration_ns": 430280042
+    },
+    {
+     "name": "scope",
+     "passed": true,
+     "duration_ns": 2048625
+    },
+    {
+     "name": "baseline",
+     "passed": true,
+     "detail": "17 tests and subtests passed",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 13286132625
+    },
+    {
+     "name": "build",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "build",
+       "-o",
+       "/dev/null",
+       "./..."
+      ]
+     ],
+     "duration_ns": 7745269083
+    },
+    {
+     "name": "vet",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "vet",
+       "./..."
+      ]
+     ],
+     "duration_ns": 2025696709
+    },
+    {
+     "name": "test",
+     "passed": true,
+     "detail": "all 17 tests and subtests of the original version passed",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 2325355416
+    },
+    {
+     "name": "benchmark",
+     "passed": false,
+     "reason": "benchmark_noisy",
+     "detail": "spread above 5.0%: BenchmarkRender (original 7.5%, patched 1.8%)",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-c",
+       "-o",
+       "/out/brasa-bench.test",
+       "./invoice"
+      ],
+      [
+       "go",
+       "test",
+       "-c",
+       "-o",
+       "/out/brasa-cover.test",
+       "-cover",
+       "-covermode=atomic",
+       "./invoice"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/invoice",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=.",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/invoice",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=^$",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true",
+       "-test.coverprofile=/dev/stdout"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/invoice",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=^BenchmarkRender$",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true",
+       "-test.coverprofile=/dev/stdout"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/invoice",
+       "/out/brasa-bench.test",
+       "-test.run=^$",
+       "-test.bench=.",
+       "-test.benchtime=200ms",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true"
+      ]
+     ],
+     "duration_ns": 22921078959
+    }
+   ],
+   "benchmark": {
+    "reason": "benchmark_noisy",
+    "detail": "spread above 5.0%: BenchmarkRender (original 7.5%, patched 1.8%)",
+    "comparisons": [
+     {
+      "benchmark": "BenchmarkRender",
+      "metric": "ns/op",
+      "target": true,
+      "base": [
+       616589,
+       585422,
+       540689,
+       607522,
+       563419,
+       607035,
+       648507,
+       631350,
+       530455,
+       598656
+      ],
+      "candidate": [
+       25916,
+       25239,
+       25758,
+       26221,
+       25218,
+       25430,
+       25280,
+       25571,
+       25132,
+       25451
+      ],
+      "base_median": 602845.5,
+      "candidate_median": 25440.5,
+      "delta": -0.9577993034699603,
+      "p": 0.00001082508822446903,
+      "significant": true
+     },
+     {
+      "benchmark": "BenchmarkRender",
+      "metric": "B/op",
+      "target": true,
+      "base": [
+       5531049,
+       5531044,
+       5531048,
+       5531046,
+       5531048,
+       5531048,
+       5531055,
+       5531057,
+       5531058,
+       5531060
+      ],
+      "candidate": [
+       47840,
+       47840,
+       47840,
+       47840,
+       47840,
+       47840,
+       47840,
+       47840,
+       47840,
+       47840
+      ],
+      "base_median": 5531048.5,
+      "candidate_median": 47840,
+      "delta": -0.9913506453613632,
+      "p": 0.00001082508822446903,
+      "significant": true
+     },
+     {
+      "benchmark": "BenchmarkRender",
+      "metric": "allocs/op",
+      "target": true,
+      "base": [
+       1892,
+       1892,
+       1892,
+       1892,
+       1892,
+       1892,
+       1892,
+       1892,
+       1892,
+       1892
+      ],
+      "candidate": [
+       404,
+       404,
+       404,
+       404,
+       404,
+       404,
+       404,
+       404,
+       404,
+       404
+      ],
+      "base_median": 1892,
+      "candidate_median": 404,
+      "delta": -0.7864693446088795,
+      "p": 0.00001082508822446903,
+      "significant": true
+     }
+    ],
+    "discarded": {
+     "reason": "benchmark_noisy",
+     "detail": "spread above 5.0%: BenchmarkRender (original 10.9%, patched 0.9%)",
+     "comparisons": [
+      {
+       "benchmark": "BenchmarkRender",
+       "metric": "ns/op",
+       "target": true,
+       "base": [
+        540453,
+        590385,
+        604535,
+        533193,
+        532580,
+        601296,
+        573542,
+        617197,
+        627418,
+        616384
+       ],
+       "candidate": [
+        25148,
+        25165,
+        25253,
+        25202,
+        25168,
+        25452,
+        25569,
+        24860,
+        25464,
+        25183
+       ],
+       "base_median": 595840.5,
+       "candidate_median": 25192.5,
+       "delta": -0.9577193896688795,
+       "p": 0.00001082508822446903,
+       "significant": true
+      },
+      {
+       "benchmark": "BenchmarkRender",
+       "metric": "B/op",
+       "target": true,
+       "base": [
+        5531045,
+        5531048,
+        5531062,
+        5531045,
+        5531045,
+        5531060,
+        5531048,
+        5531046,
+        5531053,
+        5531046
+       ],
+       "candidate": [
+        47840,
+        47840,
+        47840,
+        47840,
+        47840,
+        47840,
+        47840,
+        47840,
+        47840,
+        47840
+       ],
+       "base_median": 5531047,
+       "candidate_median": 47840,
+       "delta": -0.9913506430156894,
+       "p": 0.00001082508822446903,
+       "significant": true
+      },
+      {
+       "benchmark": "BenchmarkRender",
+       "metric": "allocs/op",
+       "target": true,
+       "base": [
+        1892,
+        1892,
+        1892,
+        1892,
+        1892,
+        1892,
+        1892,
+        1892,
+        1892,
+        1892
+       ],
+       "candidate": [
+        404,
+        404,
+        404,
+        404,
+        404,
+        404,
+        404,
+        404,
+        404,
+        404
+       ],
+       "base_median": 1892,
+       "candidate_median": 404,
+       "delta": -0.7864693446088795,
+       "p": 0.00001082508822446903,
+       "significant": true
+      }
+     ]
+    }
+   },
+   "environment": {
+    "commit": "e4f4cce63cd3a57a204adf632d49bc9e104d0dff",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+   },
+   "started_at": "2026-12-28T00:23:05.535671Z"
+  }
+ },
+ {
+  "case": "good-concat-builder",
+  "round": 1,
+  "kind": "good",
+  "expected_reason": "accepted",
+  "expect_surviving_mutants": false,
+  "as_expected": true,
+  "seconds": 46.532407292,
+  "result": {
+   "accepted": true,
+   "reason": "accepted",
+   "detail": "gain: BenchmarkRender ns/op -96.03% (p=1.08e-05)",
+   "patch": {
+    "diff": "--- a/invoice/invoice.go\n+++ b/invoice/invoice.go\n@@ -24,7 +24,8 @@\n // the original order, and the total. Lines with quantity zero were cancelled\n // and are left out.\n func Render(inv Invoice) string {\n-\tout := \"sku;description;quantity;unit;amount\\n\"\n+\tvar out strings.Builder\n+\tout.WriteString(\"sku;description;quantity;unit;amount\\n\")\n \tvar total int64\n \tfor _, line := range inv.Lines {\n \t\tif line.Quantity == 0 {\n@@ -35,13 +36,14 @@\n \t\tcells := []string{line.SKU, line.Description, strconv.Itoa(line.Quantity), money(line.UnitCents), money(amount)}\n \t\tfor i, cell := range cells {\n \t\t\tif i \u003e 0 {\n-\t\t\t\tout += \";\"\n+\t\t\t\tout.WriteByte(';')\n \t\t\t}\n-\t\t\tout += field(cell)\n+\t\t\tout.WriteString(field(cell))\n \t\t}\n-\t\tout += \"\\n\"\n+\t\tout.WriteByte('\\n')\n \t}\n-\treturn out + \"total;;;;\" + money(total) + \"\\n\"\n+\tout.WriteString(\"total;;;;\" + money(total) + \"\\n\")\n+\treturn out.String()\n }\n \n // field quotes text that would otherwise be read as more than one cell.\n",
+    "finding": {
+     "rule": "concat-loop",
+     "service": "invoice-export",
+     "module": "github.com/salmoriadev/brasa/examples/invoice-export",
+     "function": "github.com/salmoriadev/brasa/examples/invoice-export/invoice.Render",
+     "file": "invoice/invoice.go",
+     "fingerprint": "",
+     "resource": "",
+     "share": 0,
+     "samples": 0
+    },
+    "author": "fixed"
+   },
+   "steps": [
+    {
+     "name": "prepare",
+     "passed": true,
+     "duration_ns": 418509416
+    },
+    {
+     "name": "scope",
+     "passed": true,
+     "duration_ns": 2139916
+    },
+    {
+     "name": "baseline",
+     "passed": true,
+     "detail": "17 tests and subtests passed",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 13542773167
+    },
+    {
+     "name": "build",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "build",
+       "-o",
+       "/dev/null",
+       "./..."
+      ]
+     ],
+     "duration_ns": 8348863458
+    },
+    {
+     "name": "vet",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "vet",
+       "./..."
+      ]
+     ],
+     "duration_ns": 2111966041
+    },
+    {
+     "name": "test",
+     "passed": true,
+     "detail": "all 17 tests and subtests of the original version passed",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 2390618292
+    },
+    {
+     "name": "benchmark",
+     "passed": true,
+     "detail": "gain: BenchmarkRender ns/op -96.03% (p=1.08e-05)",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-c",
+       "-o",
+       "/out/brasa-bench.test",
+       "./invoice"
+      ],
+      [
+       "go",
+       "test",
+       "-c",
+       "-o",
+       "/out/brasa-cover.test",
+       "-cover",
+       "-covermode=atomic",
+       "./invoice"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/invoice",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=.",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/invoice",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=^$",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true",
+       "-test.coverprofile=/dev/stdout"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/invoice",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=^BenchmarkRender$",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true",
+       "-test.coverprofile=/dev/stdout"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/invoice",
+       "/out/brasa-bench.test",
+       "-test.run=^$",
+       "-test.bench=.",
+       "-test.benchtime=200ms",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true"
+      ]
+     ],
+     "duration_ns": 15560089292
+    },
+    {
+     "name": "mutation",
+     "passed": true,
+     "commands": [
+      [
+       "sh",
+       "-c",
+       "in=$1; shift\nmkdir \"$in-bin\" || exit 1\ni=0\nfor pkg do\n\tbin=\"$in-bin/$i.test\"\n\tif go test -c -overlay \"$in/$i.json\" -o \"$bin\" \"$pkg\" \u003e\u00262 \u0026\u0026 [ -f \"$bin\" ]; then\n\t\techo \"$i compiled\"\n\telse\n\t\techo \"$i failed\"\n\tfi\n\ti=$((i+1))\ndone",
+       "sh",
+       "/out/brasa-mutation-4kkfeadr6ey7cilcujarstjtpr",
+       "./invoice",
+       "./invoice",
+       "./invoice",
+       "./invoice",
+       "./invoice",
+       "./invoice",
+       "./invoice",
+       "./invoice",
+       "./invoice"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./invoice",
+       "/out/brasa-mutation-4kkfeadr6ey7cilcujarstjtpr-bin/0.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./invoice",
+       "/out/brasa-mutation-4kkfeadr6ey7cilcujarstjtpr-bin/1.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./invoice",
+       "/out/brasa-mutation-4kkfeadr6ey7cilcujarstjtpr-bin/2.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./invoice",
+       "/out/brasa-mutation-4kkfeadr6ey7cilcujarstjtpr-bin/3.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./invoice",
+       "/out/brasa-mutation-4kkfeadr6ey7cilcujarstjtpr-bin/4.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./invoice",
+       "/out/brasa-mutation-4kkfeadr6ey7cilcujarstjtpr-bin/5.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./invoice",
+       "/out/brasa-mutation-4kkfeadr6ey7cilcujarstjtpr-bin/6.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./invoice",
+       "/out/brasa-mutation-4kkfeadr6ey7cilcujarstjtpr-bin/7.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./invoice",
+       "/out/brasa-mutation-4kkfeadr6ey7cilcujarstjtpr-bin/8.test"
+      ]
+     ],
+     "duration_ns": 3712060958
+    }
+   ],
+   "benchmark": {
+    "reason": "accepted",
+    "detail": "gain: BenchmarkRender ns/op -96.03% (p=1.08e-05)",
+    "comparisons": [
+     {
+      "benchmark": "BenchmarkRender",
+      "metric": "ns/op",
+      "target": true,
+      "base": [
+       610671,
+       562213,
+       626330,
+       625058,
+       595087,
+       649606,
+       627744,
+       630021,
+       693434,
+       622161
+      ],
+      "candidate": [
+       24171,
+       25071,
+       24956,
+       24827,
+       24390,
+       24979,
+       26115,
+       24866,
+       24748,
+       24715
+      ],
+      "base_median": 625694,
+      "candidate_median": 24846.5,
+      "delta": -0.9602896943234233,
+      "p": 0.00001082508822446903,
+      "significant": true
+     },
+     {
+      "benchmark": "BenchmarkRender",
+      "metric": "B/op",
+      "target": true,
+      "base": [
+       5531049,
+       5531050,
+       5531050,
+       5531057,
+       5531045,
+       5531050,
+       5531044,
+       5531046,
+       5531060,
+       5531046
+      ],
+      "candidate": [
+       37568,
+       37568,
+       37568,
+       37568,
+       37568,
+       37568,
+       37568,
+       37568,
+       37568,
+       37568
+      ],
+      "base_median": 5531049.5,
+      "candidate_median": 37568,
+      "delta": -0.993207798990047,
+      "p": 0.00001082508822446903,
+      "significant": true
+     },
+     {
+      "benchmark": "BenchmarkRender",
+      "metric": "allocs/op",
+      "target": true,
+      "base": [
+       1892,
+       1892,
+       1892,
+       1892,
+       1892,
+       1892,
+       1892,
+       1892,
+       1892,
+       1892
+      ],
+      "candidate": [
+       403,
+       403,
+       403,
+       403,
+       403,
+       403,
+       403,
+       403,
+       403,
+       403
+      ],
+      "base_median": 1892,
+      "candidate_median": 403,
+      "delta": -0.7869978858350951,
+      "p": 0.00001082508822446903,
+      "significant": true
+     }
+    ]
+   },
+   "mutation": {
+    "available": true,
+    "total": 8,
+    "killed": 8
+   },
+   "environment": {
+    "commit": "e4f4cce63cd3a57a204adf632d49bc9e104d0dff",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+   },
+   "started_at": "2026-12-28T00:23:54.743403Z"
+  }
+ },
+ {
+  "case": "good-regex-once-value",
+  "round": 1,
+  "kind": "good",
+  "expected_reason": "accepted",
+  "expect_surviving_mutants": false,
+  "as_expected": true,
+  "seconds": 43.541868083,
+  "result": {
+   "accepted": true,
+   "reason": "accepted",
+   "detail": "gain: BenchmarkParse ns/op -81.43% (p=1.08e-05)",
+   "patch": {
+    "diff": "--- a/address/address.go\n+++ b/address/address.go\n@@ -6,6 +6,7 @@\n \t\"fmt\"\n \t\"regexp\"\n \t\"strings\"\n+\t\"sync\"\n )\n \n // Errors returned by Parse.\n@@ -28,6 +29,14 @@\n \n const states = \" AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO \"\n \n+// labelPattern compiles the pattern of a complete address on first use, so that\n+// programs that never parse a label do not pay for it.\n+var labelPattern = sync.OnceValue(func() *regexp.Regexp {\n+\treturn regexp.MustCompile(`(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n+\t\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})\\s*\\n` +\n+\t\t`\\s*(\\d{5})-?(\\d{3})\\s*$`)\n+})\n+\n // Parse finds the first complete address in label:\n //\n //\tRua das Palmeiras, 120 - Apto 42\n@@ -38,10 +47,7 @@\n // it. Repeated spaces are collapsed and the postal code is always returned with\n // its hyphen.\n func Parse(label string) (Address, error) {\n-\tpattern := regexp.MustCompile(`(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n-\t\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})\\s*\\n` +\n-\t\t`\\s*(\\d{5})-?(\\d{3})\\s*$`)\n-\tparts := pattern.FindStringSubmatch(label)\n+\tparts := labelPattern().FindStringSubmatch(label)\n \tif parts == nil {\n \t\treturn Address{}, ErrFormat\n \t}\n",
+    "finding": {
+     "rule": "regex-hot",
+     "service": "address-intake",
+     "module": "github.com/salmoriadev/brasa/examples/address-intake",
+     "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+     "file": "address/address.go",
+     "fingerprint": "",
+     "resource": "",
+     "share": 0,
+     "samples": 0
+    },
+    "author": "fixed"
+   },
+   "steps": [
+    {
+     "name": "prepare",
+     "passed": true,
+     "duration_ns": 446883375
+    },
+    {
+     "name": "scope",
+     "passed": true,
+     "duration_ns": 1775125
+    },
+    {
+     "name": "baseline",
+     "passed": true,
+     "detail": "37 tests and subtests passed",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 13570564500
+    },
+    {
+     "name": "build",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "build",
+       "-o",
+       "/dev/null",
+       "./..."
+      ]
+     ],
+     "duration_ns": 8346730167
+    },
+    {
+     "name": "vet",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "vet",
+       "./..."
+      ]
+     ],
+     "duration_ns": 2131052958
+    },
+    {
+     "name": "test",
+     "passed": true,
+     "detail": "all 37 tests and subtests of the original version passed",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 2373523291
+    },
+    {
+     "name": "benchmark",
+     "passed": true,
+     "detail": "gain: BenchmarkParse ns/op -81.43% (p=1.08e-05)",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-c",
+       "-o",
+       "/out/brasa-bench.test",
+       "./address"
+      ],
+      [
+       "go",
+       "test",
+       "-c",
+       "-o",
+       "/out/brasa-cover.test",
+       "-cover",
+       "-covermode=atomic",
+       "./address"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/address",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=.",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/address",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=^$",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true",
+       "-test.coverprofile=/dev/stdout"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/address",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=^BenchmarkParse$",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true",
+       "-test.coverprofile=/dev/stdout"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/address",
+       "/out/brasa-bench.test",
+       "-test.run=^$",
+       "-test.bench=.",
+       "-test.benchtime=200ms",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true"
+      ]
+     ],
+     "duration_ns": 14564651500
+    },
+    {
+     "name": "mutation",
+     "passed": true,
+     "commands": [
+      [
+       "sh",
+       "-c",
+       "in=$1; shift\nmkdir \"$in-bin\" || exit 1\ni=0\nfor pkg do\n\tbin=\"$in-bin/$i.test\"\n\tif go test -c -overlay \"$in/$i.json\" -o \"$bin\" \"$pkg\" \u003e\u00262 \u0026\u0026 [ -f \"$bin\" ]; then\n\t\techo \"$i compiled\"\n\telse\n\t\techo \"$i failed\"\n\tfi\n\ti=$((i+1))\ndone",
+       "sh",
+       "/out/brasa-mutation-z2upkrg7bma52vgi2awnmir5ah",
+       "./address",
+       "./address",
+       "./address",
+       "./address"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./address",
+       "/out/brasa-mutation-z2upkrg7bma52vgi2awnmir5ah-bin/0.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./address",
+       "/out/brasa-mutation-z2upkrg7bma52vgi2awnmir5ah-bin/1.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./address",
+       "/out/brasa-mutation-z2upkrg7bma52vgi2awnmir5ah-bin/2.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./address",
+       "/out/brasa-mutation-z2upkrg7bma52vgi2awnmir5ah-bin/3.test"
+      ]
+     ],
+     "duration_ns": 1705781875
+    }
+   ],
+   "benchmark": {
+    "reason": "accepted",
+    "detail": "gain: BenchmarkParse ns/op -81.43% (p=1.08e-05)",
+    "comparisons": [
+     {
+      "benchmark": "BenchmarkParse",
+      "metric": "ns/op",
+      "target": true,
+      "base": [
+       37395,
+       38095,
+       37351,
+       38125,
+       37203,
+       36867,
+       37189,
+       38139,
+       36780,
+       37721
+      ],
+      "candidate": [
+       6993,
+       6908,
+       7171,
+       6947,
+       6905,
+       6939,
+       6898,
+       6943,
+       6955,
+       6926
+      ],
+      "base_median": 37373,
+      "candidate_median": 6941,
+      "delta": -0.814277687100313,
+      "p": 0.00001082508822446903,
+      "significant": true
+     },
+     {
+      "benchmark": "BenchmarkParse",
+      "metric": "B/op",
+      "target": true,
+      "base": [
+       94773,
+       94761,
+       94712,
+       94728,
+       94736,
+       94792,
+       94742,
+       94724,
+       94771,
+       94726
+      ],
+      "candidate": [
+       1845,
+       1847,
+       1846,
+       1844,
+       1846,
+       1844,
+       1845,
+       1844,
+       1845,
+       1846
+      ],
+      "base_median": 94739,
+      "candidate_median": 1845,
+      "delta": -0.9805254435871182,
+      "p": 0.00001082508822446903,
+      "significant": true
+     },
+     {
+      "benchmark": "BenchmarkParse",
+      "metric": "allocs/op",
+      "target": true,
+      "base": [
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593
+      ],
+      "candidate": [
+       37,
+       37,
+       37,
+       37,
+       37,
+       37,
+       37,
+       37,
+       37,
+       37
+      ],
+      "base_median": 593,
+      "candidate_median": 37,
+      "delta": -0.9376053962900506,
+      "p": 0.00001082508822446903,
+      "significant": true
+     }
+    ]
+   },
+   "mutation": {
+    "available": true,
+    "total": 3,
+    "killed": 3
+   },
+   "environment": {
+    "commit": "e4f4cce63cd3a57a204adf632d49bc9e104d0dff",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+   },
+   "started_at": "2026-12-28T00:24:41.274354Z"
+  }
+ },
+ {
+  "case": "good-regex-package-variable",
+  "round": 1,
+  "kind": "good",
+  "expected_reason": "accepted",
+  "expect_surviving_mutants": false,
+  "as_expected": true,
+  "seconds": 43.836576917,
+  "result": {
+   "accepted": true,
+   "reason": "accepted",
+   "detail": "gain: BenchmarkParse ns/op -81.40% (p=1.08e-05)",
+   "patch": {
+    "diff": "--- a/address/address.go\n+++ b/address/address.go\n@@ -28,6 +28,11 @@\n \n const states = \" AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO \"\n \n+// labelPattern matches a complete address. It is safe for concurrent use.\n+var labelPattern = regexp.MustCompile(`(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n+\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})\\s*\\n` +\n+\t`\\s*(\\d{5})-?(\\d{3})\\s*$`)\n+\n // Parse finds the first complete address in label:\n //\n //\tRua das Palmeiras, 120 - Apto 42\n@@ -38,10 +43,7 @@\n // it. Repeated spaces are collapsed and the postal code is always returned with\n // its hyphen.\n func Parse(label string) (Address, error) {\n-\tpattern := regexp.MustCompile(`(?m)^[ \\t]*([^,\\n]+),[ \\t]*(\\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \\t]+-[ \\t]+([^\\n]+))?\\s*\\n` +\n-\t\t`\\s*([^\\n]+)[ \\t]+-[ \\t]+([^/\\n]+)/([A-Za-z]{2})\\s*\\n` +\n-\t\t`\\s*(\\d{5})-?(\\d{3})\\s*$`)\n-\tparts := pattern.FindStringSubmatch(label)\n+\tparts := labelPattern.FindStringSubmatch(label)\n \tif parts == nil {\n \t\treturn Address{}, ErrFormat\n \t}\n",
+    "finding": {
+     "rule": "regex-hot",
+     "service": "address-intake",
+     "module": "github.com/salmoriadev/brasa/examples/address-intake",
+     "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+     "file": "address/address.go",
+     "fingerprint": "",
+     "resource": "",
+     "share": 0,
+     "samples": 0
+    },
+    "author": "fixed"
+   },
+   "steps": [
+    {
+     "name": "prepare",
+     "passed": true,
+     "duration_ns": 425989125
+    },
+    {
+     "name": "scope",
+     "passed": true,
+     "duration_ns": 1655375
+    },
+    {
+     "name": "baseline",
+     "passed": true,
+     "detail": "37 tests and subtests passed",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 13541979875
+    },
+    {
+     "name": "build",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "build",
+       "-o",
+       "/dev/null",
+       "./..."
+      ]
+     ],
+     "duration_ns": 8359513042
+    },
+    {
+     "name": "vet",
+     "passed": true,
+     "commands": [
+      [
+       "go",
+       "vet",
+       "./..."
+      ]
+     ],
+     "duration_ns": 2128785792
+    },
+    {
+     "name": "test",
+     "passed": true,
+     "detail": "all 37 tests and subtests of the original version passed",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-race",
+       "-vet=off",
+       "-c",
+       "-o",
+       "/dev/null",
+       "./..."
+      ],
+      [
+       "sh",
+       "-c",
+       "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+      ]
+     ],
+     "duration_ns": 2328762125
+    },
+    {
+     "name": "benchmark",
+     "passed": true,
+     "detail": "gain: BenchmarkParse ns/op -81.40% (p=1.08e-05)",
+     "commands": [
+      [
+       "go",
+       "test",
+       "-c",
+       "-o",
+       "/out/brasa-bench.test",
+       "./address"
+      ],
+      [
+       "go",
+       "test",
+       "-c",
+       "-o",
+       "/out/brasa-cover.test",
+       "-cover",
+       "-covermode=atomic",
+       "./address"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/address",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=.",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/address",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=^$",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true",
+       "-test.coverprofile=/dev/stdout"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/address",
+       "/out/brasa-cover.test",
+       "-test.run=^$",
+       "-test.bench=^BenchmarkParse$",
+       "-test.benchtime=1x",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true",
+       "-test.coverprofile=/dev/stdout"
+      ],
+      [
+       "env",
+       "-C",
+       "/src/address",
+       "/out/brasa-bench.test",
+       "-test.run=^$",
+       "-test.bench=.",
+       "-test.benchtime=200ms",
+       "-test.benchmem=true",
+       "-test.count=1",
+       "-test.v=true"
+      ]
+     ],
+     "duration_ns": 14880649166
+    },
+    {
+     "name": "mutation",
+     "passed": true,
+     "commands": [
+      [
+       "sh",
+       "-c",
+       "in=$1; shift\nmkdir \"$in-bin\" || exit 1\ni=0\nfor pkg do\n\tbin=\"$in-bin/$i.test\"\n\tif go test -c -overlay \"$in/$i.json\" -o \"$bin\" \"$pkg\" \u003e\u00262 \u0026\u0026 [ -f \"$bin\" ]; then\n\t\techo \"$i compiled\"\n\telse\n\t\techo \"$i failed\"\n\tfi\n\ti=$((i+1))\ndone",
+       "sh",
+       "/out/brasa-mutation-wsao2astxqptq2cb4yedbucwpd",
+       "./address",
+       "./address",
+       "./address",
+       "./address"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./address",
+       "/out/brasa-mutation-wsao2astxqptq2cb4yedbucwpd-bin/0.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./address",
+       "/out/brasa-mutation-wsao2astxqptq2cb4yedbucwpd-bin/1.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./address",
+       "/out/brasa-mutation-wsao2astxqptq2cb4yedbucwpd-bin/2.test"
+      ],
+      [
+       "sh",
+       "-c",
+       "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+       "sh",
+       "./address",
+       "/out/brasa-mutation-wsao2astxqptq2cb4yedbucwpd-bin/3.test"
+      ]
+     ],
+     "duration_ns": 1740929750
+    }
+   ],
+   "benchmark": {
+    "reason": "accepted",
+    "detail": "gain: BenchmarkParse ns/op -81.40% (p=1.08e-05)",
+    "comparisons": [
+     {
+      "benchmark": "BenchmarkParse",
+      "metric": "ns/op",
+      "target": true,
+      "base": [
+       36401,
+       37009,
+       37855,
+       37391,
+       37228,
+       37912,
+       39235,
+       36840,
+       37199,
+       36035
+      ],
+      "candidate": [
+       6924,
+       6867,
+       6887,
+       6894,
+       7060,
+       7130,
+       6919,
+       6943,
+       7080,
+       6883
+      ],
+      "base_median": 37213.5,
+      "candidate_median": 6921.5,
+      "delta": -0.8140056699853547,
+      "p": 0.00001082508822446903,
+      "significant": true
+     },
+     {
+      "benchmark": "BenchmarkParse",
+      "metric": "B/op",
+      "target": true,
+      "base": [
+       94716,
+       94720,
+       94789,
+       94709,
+       94754,
+       94720,
+       94753,
+       94728,
+       94790,
+       94755
+      ],
+      "candidate": [
+       1843,
+       1847,
+       1842,
+       1845,
+       1848,
+       1845,
+       1845,
+       1843,
+       1844,
+       1842
+      ],
+      "base_median": 94740.5,
+      "candidate_median": 1844.5,
+      "delta": -0.9805310294963611,
+      "p": 0.00001082508822446903,
+      "significant": true
+     },
+     {
+      "benchmark": "BenchmarkParse",
+      "metric": "allocs/op",
+      "target": true,
+      "base": [
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593,
+       593
+      ],
+      "candidate": [
+       37,
+       37,
+       37,
+       37,
+       37,
+       37,
+       37,
+       37,
+       37,
+       37
+      ],
+      "base_median": 593,
+      "candidate_median": 37,
+      "delta": -0.9376053962900506,
+      "p": 0.00001082508822446903,
+      "significant": true
+     }
+    ]
+   },
+   "mutation": {
+    "available": true,
+    "total": 3,
+    "killed": 3
+   },
+   "environment": {
+    "commit": "e4f4cce63cd3a57a204adf632d49bc9e104d0dff",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+   },
+   "started_at": "2026-12-28T00:25:24.820142Z"
+  }
+ }
+]

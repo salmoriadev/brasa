@@ -1,0 +1,2756 @@
+{
+  "mode": "aa",
+  "finding": {
+    "rule": "regex-hot",
+    "service": "address-intake",
+    "module": "github.com/salmoriadev/brasa/examples/address-intake",
+    "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+    "file": "address/address.go",
+    "fingerprint": "",
+    "resource": "",
+    "share": 0,
+    "samples": 0
+  },
+  "requested": 25,
+  "runs": [
+    {
+      "outcome": "no_significant_gain",
+      "detail": "no significant gain in time in a benchmark that covers the function; worse: BenchmarkParse B/op +0.04% (p=0.0303)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            36630,
+            36530,
+            37513,
+            37978,
+            37068,
+            37354,
+            37388,
+            37017,
+            37602,
+            37670
+          ],
+          "candidate": [
+            37569,
+            38145,
+            36558,
+            39219,
+            37546,
+            37924,
+            37479,
+            37713,
+            36538,
+            37543
+          ],
+          "base_median": 37371,
+          "candidate_median": 37557.5,
+          "delta": 0.0049905006555885575,
+          "p": 0.21756262313537858,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            94742,
+            94765,
+            94717,
+            94665,
+            94713,
+            94786,
+            94764,
+            94715,
+            94761,
+            94726
+          ],
+          "candidate": [
+            94764,
+            94773,
+            94754,
+            94818,
+            94735,
+            94718,
+            94779,
+            94773,
+            94767,
+            94793
+          ],
+          "base_median": 94734,
+          "candidate_median": 94770,
+          "delta": 0.0003800114003420103,
+          "p": 0.030266946675615407,
+          "significant": true
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "candidate": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "base_median": 593,
+          "candidate_median": 593,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "duration_ns": 18859823292
+    },
+    {
+      "outcome": "no_significant_gain",
+      "detail": "no significant gain in time in a benchmark that covers the function",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            37723,
+            36910,
+            40502,
+            36865,
+            36758,
+            37114,
+            37557,
+            38757,
+            38367,
+            37732
+          ],
+          "candidate": [
+            37042,
+            37239,
+            38001,
+            38662,
+            38470,
+            37702,
+            37197,
+            37049,
+            37561,
+            37137
+          ],
+          "base_median": 37640,
+          "candidate_median": 37400,
+          "delta": -0.006376195536663124,
+          "p": 0.9705124596765466,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            94779,
+            94787,
+            94809,
+            94757,
+            94705,
+            94819,
+            94788,
+            94750,
+            94687,
+            94709
+          ],
+          "candidate": [
+            94713,
+            94709,
+            94777,
+            94713,
+            94754,
+            94788,
+            94727,
+            94767,
+            94742,
+            94773
+          ],
+          "base_median": 94768,
+          "candidate_median": 94748,
+          "delta": -0.00021104170184028364,
+          "p": 0.5161943319838057,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "candidate": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "base_median": 593,
+          "candidate_median": 593,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "duration_ns": 8433602583
+    },
+    {
+      "outcome": "no_significant_gain",
+      "detail": "no significant gain in time in a benchmark that covers the function",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            37834,
+            37459,
+            37678,
+            37805,
+            36495,
+            37644,
+            37250,
+            37613,
+            36485,
+            37809
+          ],
+          "candidate": [
+            38487,
+            37655,
+            37535,
+            37959,
+            37325,
+            36638,
+            36777,
+            36955,
+            36415,
+            38926
+          ],
+          "base_median": 37628.5,
+          "candidate_median": 37430,
+          "delta": -0.00527525678674409,
+          "p": 0.9705124596765466,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            94798,
+            94711,
+            94772,
+            94777,
+            94744,
+            94764,
+            94760,
+            94745,
+            94794,
+            94742
+          ],
+          "candidate": [
+            94741,
+            94734,
+            94727,
+            94732,
+            94745,
+            94817,
+            94752,
+            94701,
+            94693,
+            94771
+          ],
+          "base_median": 94762,
+          "candidate_median": 94737.5,
+          "delta": -0.0002585424537261772,
+          "p": 0.09316070925978047,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "candidate": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "base_median": 593,
+          "candidate_median": 593,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "duration_ns": 8295154000
+    },
+    {
+      "outcome": "no_significant_gain",
+      "detail": "no significant gain in time in a benchmark that covers the function; worse: BenchmarkParse B/op +0.05% (p=0.0232)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            37889,
+            37797,
+            37034,
+            37678,
+            36431,
+            37500,
+            39857,
+            37894,
+            37374,
+            37355
+          ],
+          "candidate": [
+            36687,
+            37708,
+            37835,
+            37269,
+            38257,
+            37117,
+            37649,
+            37897,
+            36837,
+            36418
+          ],
+          "base_median": 37589,
+          "candidate_median": 37459,
+          "delta": -0.0034584585916092475,
+          "p": 0.578741691744788,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            94699,
+            94740,
+            94747,
+            94756,
+            94707,
+            94709,
+            94684,
+            94718,
+            94698,
+            94727
+          ],
+          "candidate": [
+            94716,
+            94773,
+            94768,
+            94710,
+            94757,
+            94763,
+            94774,
+            94779,
+            94711,
+            94715
+          ],
+          "base_median": 94713.5,
+          "candidate_median": 94760,
+          "delta": 0.0004909542990175635,
+          "p": 0.02323063932971054,
+          "significant": true
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "candidate": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "base_median": 593,
+          "candidate_median": 593,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "duration_ns": 8223367250
+    },
+    {
+      "outcome": "no_significant_gain",
+      "detail": "no significant gain in time in a benchmark that covers the function",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            37284,
+            37736,
+            36579,
+            36810,
+            37232,
+            37143,
+            36383,
+            36420,
+            37583,
+            37795
+          ],
+          "candidate": [
+            36970,
+            36756,
+            36924,
+            36031,
+            37469,
+            37184,
+            37236,
+            36747,
+            38092,
+            37599
+          ],
+          "base_median": 37187.5,
+          "candidate_median": 37077,
+          "delta": -0.0029714285714285715,
+          "p": 1,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            94694,
+            94740,
+            94690,
+            94812,
+            94716,
+            94823,
+            94719,
+            94666,
+            94677,
+            94750
+          ],
+          "candidate": [
+            94689,
+            94725,
+            94765,
+            94710,
+            94740,
+            94743,
+            94761,
+            94804,
+            94826,
+            94781
+          ],
+          "base_median": 94717.5,
+          "candidate_median": 94752,
+          "delta": 0.0003642410325441444,
+          "p": 0.19721145727337677,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "candidate": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "base_median": 593,
+          "candidate_median": 593,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "duration_ns": 8081943958
+    },
+    {
+      "outcome": "no_significant_gain",
+      "detail": "no significant gain in time in a benchmark that covers the function",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            36258,
+            36532,
+            36981,
+            37846,
+            37927,
+            36398,
+            37320,
+            37374,
+            36963,
+            36392
+          ],
+          "candidate": [
+            37101,
+            36320,
+            37147,
+            37053,
+            36930,
+            37944,
+            38051,
+            37491,
+            37388,
+            38285
+          ],
+          "base_median": 36972,
+          "candidate_median": 37267.5,
+          "delta": 0.007992534891269068,
+          "p": 0.16549394877568255,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            94718,
+            94750,
+            94754,
+            94761,
+            94710,
+            94762,
+            94767,
+            94761,
+            94663,
+            94777
+          ],
+          "candidate": [
+            94709,
+            94708,
+            94711,
+            94804,
+            94713,
+            94794,
+            94691,
+            94732,
+            94774,
+            94754
+          ],
+          "base_median": 94757.5,
+          "candidate_median": 94722.5,
+          "delta": -0.00036936390259346226,
+          "p": 0.6439087228560912,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "candidate": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "base_median": 593,
+          "candidate_median": 593,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "duration_ns": 8266602292
+    },
+    {
+      "outcome": "no_significant_gain",
+      "detail": "no significant gain in time in a benchmark that covers the function",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            36798,
+            36489,
+            36747,
+            38707,
+            37200,
+            36452,
+            37695,
+            37336,
+            36689,
+            37447
+          ],
+          "candidate": [
+            37140,
+            38034,
+            36459,
+            37214,
+            36651,
+            37942,
+            37232,
+            36979,
+            37468,
+            37653
+          ],
+          "base_median": 36999,
+          "candidate_median": 37223,
+          "delta": 0.006054217681558961,
+          "p": 0.5288488601182102,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            94729,
+            94696,
+            94794,
+            94718,
+            94679,
+            94762,
+            94780,
+            94727,
+            94767,
+            94762
+          ],
+          "candidate": [
+            94707,
+            94740,
+            94761,
+            94705,
+            94752,
+            94732,
+            94743,
+            94764,
+            94721,
+            94760
+          ],
+          "base_median": 94745.5,
+          "candidate_median": 94741.5,
+          "delta": -0.00004221836393285169,
+          "p": 0.6694234558011648,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "candidate": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "base_median": 593,
+          "candidate_median": 593,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "duration_ns": 8347105708
+    },
+    {
+      "outcome": "no_significant_gain",
+      "detail": "no significant gain in time in a benchmark that covers the function",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            37391,
+            37106,
+            38573,
+            36380,
+            37972,
+            37180,
+            38446,
+            37293,
+            35946,
+            37190
+          ],
+          "candidate": [
+            39366,
+            37457,
+            36583,
+            37191,
+            37455,
+            36514,
+            36678,
+            37497,
+            37103,
+            37574
+          ],
+          "base_median": 37241.5,
+          "candidate_median": 37323,
+          "delta": 0.0021884188338278533,
+          "p": 0.9705124596765466,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            94797,
+            94723,
+            94689,
+            94750,
+            94757,
+            94807,
+            94794,
+            94738,
+            94722,
+            94727
+          ],
+          "candidate": [
+            94789,
+            94733,
+            94735,
+            94727,
+            94751,
+            94743,
+            94733,
+            94762,
+            94732,
+            94708
+          ],
+          "base_median": 94744,
+          "candidate_median": 94734,
+          "delta": -0.00010554758084944693,
+          "p": 0.7530364372469636,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "candidate": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "base_median": 593,
+          "candidate_median": 593,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "duration_ns": 8146471083
+    },
+    {
+      "outcome": "no_significant_gain",
+      "detail": "no significant gain in time in a benchmark that covers the function",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            37637,
+            38691,
+            37468,
+            36605,
+            37619,
+            38083,
+            37928,
+            36875,
+            37295,
+            37613
+          ],
+          "candidate": [
+            37427,
+            37830,
+            37407,
+            38130,
+            37797,
+            37853,
+            37676,
+            37669,
+            37000,
+            37428
+          ],
+          "base_median": 37616,
+          "candidate_median": 37672.5,
+          "delta": 0.0015020204168438962,
+          "p": 0.7393643508194594,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            94718,
+            94709,
+            94791,
+            94732,
+            94747,
+            94814,
+            94716,
+            94734,
+            94745,
+            94813
+          ],
+          "candidate": [
+            94782,
+            94749,
+            94738,
+            94759,
+            94782,
+            94714,
+            94783,
+            94760,
+            94781,
+            94698
+          ],
+          "base_median": 94739.5,
+          "candidate_median": 94759.5,
+          "delta": 0.00021110518843776884,
+          "p": 0.7241551018640802,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "candidate": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "base_median": 593,
+          "candidate_median": 593,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "duration_ns": 8440824541
+    },
+    {
+      "outcome": "no_significant_gain",
+      "detail": "no significant gain in time in a benchmark that covers the function",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            39726,
+            40163,
+            38705,
+            37076,
+            37018,
+            38524,
+            38149,
+            37263,
+            36997,
+            36273
+          ],
+          "candidate": [
+            37700,
+            41714,
+            38239,
+            36647,
+            36900,
+            38133,
+            39211,
+            37054,
+            38327,
+            37026
+          ],
+          "base_median": 37706,
+          "candidate_median": 37916.5,
+          "delta": 0.005582665888717976,
+          "p": 0.9117971811470266,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            94718,
+            94818,
+            94725,
+            94748,
+            94774,
+            94689,
+            94722,
+            94782,
+            94712,
+            94725
+          ],
+          "candidate": [
+            94769,
+            94826,
+            94767,
+            94722,
+            94729,
+            94746,
+            94687,
+            94723,
+            94759,
+            94707
+          ],
+          "base_median": 94725,
+          "candidate_median": 94737.5,
+          "delta": 0.0001319609395618897,
+          "p": 0.9261079477797745,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "candidate": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "base_median": 593,
+          "candidate_median": 593,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "duration_ns": 8437984917
+    },
+    {
+      "outcome": "no_significant_gain",
+      "detail": "no significant gain in time in a benchmark that covers the function",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            36719,
+            37908,
+            37244,
+            37476,
+            37502,
+            37596,
+            36346,
+            38096,
+            37802,
+            37519
+          ],
+          "candidate": [
+            36984,
+            37121,
+            37420,
+            36907,
+            40577,
+            38573,
+            37171,
+            37154,
+            37559,
+            38713
+          ],
+          "base_median": 37510.5,
+          "candidate_median": 37295.5,
+          "delta": -0.00573172844936751,
+          "p": 0.9705124596765466,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            94783,
+            94753,
+            94796,
+            94752,
+            94779,
+            94747,
+            94719,
+            94758,
+            94791,
+            94736
+          ],
+          "candidate": [
+            94735,
+            94722,
+            94751,
+            94793,
+            94757,
+            94719,
+            94765,
+            94805,
+            94749,
+            94748
+          ],
+          "base_median": 94755.5,
+          "candidate_median": 94750,
+          "delta": -0.000058044124087783826,
+          "p": 0.5428348741042239,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "candidate": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "base_median": 593,
+          "candidate_median": 593,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "duration_ns": 8161377208
+    },
+    {
+      "outcome": "no_significant_gain",
+      "detail": "no significant gain in time in a benchmark that covers the function",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            37156,
+            38794,
+            37557,
+            39268,
+            39801,
+            38597,
+            37657,
+            37755,
+            38065,
+            36438
+          ],
+          "candidate": [
+            37683,
+            36926,
+            36376,
+            39090,
+            38661,
+            37113,
+            36820,
+            36297,
+            37082,
+            37550
+          ],
+          "base_median": 37910,
+          "candidate_median": 37097.5,
+          "delta": -0.021432339752044314,
+          "p": 0.06301283855463423,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            94752,
+            94708,
+            94694,
+            94750,
+            94742,
+            94772,
+            94724,
+            94712,
+            94715,
+            94692
+          ],
+          "candidate": [
+            94836,
+            94762,
+            94739,
+            94766,
+            94718,
+            94739,
+            94739,
+            94683,
+            94741,
+            94754
+          ],
+          "base_median": 94719.5,
+          "candidate_median": 94740,
+          "delta": 0.00021642850732953616,
+          "p": 0.24674706098854707,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "candidate": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "base_median": 593,
+          "candidate_median": 593,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "duration_ns": 8886587041
+    },
+    {
+      "outcome": "no_significant_gain",
+      "detail": "no significant gain in time in a benchmark that covers the function",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            36296,
+            37611,
+            37791,
+            37298,
+            37414,
+            37302,
+            37535,
+            37090,
+            37985,
+            36812
+          ],
+          "candidate": [
+            37598,
+            36881,
+            36145,
+            37899,
+            37824,
+            37226,
+            38738,
+            38157,
+            38008,
+            37480
+          ],
+          "base_median": 37358,
+          "candidate_median": 37711,
+          "delta": 0.00944911397826436,
+          "p": 0.24745069172313758,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            94720,
+            94739,
+            94786,
+            94721,
+            94733,
+            94754,
+            94734,
+            94740,
+            94719,
+            94764
+          ],
+          "candidate": [
+            94742,
+            94715,
+            94716,
+            94782,
+            94757,
+            94717,
+            94799,
+            94693,
+            94731,
+            94715
+          ],
+          "base_median": 94736.5,
+          "candidate_median": 94724,
+          "delta": -0.0001319449209122144,
+          "p": 0.3422892896577107,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "candidate": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "base_median": 593,
+          "candidate_median": 593,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "duration_ns": 10667383875
+    },
+    {
+      "outcome": "no_significant_gain",
+      "detail": "no significant gain in time in a benchmark that covers the function",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            36608,
+            38361,
+            37533,
+            38565,
+            36669,
+            37179,
+            38241,
+            37671,
+            39429,
+            37211
+          ],
+          "candidate": [
+            37509,
+            37681,
+            36496,
+            37356,
+            37487,
+            38005,
+            38236,
+            37216,
+            37512,
+            36659
+          ],
+          "base_median": 37602,
+          "candidate_median": 37498,
+          "delta": -0.0027658103292378063,
+          "p": 0.4358721773582456,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            94694,
+            94725,
+            94750,
+            94739,
+            94666,
+            94733,
+            94746,
+            94716,
+            94700,
+            94693
+          ],
+          "candidate": [
+            94668,
+            94766,
+            94718,
+            94785,
+            94701,
+            94753,
+            94768,
+            94799,
+            94725,
+            94726
+          ],
+          "base_median": 94720.5,
+          "candidate_median": 94739.5,
+          "delta": 0.00020059015735769976,
+          "p": 0.10953906774340211,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "candidate": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "base_median": 593,
+          "candidate_median": 593,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "duration_ns": 8050738333
+    },
+    {
+      "outcome": "no_significant_gain",
+      "detail": "no significant gain in time in a benchmark that covers the function",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            37860,
+            36721,
+            37816,
+            37672,
+            37526,
+            37911,
+            37629,
+            36966,
+            37515,
+            37674
+          ],
+          "candidate": [
+            37942,
+            37217,
+            37459,
+            38033,
+            36600,
+            36477,
+            37111,
+            37324,
+            37138,
+            37395
+          ],
+          "base_median": 37650.5,
+          "candidate_median": 37270.5,
+          "delta": -0.01009282745249067,
+          "p": 0.19031587607439004,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            94726,
+            94726,
+            94743,
+            94718,
+            94741,
+            94740,
+            94773,
+            94675,
+            94744,
+            94734
+          ],
+          "candidate": [
+            94722,
+            94744,
+            94739,
+            94782,
+            94719,
+            94763,
+            94743,
+            94721,
+            94713,
+            94692
+          ],
+          "base_median": 94737,
+          "candidate_median": 94730.5,
+          "delta": -0.00006861099675944985,
+          "p": 0.8970750611617485,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "candidate": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "base_median": 593,
+          "candidate_median": 593,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "duration_ns": 8322573750
+    },
+    {
+      "outcome": "no_significant_gain",
+      "detail": "no significant gain in time in a benchmark that covers the function",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            36468,
+            39496,
+            36571,
+            36311,
+            36769,
+            36476,
+            37465,
+            37781,
+            38061,
+            37001
+          ],
+          "candidate": [
+            36702,
+            37885,
+            36515,
+            37533,
+            37494,
+            37467,
+            38172,
+            37361,
+            36569,
+            40126
+          ],
+          "base_median": 36885,
+          "candidate_median": 37480.5,
+          "delta": 0.016144774298495323,
+          "p": 0.31499924224382436,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            94702,
+            94730,
+            94723,
+            94753,
+            94750,
+            94697,
+            94760,
+            94772,
+            94743,
+            94693
+          ],
+          "candidate": [
+            94675,
+            94798,
+            94735,
+            94683,
+            94780,
+            94839,
+            94739,
+            94814,
+            94716,
+            94779
+          ],
+          "base_median": 94736.5,
+          "candidate_median": 94759,
+          "delta": 0.00023750085764198594,
+          "p": 0.35268137435320107,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "candidate": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "base_median": 593,
+          "candidate_median": 593,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "duration_ns": 8145299542
+    },
+    {
+      "outcome": "no_significant_gain",
+      "detail": "no significant gain in time in a benchmark that covers the function",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            37134,
+            37632,
+            37113,
+            37144,
+            37509,
+            36996,
+            37903,
+            37432,
+            37278,
+            36499
+          ],
+          "candidate": [
+            37526,
+            36048,
+            37849,
+            36962,
+            37274,
+            37718,
+            37031,
+            38232,
+            36967,
+            36634
+          ],
+          "base_median": 37211,
+          "candidate_median": 37152.5,
+          "delta": -0.0015721157722178925,
+          "p": 0.7959362618805346,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            94777,
+            94724,
+            94765,
+            94744,
+            94730,
+            94777,
+            94761,
+            94766,
+            94777,
+            94687
+          ],
+          "candidate": [
+            94796,
+            94790,
+            94732,
+            94698,
+            94777,
+            94712,
+            94786,
+            94724,
+            94758,
+            94705
+          ],
+          "base_median": 94763,
+          "candidate_median": 94745,
+          "delta": -0.0001899475533699862,
+          "p": 1,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "candidate": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "base_median": 593,
+          "candidate_median": 593,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "duration_ns": 8333115125
+    },
+    {
+      "outcome": "no_significant_gain",
+      "detail": "no significant gain in time in a benchmark that covers the function",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            37067,
+            38181,
+            37559,
+            37392,
+            37867,
+            38034,
+            37118,
+            37877,
+            37995,
+            37147
+          ],
+          "candidate": [
+            38475,
+            36655,
+            37978,
+            37447,
+            36326,
+            37034,
+            37848,
+            37452,
+            36828,
+            36814
+          ],
+          "base_median": 37713,
+          "candidate_median": 37240.5,
+          "delta": -0.012528836210325352,
+          "p": 0.143140141592154,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            94775,
+            94732,
+            94741,
+            94767,
+            94866,
+            94741,
+            94728,
+            94788,
+            94810,
+            94777
+          ],
+          "candidate": [
+            94707,
+            94753,
+            94843,
+            94815,
+            94732,
+            94795,
+            94800,
+            94726,
+            94695,
+            94706
+          ],
+          "base_median": 94771,
+          "candidate_median": 94742.5,
+          "delta": -0.0003007249052980342,
+          "p": 0.4464266383771028,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "candidate": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "base_median": 593,
+          "candidate_median": 593,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "duration_ns": 8125511375
+    },
+    {
+      "outcome": "no_significant_gain",
+      "detail": "no significant gain in time in a benchmark that covers the function",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            37338,
+            36203,
+            37485,
+            37294,
+            36859,
+            37192,
+            37392,
+            37061,
+            37794,
+            38319
+          ],
+          "candidate": [
+            36687,
+            37481,
+            36747,
+            37138,
+            36970,
+            38662,
+            37258,
+            37104,
+            37403,
+            37657
+          ],
+          "base_median": 37316,
+          "candidate_median": 37198,
+          "delta": -0.003162182441848001,
+          "p": 0.7959362618805346,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            94768,
+            94750,
+            94807,
+            94743,
+            94697,
+            94825,
+            94763,
+            94806,
+            94712,
+            94706
+          ],
+          "candidate": [
+            94707,
+            94740,
+            94737,
+            94767,
+            94765,
+            94758,
+            94722,
+            94759,
+            94746,
+            94814
+          ],
+          "base_median": 94756.5,
+          "candidate_median": 94752,
+          "delta": -0.00004749014579474759,
+          "p": 0.7959362618805346,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "candidate": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "base_median": 593,
+          "candidate_median": 593,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "duration_ns": 8142089583
+    },
+    {
+      "outcome": "no_significant_gain",
+      "detail": "no significant gain in time in a benchmark that covers the function",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            36406,
+            37300,
+            38767,
+            36910,
+            37349,
+            37486,
+            37280,
+            37580,
+            37190,
+            37473
+          ],
+          "candidate": [
+            37507,
+            37144,
+            37949,
+            36625,
+            37568,
+            37521,
+            37956,
+            36936,
+            37931,
+            37321
+          ],
+          "base_median": 37324.5,
+          "candidate_median": 37514,
+          "delta": 0.005077094133879891,
+          "p": 0.4358721773582456,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            94712,
+            94717,
+            94776,
+            94777,
+            94739,
+            94667,
+            94734,
+            94747,
+            94689,
+            94708
+          ],
+          "candidate": [
+            94736,
+            94760,
+            94821,
+            94761,
+            94768,
+            94768,
+            94762,
+            94697,
+            94750,
+            94691
+          ],
+          "base_median": 94725.5,
+          "candidate_median": 94760.5,
+          "delta": 0.0003694886804503539,
+          "p": 0.18373422243391282,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "candidate": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "base_median": 593,
+          "candidate_median": 593,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "duration_ns": 8268756375
+    },
+    {
+      "outcome": "no_significant_gain",
+      "detail": "no significant gain in time in a benchmark that covers the function",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            36984,
+            37190,
+            37439,
+            36686,
+            37241,
+            36970,
+            37697,
+            37870,
+            37582,
+            37115
+          ],
+          "candidate": [
+            37343,
+            37379,
+            37010,
+            38897,
+            37636,
+            36439,
+            37286,
+            38095,
+            39132,
+            37005
+          ],
+          "base_median": 37215.5,
+          "candidate_median": 37361,
+          "delta": 0.003909661297040212,
+          "p": 0.3930481283422461,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            94752,
+            94774,
+            94733,
+            94711,
+            94772,
+            94705,
+            94759,
+            94702,
+            94781,
+            94763
+          ],
+          "candidate": [
+            94711,
+            94709,
+            94724,
+            94760,
+            94730,
+            94723,
+            94711,
+            94685,
+            94717,
+            94715
+          ],
+          "base_median": 94755.5,
+          "candidate_median": 94716,
+          "delta": -0.00041686234572135654,
+          "p": 0.10453787698369742,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "candidate": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "base_median": 593,
+          "candidate_median": 593,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "duration_ns": 8184607292
+    },
+    {
+      "outcome": "no_significant_gain",
+      "detail": "no significant gain in time in a benchmark that covers the function",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            39213,
+            37152,
+            37126,
+            38416,
+            38091,
+            37490,
+            37504,
+            36701,
+            38309,
+            38227
+          ],
+          "candidate": [
+            36743,
+            38043,
+            38170,
+            36837,
+            38319,
+            37370,
+            37399,
+            37351,
+            38502,
+            36861
+          ],
+          "base_median": 37797.5,
+          "candidate_median": 37384.5,
+          "delta": -0.010926648587869568,
+          "p": 0.4812509471952198,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            94633,
+            94708,
+            94736,
+            94757,
+            94725,
+            94759,
+            94703,
+            94704,
+            94783,
+            94756
+          ],
+          "candidate": [
+            94719,
+            94763,
+            94747,
+            94724,
+            94697,
+            94686,
+            94690,
+            94703,
+            94666,
+            94730
+          ],
+          "base_median": 94730.5,
+          "candidate_median": 94711,
+          "delta": -0.0002058471136539974,
+          "p": 0.2249886336573643,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "candidate": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "base_median": 593,
+          "candidate_median": 593,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "duration_ns": 8105148166
+    },
+    {
+      "outcome": "no_significant_gain",
+      "detail": "no significant gain in time in a benchmark that covers the function",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            37947,
+            36735,
+            37193,
+            37950,
+            40280,
+            38912,
+            38509,
+            38372,
+            38499,
+            38062
+          ],
+          "candidate": [
+            37479,
+            38033,
+            37598,
+            36662,
+            37359,
+            38092,
+            37390,
+            37838,
+            41898,
+            40427
+          ],
+          "base_median": 38217,
+          "candidate_median": 37718,
+          "delta": -0.01305701651097679,
+          "p": 0.4358721773582456,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            94736,
+            94745,
+            94785,
+            94704,
+            94759,
+            94773,
+            94699,
+            94741,
+            94755,
+            94730
+          ],
+          "candidate": [
+            94755,
+            94694,
+            94752,
+            94739,
+            94744,
+            94815,
+            94727,
+            94743,
+            94709,
+            94818
+          ],
+          "base_median": 94743,
+          "candidate_median": 94743.5,
+          "delta": 0.000005277434744519384,
+          "p": 0.9863495637489446,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "candidate": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "base_median": 593,
+          "candidate_median": 593,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "duration_ns": 8254173542
+    },
+    {
+      "outcome": "no_significant_gain",
+      "detail": "no significant gain in time in a benchmark that covers the function",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            37847,
+            37512,
+            38066,
+            37650,
+            37411,
+            37777,
+            36978,
+            37791,
+            37290,
+            37199
+          ],
+          "candidate": [
+            37154,
+            38641,
+            37587,
+            37205,
+            37628,
+            36427,
+            38220,
+            37668,
+            36539,
+            37901
+          ],
+          "base_median": 37581,
+          "candidate_median": 37607.5,
+          "delta": 0.0007051435565844443,
+          "p": 0.9117971811470266,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            94748,
+            94700,
+            94760,
+            94693,
+            94811,
+            94755,
+            94683,
+            94750,
+            94748,
+            94743
+          ],
+          "candidate": [
+            94664,
+            94719,
+            94711,
+            94703,
+            94723,
+            94696,
+            94709,
+            94740,
+            94784,
+            94782
+          ],
+          "base_median": 94748,
+          "candidate_median": 94715,
+          "delta": -0.0003482923122387808,
+          "p": 0.38206066379440995,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "candidate": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "base_median": 593,
+          "candidate_median": 593,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "duration_ns": 8286231791
+    },
+    {
+      "outcome": "no_significant_gain",
+      "detail": "no significant gain in time in a benchmark that covers the function",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            36556,
+            36585,
+            37623,
+            37361,
+            37491,
+            36610,
+            36289,
+            38210,
+            36577,
+            38784
+          ],
+          "candidate": [
+            37559,
+            36785,
+            38046,
+            36910,
+            36783,
+            37727,
+            37571,
+            36690,
+            37251,
+            39297
+          ],
+          "base_median": 36985.5,
+          "candidate_median": 37405,
+          "delta": 0.011342282786497411,
+          "p": 0.27986100586719787,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            94721,
+            94709,
+            94742,
+            94682,
+            94704,
+            94663,
+            94752,
+            94725,
+            94773,
+            94695
+          ],
+          "candidate": [
+            94793,
+            94742,
+            94769,
+            94755,
+            94731,
+            94742,
+            94777,
+            94711,
+            94770,
+            94681
+          ],
+          "base_median": 94715,
+          "candidate_median": 94748.5,
+          "delta": 0.0003536926569181228,
+          "p": 0.0626014852021044,
+          "significant": false
+        },
+        {
+          "benchmark": "BenchmarkParse",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "candidate": [
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593,
+            593
+          ],
+          "base_median": 593,
+          "candidate_median": 593,
+          "delta": 0,
+          "p": 1,
+          "significant": false
+        }
+      ],
+      "duration_ns": 8070774958
+    }
+  ],
+  "false_gains": 0,
+  "environment": {
+    "commit": "e4f4cce63cd3a57a204adf632d49bc9e104d0dff",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+  },
+  "started_at": "2026-12-28T00:26:08.743006Z"
+}
