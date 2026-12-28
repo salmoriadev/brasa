@@ -1,4 +1,4 @@
-package main
+package analyze
 
 import (
 	"bytes"
@@ -56,9 +56,9 @@ func newEnv(t *testing.T) *env {
 	return &env{profiles: profiles, queue: queue, findings: memory.NewFindings(time.Now)}
 }
 
-func (e *env) worker() *worker {
-	s := storage{profiles: e.profiles, queue: e.queue, findings: e.findings}
-	return newWorker(s, (*localSources)(nil), 1, visibility, slog.New(slog.DiscardHandler))
+func (e *env) worker() *Worker {
+	s := Storage{Profiles: e.profiles, Queue: e.queue, Findings: e.findings}
+	return NewWorker(s, (*LocalSources)(nil), 1, visibility, slog.New(slog.DiscardHandler))
 }
 
 func (e *env) put(t *testing.T, p *pprof.Profile) store.ProfileID {
@@ -106,11 +106,11 @@ func (e *env) dead(t *testing.T) []string {
 }
 
 // runFor runs a worker for some time and then stops it.
-func runFor(t *testing.T, w *worker, d time.Duration) {
+func runFor(t *testing.T, w *Worker, d time.Duration) {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(t.Context(), d)
 	defer cancel()
-	w.run(ctx)
+	w.Run(ctx)
 }
 
 // message is a collection of a service whose code spends CPU in two places: 30%
@@ -272,7 +272,7 @@ func TestCrashAtAnyPoint(t *testing.T) {
 				w := e.worker()
 				w.profiles, w.queue, w.findings, w.grace = dyingProfiles{e.profiles, d}, d, d, 0
 				start := time.Now()
-				w.run(ctx)
+				w.Run(ctx)
 				if point != "none" && time.Since(start) != 0 {
 					t.Fatal("the worker did not die at the chosen point")
 				}
@@ -394,7 +394,7 @@ func TestExpiredDelivery(t *testing.T) {
 				late.grace = time.Hour
 				ctx, cancel := context.WithCancel(t.Context())
 				done := make(chan struct{})
-				go func() { defer close(done); late.run(ctx) }()
+				go func() { defer close(done); late.Run(ctx) }()
 				synctest.Wait()
 				// It finishes this message but takes no other. Otherwise the two
 				// would compete for the message once it expires.
@@ -436,7 +436,7 @@ func TestHopelessMessagesDoNotBlock(t *testing.T) {
 		w := e.worker() // only one at a time, so a blocked one would stop the last
 		ctx, cancel := context.WithCancel(t.Context())
 		done := make(chan struct{})
-		go func() { defer close(done); w.run(ctx) }()
+		go func() { defer close(done); w.Run(ctx) }()
 		synctest.Wait()
 		if n := len(e.records(t)); n != 2 {
 			t.Errorf("%d findings before any time passed, want the 2 of the good message", n)
@@ -475,7 +475,7 @@ func TestTemporaryFailureIsRetried(t *testing.T) {
 		start := time.Now()
 		ctx, cancel := context.WithCancel(t.Context())
 		done := make(chan struct{})
-		go func() { defer close(done); w.run(ctx) }()
+		go func() { defer close(done); w.Run(ctx) }()
 		// 30 s, 1 min and 2 min between the attempts.
 		time.Sleep(3*time.Minute + 29*time.Second)
 		synctest.Wait()
@@ -513,7 +513,7 @@ func TestPanicDoesNotStopTheWorker(t *testing.T) {
 		e := newEnv(t)
 		e.send(t, e.message(t, "bad", "bad", collected), e.message(t, "good", "good", collected))
 		w := e.worker()
-		w.rules = append(w.rules, funcRule(func(in rules.Input) rules.Outcome {
+		w.Rules = append(w.Rules, funcRule(func(in rules.Input) rules.Outcome {
 			if in.Service == "bad" {
 				panic("bug in a rule")
 			}
@@ -543,7 +543,7 @@ func TestShutdown(t *testing.T) {
 				w.profiles = &slowProfiles{Profiles: e.profiles, delay: tt.work}
 				ctx, cancel := context.WithCancel(t.Context())
 				done := make(chan struct{})
-				go func() { defer close(done); w.run(ctx) }()
+				go func() { defer close(done); w.Run(ctx) }()
 				synctest.Wait() // the first message is in progress
 				start := time.Now()
 				cancel()
@@ -598,8 +598,8 @@ func (s fakeSources) Source(module string) fs.FS { return s[module] }
 func TestRulesReceiveEverything(t *testing.T) {
 	limit := &finding.Throttling{Pod: "p", Periods: 10, Throttled: 5}
 	var got rules.Input
-	a := analyzer{
-		rules: []rules.Rule{funcRule(func(in rules.Input) rules.Outcome {
+	a := Analyzer{
+		Rules: []rules.Rule{funcRule(func(in rules.Input) rules.Outcome {
 			got = in
 			return rules.Outcome{Status: rules.StatusFound, Findings: []finding.Finding{
 				{Resource: finding.ResourcePeriods, Share: 0.5, Cores: 7},
@@ -607,7 +607,7 @@ func TestRulesReceiveEverything(t *testing.T) {
 				{Resource: finding.ResourceCPU, Share: 0.5, Cores: 7},
 			}}
 		})},
-		sources: fakeSources{"m": fs.FS(nil)},
+		Sources: fakeSources{"m": fs.FS(nil)},
 	}
 	cpu := profiletest.CPU(profiletest.S(400, "main.main"))
 	for _, tt := range []struct {
@@ -624,11 +624,11 @@ func TestRulesReceiveEverything(t *testing.T) {
 	} {
 		cpu.DurationNanos = tt.duration.Nanoseconds()
 		m := store.Collected{Service: "s", Module: "m", Replicas: tt.replicas, Throttling: limit}
-		outcomes, err := a.evaluate(t.Context(), m, cpu, nil)
+		outcomes, err := a.Evaluate(t.Context(), m, cpu, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
-		f := findingsOf(outcomes)
+		f := FindingsOf(outcomes)
 		if f[0].Cores != 0 || f[1].Cores != 0 || !near(f[2].Cores, tt.want) {
 			t.Errorf("%s and %d pods: cores %v, %v and %v, want 0, 0 and %v", tt.duration, tt.replicas, f[0].Cores, f[1].Cores, f[2].Cores, tt.want)
 		}
@@ -636,8 +636,8 @@ func TestRulesReceiveEverything(t *testing.T) {
 	if got.Throttling != limit || got.CPU != cpu || got.Heap != nil || got.Service != "s" || got.Module != "m" || got.Source != nil {
 		t.Errorf("input %+v", got)
 	}
-	outcomes, err := a.evaluate(t.Context(), store.Collected{Throttling: limit}, nil, nil)
-	if err != nil || findingsOf(outcomes)[2].Cores != 0 {
+	outcomes, err := a.Evaluate(t.Context(), store.Collected{Throttling: limit}, nil, nil)
+	if err != nil || FindingsOf(outcomes)[2].Cores != 0 {
 		t.Errorf("cores without a profile: %+v, %v", outcomes, err)
 	}
 }
