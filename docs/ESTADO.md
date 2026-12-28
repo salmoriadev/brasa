@@ -28,19 +28,19 @@ Em 27/12/2026, nos dois serviços de exemplo com defeito corrigível, os dois pa
 
 ## Próximo passo
 
-1. Primeiro PR real, com o GitHub App.
+1. Instalar o App `brasa-salmoria` no `salmoriadev/brasa-examples` e abrir o primeiro PR real com `brasa publish`. O patch do Gemini para `address.Parse` já passou na trava sobre o commit `1731ec2` desse repositório (-80,78% de tempo; uma execução, com o Mac na bateria).
 2. Issue 16 (AWS) e issue 17 (simulador de frota), que ainda precisam da autorização do Arthur.
 
 ## Esperando o Arthur
 
-- GitHub App instalado só no repositório de exemplo: Contents e Pull requests em leitura e escrita, sem webhook.
-- Escolher o repositório de exemplo.
+- Tirar do App as permissões Actions, Checks e Code quality, que ele não usa, e instalá-lo só no `brasa-examples`.
 - Issue 16: conta e orçamento da AWS, e instalar o Terraform.
 - Issue 17: instalar o `k6`.
 
 ## Cuidados para quem assumir
 
 - Docker: use só o perfil `brasa` do Colima (`colima start brasa --activate=false`) com `DOCKER_CONTEXT=colima-brasa`. O perfil `default` é de outro projeto: ligá-lo sobe contêineres que não são do Brasa.
+- O GitHub App já existe, e a chave dele está em `~/.config/brasa/github-app.pem`, fora do repositório. O `brasa-examples` é privado e não tem o texto que revela os defeitos: não o copie para lá.
 - A chave do Gemini está no Keychain, com o nome `brasa-gemini`. Passe em `GEMINI_API_KEY` só para o comando que a usa.
 - O teste do coletor em cluster leva cerca de 2 minutos e apaga o que cria: `ALLOW_IMAGE_PULLS=1 DOCKER_CONTEXT=colima-brasa deploy/helm/cluster-test.sh`. Os serviços ficam sem carga, então ele prova a coleta e não a detecção.
 - O teste dos limites de CPU em cluster é `deploy/helm/throttling-test.sh`, com as mesmas variáveis. Não rode os dois ao mesmo tempo: a carga de um atrapalha o outro.
