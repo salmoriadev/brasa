@@ -1,6 +1,6 @@
 # Etapas
 
-**Estado atual:** ondas 0 a 3 prontas, e o código da onda 4 está na `main`. O coletor passou no teste em um cluster local. Falta abrir o primeiro PR real (etapa 3). Na segunda validação, a trava recusou os 20 patches ruins que devia, pelo motivo certo, aprovou os 7 bons e não aprovou nada falso em 50 comparações A/A. Um dos serviços continua com benchmark ruidoso. Ver `results/2026-12-27-gate-2/README.md`.
+**Estado atual:** ondas 0 a 4 prontas, e as issues 14 e 15 da onda 5 também. O primeiro PR real está aberto no `brasa-examples`, à espera de revisão. O coletor passou no teste em um cluster local. Na segunda validação, a trava recusou os 20 patches ruins que devia, pelo motivo certo, aprovou os 7 bons e não aprovou nada falso em 50 comparações A/A. Um dos serviços continua com benchmark ruidoso. Ver `results/2026-12-27-gate-2/README.md`.
 
 As etapas dizem o que precisa funcionar. A ordem do trabalho e a divisão entre sessões estão em `plano-paralelo.md`.
 

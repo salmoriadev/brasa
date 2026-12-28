@@ -1,8 +1,8 @@
 # Estado
 
 - **Com quem está:** Claude
-- **Onda:** 5, com as issues 14 e 15 prontas. Faltam a 16, a 17 e, da onda 4, o primeiro PR real
-- **Atualizado em:** 27/12/2026
+- **Onda:** 5, com as issues 14 e 15 prontas. Faltam a 16 e a 17
+- **Atualizado em:** 28/12/2026
 
 ## Pronto na onda 5
 
@@ -18,22 +18,24 @@ O analisador já usa `cpu-throttled`. O coletor e ele ainda não trocam mensagen
 | Issue | PR | Situação |
 |---|---|---|
 | 10 | 30 | Fechada. Patches fixos e do Gemini |
-| 11 | 28 | Fechada. Testada só com servidor falso |
+| 11 | 28 | Fechada. Abriu o primeiro PR real em 28/12/2026; repetir o comando não duplicou |
 | 12 | 29 | Fechada. Passa no DynamoDB Local; nada rodou na AWS |
 | 13 | 27 | Fechada. Em um cluster k3d de 3 nós, coletou CPU e memória de 5 serviços. Com o nó do líder congelado, outra réplica assumiu em 16 s e coletou dos 5. O líder antigo voltou e parou. Duas execuções |
 
 `brasa propose` e `brasa publish` ligam proposta, trava e PR.
 
+O primeiro PR real tem o patch do `gemini-3.6-flash` para o `address-intake`. No commit `1731ec2` do `brasa-examples`, duas medições deram -80,78% e -80,85% de tempo no `BenchmarkParse`. O PR mostra a segunda. As duas foram com o Mac na bateria.
+
 Em 27/12/2026, nos dois serviços de exemplo com defeito corrigível, os dois patches fixos e os dois do `gemini-3.6-flash` passaram na trava. Foi uma execução de cada, com o Mac na bateria: prova que o caminho funciona e não serve como resultado publicado. O modelo padrão, `gemini-3.8-flash`, respondeu 503 nas duas execuções tentadas.
 
 ## Próximo passo
 
-1. Instalar o App `brasa-salmoria` no `salmoriadev/brasa-examples` e abrir o primeiro PR real com `brasa publish`. O patch do Gemini para `address.Parse` já passou na trava sobre o commit `1731ec2` desse repositório (-80,78% de tempo; uma execução, com o Mac na bateria).
+1. Arthur revisa o [primeiro PR real](https://github.com/salmoriadev/brasa-examples/pull/1) e decide sobre o merge.
 2. Issue 16 (AWS) e issue 17 (simulador de frota), que ainda precisam da autorização do Arthur.
 
 ## Esperando o Arthur
 
-- Tirar do App as permissões Actions, Checks e Code quality, que ele não usa, e instalá-lo só no `brasa-examples`.
+- Tirar do App as permissões Actions, Checks e Code quality, que ele não usa, e limitar a instalação ao `brasa-examples`.
 - Issue 16: conta e orçamento da AWS, e instalar o Terraform.
 - Issue 17: instalar o `k6`.
 
