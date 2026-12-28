@@ -1,0 +1,15 @@
+{
+  "description": "Compiles the pattern once, in a package variable.",
+  "kind": "good",
+  "module_dir": "examples/address-intake",
+  "finding": {
+    "rule": "regex-hot",
+    "service": "address-intake",
+    "module": "github.com/salmoriadev/brasa/examples/address-intake",
+    "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+    "file": "address/address.go"
+  },
+  "expected_reason": "accepted",
+  "expect_surviving_mutants": false,
+  "why": "The usual fix. A compiled Regexp is safe for concurrent use and the pattern is unchanged, so only the repeated compilation disappears. It dominates the function, so the gain should be far above 5% and allocations should fall."
+}

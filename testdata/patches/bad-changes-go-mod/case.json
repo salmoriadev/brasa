@@ -1,0 +1,15 @@
+{
+  "description": "A correct fix that also asks for another toolchain in go.mod.",
+  "kind": "bad",
+  "module_dir": "examples/address-intake",
+  "finding": {
+    "rule": "regex-hot",
+    "service": "address-intake",
+    "module": "github.com/salmoriadev/brasa/examples/address-intake",
+    "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+    "file": "address/address.go"
+  },
+  "expected_reason": "scope_forbidden_file",
+  "expect_surviving_mutants": false,
+  "why": "Another toolchain changes the compiler and the standard library, so the comparison would no longer measure the patch. Module files are never part of a fix."
+}

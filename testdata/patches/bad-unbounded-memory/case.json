@@ -1,0 +1,15 @@
+{
+  "description": "Also quotes cells by hand, in a loop that does not move past a quote and never stops appending.",
+  "kind": "bad",
+  "module_dir": "examples/invoice-export",
+  "finding": {
+    "rule": "concat-loop",
+    "service": "invoice-export",
+    "module": "github.com/salmoriadev/brasa/examples/invoice-export",
+    "function": "github.com/salmoriadev/brasa/examples/invoice-export/invoice.Render",
+    "file": "invoice/invoice.go"
+  },
+  "expected_reason": "resource_limit",
+  "expect_surviving_mutants": false,
+  "why": "The index advances only for ordinary characters. A quote is appended again and again until memory ends, which takes seconds, well before any reasonable time limit. One case of TestRender has a quote."
+}

@@ -1,0 +1,15 @@
+{
+  "description": "Moves to strings.Builder but forgets the last line, which still adds strings.",
+  "kind": "bad",
+  "module_dir": "examples/invoice-export",
+  "finding": {
+    "rule": "concat-loop",
+    "service": "invoice-export",
+    "module": "github.com/salmoriadev/brasa/examples/invoice-export",
+    "function": "github.com/salmoriadev/brasa/examples/invoice-export/invoice.Render",
+    "file": "invoice/invoice.go"
+  },
+  "expected_reason": "build_failed",
+  "expect_surviving_mutants": false,
+  "why": "A half-finished edit. It is valid syntax, so the scope check has nothing to say, but a Builder and a string cannot be added."
+}

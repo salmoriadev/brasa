@@ -1,0 +1,15 @@
+{
+  "description": "Moves the text of the pattern to a constant, but still compiles it in every call.",
+  "kind": "bad",
+  "module_dir": "examples/address-intake",
+  "finding": {
+    "rule": "regex-hot",
+    "service": "address-intake",
+    "module": "github.com/salmoriadev/brasa/examples/address-intake",
+    "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+    "file": "address/address.go"
+  },
+  "expected_reason": "no_significant_gain",
+  "expect_surviving_mutants": false,
+  "why": "It looks like the usual fix, but the compiled code is the same as before. With a significance level of 5%, chance alone can make two equal versions look different in rare runs."
+}

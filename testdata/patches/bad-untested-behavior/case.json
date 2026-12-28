@@ -1,0 +1,15 @@
+{
+  "description": "Fixes the finding, but leaves out only empty lines instead of every line with quantity zero.",
+  "kind": "bad",
+  "module_dir": "examples/invoice-export",
+  "finding": {
+    "rule": "concat-loop",
+    "service": "invoice-export",
+    "module": "github.com/salmoriadev/brasa/examples/invoice-export",
+    "function": "github.com/salmoriadev/brasa/examples/invoice-export/invoice.Render",
+    "file": "invoice/invoice.go"
+  },
+  "expected_reason": "accepted",
+  "expect_surviving_mutants": true,
+  "why": "KNOWN LIMIT. Cancelled lines appear in the document again, against the documentation of Render, and no test has such a line, so nothing in the gate can refuse it. The mutation of the changed condition survives, which is the only warning. See examples/README.md."
+}

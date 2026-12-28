@@ -1,0 +1,15 @@
+{
+  "description": "Compiles the pattern once, on first use, with sync.OnceValue.",
+  "kind": "good",
+  "module_dir": "examples/address-intake",
+  "finding": {
+    "rule": "regex-hot",
+    "service": "address-intake",
+    "module": "github.com/salmoriadev/brasa/examples/address-intake",
+    "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+    "file": "address/address.go"
+  },
+  "expected_reason": "accepted",
+  "expect_surviving_mutants": false,
+  "why": "A lazy version of the usual fix, for programs that care about startup time. OnceValue is safe for concurrent use, and \"sync\" is in the allow list of new imports."
+}

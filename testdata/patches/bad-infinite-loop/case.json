@@ -1,0 +1,15 @@
+{
+  "description": "Collapses repeated spaces before the search, in a loop that never ends when there are two spaces in a row.",
+  "kind": "bad",
+  "module_dir": "examples/address-intake",
+  "finding": {
+    "rule": "regex-hot",
+    "service": "address-intake",
+    "module": "github.com/salmoriadev/brasa/examples/address-intake",
+    "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+    "file": "address/address.go"
+  },
+  "expected_reason": "timeout",
+  "expect_surviving_mutants": false,
+  "why": "The loop looks for two spaces but replaces a space followed by a tab, so the text stops changing and the condition stays true. It does not use more memory. One case of TestParse has repeated spaces, so the tests never finish."
+}
