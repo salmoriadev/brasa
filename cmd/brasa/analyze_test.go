@@ -246,7 +246,9 @@ func TestAnalyzeThresholdFlags(t *testing.T) {
 	const service = "address-intake"
 	args := []string{"-service", service, "-cpu", profilePath(service, "cpu"), "-source", sourcePath(service)}
 	report := analyzeJSON(t, append(args, "-regex-share", "0.9", "-concat-share", "0", "-gc-share", "1", "-min-samples", "1")...)
-	if want := (rules.Thresholds{MinSamples: 1, RegexShare: 0.9, ConcatShare: 0, GCShare: 1}); report.Thresholds != want {
+	want := rules.DefaultThresholds()
+	want.MinSamples, want.RegexShare, want.ConcatShare, want.GCShare = 1, 0.9, 0, 1
+	if report.Thresholds != want {
 		t.Errorf("thresholds = %+v, want %+v", report.Thresholds, want)
 	}
 	if len(report.Findings) != 0 {
