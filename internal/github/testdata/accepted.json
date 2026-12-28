@@ -1,0 +1,509 @@
+{
+ "accepted": true,
+ "reason": "accepted",
+ "detail": "gain: BenchmarkRender ns/op -96.06% (p=1.08e-05)",
+ "patch": {
+  "diff": "--- a/invoice/invoice.go\n+++ b/invoice/invoice.go\n@@ -24,7 +24,8 @@\n // the original order, and the total. Lines with quantity zero were cancelled\n // and are left out.\n func Render(inv Invoice) string {\n-\tout := \"sku;description;quantity;unit;amount\\n\"\n+\tvar out strings.Builder\n+\tout.WriteString(\"sku;description;quantity;unit;amount\\n\")\n \tvar total int64\n \tfor _, line := range inv.Lines {\n \t\tif line.Quantity == 0 {\n@@ -35,13 +36,14 @@\n \t\tcells := []string{line.SKU, line.Description, strconv.Itoa(line.Quantity), money(line.UnitCents), money(amount)}\n \t\tfor i, cell := range cells {\n \t\t\tif i > 0 {\n-\t\t\t\tout += \";\"\n+\t\t\t\tout.WriteByte(';')\n \t\t\t}\n-\t\t\tout += field(cell)\n+\t\t\tout.WriteString(field(cell))\n \t\t}\n-\t\tout += \"\\n\"\n+\t\tout.WriteByte('\\n')\n \t}\n-\treturn out + \"total;;;;\" + money(total) + \"\\n\"\n+\tout.WriteString(\"total;;;;\" + money(total) + \"\\n\")\n+\treturn out.String()\n }\n \n // field quotes text that would otherwise be read as more than one cell.\n",
+  "finding": {
+   "rule": "concat-loop",
+   "service": "invoice-export",
+   "module": "github.com/salmoriadev/brasa/examples/invoice-export",
+   "function": "github.com/salmoriadev/brasa/examples/invoice-export/invoice.Render",
+   "file": "invoice/invoice.go",
+   "fingerprint": "",
+   "resource": "",
+   "share": 0,
+   "samples": 0
+  },
+  "author": "fixed"
+ },
+ "steps": [
+  {
+   "name": "prepare",
+   "passed": true,
+   "duration_ns": 436534334
+  },
+  {
+   "name": "scope",
+   "passed": true,
+   "duration_ns": 1925084
+  },
+  {
+   "name": "baseline",
+   "passed": true,
+   "detail": "17 tests and subtests passed",
+   "commands": [
+    [
+     "go",
+     "test",
+     "-race",
+     "-vet=off",
+     "-c",
+     "-o",
+     "/dev/null",
+     "./..."
+    ],
+    [
+     "sh",
+     "-c",
+     "cp -rs /out/gocache /tmp/gocache 2>/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+    ]
+   ],
+   "duration_ns": 13499762583
+  },
+  {
+   "name": "build",
+   "passed": true,
+   "commands": [
+    [
+     "go",
+     "build",
+     "-o",
+     "/dev/null",
+     "./..."
+    ]
+   ],
+   "duration_ns": 7732188125
+  },
+  {
+   "name": "vet",
+   "passed": true,
+   "commands": [
+    [
+     "go",
+     "vet",
+     "./..."
+    ]
+   ],
+   "duration_ns": 2089885458
+  },
+  {
+   "name": "test",
+   "passed": true,
+   "detail": "all 17 tests and subtests of the original version passed",
+   "commands": [
+    [
+     "go",
+     "test",
+     "-race",
+     "-vet=off",
+     "-c",
+     "-o",
+     "/dev/null",
+     "./..."
+    ],
+    [
+     "sh",
+     "-c",
+     "cp -rs /out/gocache /tmp/gocache 2>/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+    ]
+   ],
+   "duration_ns": 2340137000
+  },
+  {
+   "name": "benchmark",
+   "passed": true,
+   "detail": "gain: BenchmarkRender ns/op -96.06% (p=1.08e-05)",
+   "commands": [
+    [
+     "go",
+     "test",
+     "-c",
+     "-o",
+     "/out/brasa-bench.test",
+     "./invoice"
+    ],
+    [
+     "go",
+     "test",
+     "-c",
+     "-o",
+     "/out/brasa-cover.test",
+     "-cover",
+     "-covermode=atomic",
+     "./invoice"
+    ],
+    [
+     "env",
+     "-C",
+     "/src/invoice",
+     "/out/brasa-cover.test",
+     "-test.run=^$",
+     "-test.bench=.",
+     "-test.benchtime=1x",
+     "-test.benchmem=true",
+     "-test.count=1",
+     "-test.v=true"
+    ],
+    [
+     "env",
+     "-C",
+     "/src/invoice",
+     "/out/brasa-cover.test",
+     "-test.run=^$",
+     "-test.bench=^$",
+     "-test.benchtime=1x",
+     "-test.benchmem=true",
+     "-test.count=1",
+     "-test.v=true",
+     "-test.coverprofile=/dev/stdout"
+    ],
+    [
+     "env",
+     "-C",
+     "/src/invoice",
+     "/out/brasa-cover.test",
+     "-test.run=^$",
+     "-test.bench=^BenchmarkRender$",
+     "-test.benchtime=1x",
+     "-test.benchmem=true",
+     "-test.count=1",
+     "-test.v=true",
+     "-test.coverprofile=/dev/stdout"
+    ],
+    [
+     "env",
+     "-C",
+     "/src/invoice",
+     "/out/brasa-bench.test",
+     "-test.run=^$",
+     "-test.bench=.",
+     "-test.benchtime=200ms",
+     "-test.benchmem=true",
+     "-test.count=1",
+     "-test.v=true"
+    ]
+   ],
+   "duration_ns": 23049140041
+  },
+  {
+   "name": "mutation",
+   "passed": true,
+   "commands": [
+    [
+     "sh",
+     "-c",
+     "in=$1; shift\nmkdir \"$in-bin\" || exit 1\ni=0\nfor pkg do\n\tbin=\"$in-bin/$i.test\"\n\tif go test -c -overlay \"$in/$i.json\" -o \"$bin\" \"$pkg\" >&2 && [ -f \"$bin\" ]; then\n\t\techo \"$i compiled\"\n\telse\n\t\techo \"$i failed\"\n\tfi\n\ti=$((i+1))\ndone",
+     "sh",
+     "/out/brasa-mutation-i77yi6rkjrvq2pm4b6k7a6jxmk",
+     "./invoice",
+     "./invoice",
+     "./invoice",
+     "./invoice",
+     "./invoice",
+     "./invoice",
+     "./invoice",
+     "./invoice",
+     "./invoice"
+    ],
+    [
+     "sh",
+     "-c",
+     "cd \"$1\" && exec \"$2\" -test.paniconexit0 -test.failfast",
+     "sh",
+     "./invoice",
+     "/out/brasa-mutation-i77yi6rkjrvq2pm4b6k7a6jxmk-bin/0.test"
+    ],
+    [
+     "sh",
+     "-c",
+     "cd \"$1\" && exec \"$2\" -test.paniconexit0 -test.failfast",
+     "sh",
+     "./invoice",
+     "/out/brasa-mutation-i77yi6rkjrvq2pm4b6k7a6jxmk-bin/1.test"
+    ],
+    [
+     "sh",
+     "-c",
+     "cd \"$1\" && exec \"$2\" -test.paniconexit0 -test.failfast",
+     "sh",
+     "./invoice",
+     "/out/brasa-mutation-i77yi6rkjrvq2pm4b6k7a6jxmk-bin/2.test"
+    ],
+    [
+     "sh",
+     "-c",
+     "cd \"$1\" && exec \"$2\" -test.paniconexit0 -test.failfast",
+     "sh",
+     "./invoice",
+     "/out/brasa-mutation-i77yi6rkjrvq2pm4b6k7a6jxmk-bin/3.test"
+    ],
+    [
+     "sh",
+     "-c",
+     "cd \"$1\" && exec \"$2\" -test.paniconexit0 -test.failfast",
+     "sh",
+     "./invoice",
+     "/out/brasa-mutation-i77yi6rkjrvq2pm4b6k7a6jxmk-bin/4.test"
+    ],
+    [
+     "sh",
+     "-c",
+     "cd \"$1\" && exec \"$2\" -test.paniconexit0 -test.failfast",
+     "sh",
+     "./invoice",
+     "/out/brasa-mutation-i77yi6rkjrvq2pm4b6k7a6jxmk-bin/5.test"
+    ],
+    [
+     "sh",
+     "-c",
+     "cd \"$1\" && exec \"$2\" -test.paniconexit0 -test.failfast",
+     "sh",
+     "./invoice",
+     "/out/brasa-mutation-i77yi6rkjrvq2pm4b6k7a6jxmk-bin/6.test"
+    ],
+    [
+     "sh",
+     "-c",
+     "cd \"$1\" && exec \"$2\" -test.paniconexit0 -test.failfast",
+     "sh",
+     "./invoice",
+     "/out/brasa-mutation-i77yi6rkjrvq2pm4b6k7a6jxmk-bin/7.test"
+    ],
+    [
+     "sh",
+     "-c",
+     "cd \"$1\" && exec \"$2\" -test.paniconexit0 -test.failfast",
+     "sh",
+     "./invoice",
+     "/out/brasa-mutation-i77yi6rkjrvq2pm4b6k7a6jxmk-bin/8.test"
+    ]
+   ],
+   "duration_ns": 3979992334
+  }
+ ],
+ "benchmark": {
+  "reason": "accepted",
+  "detail": "gain: BenchmarkRender ns/op -96.06% (p=1.08e-05)",
+  "comparisons": [
+   {
+    "benchmark": "BenchmarkRender",
+    "metric": "ns/op",
+    "target": true,
+    "base": [
+     693928,
+     616839,
+     601563,
+     529882,
+     725186,
+     651427,
+     644305,
+     626988,
+     638746,
+     563814
+    ],
+    "candidate": [
+     25542,
+     24622,
+     25569,
+     25433,
+     24426,
+     24832,
+     24450,
+     24724,
+     25021,
+     25060
+    ],
+    "base_median": 632867,
+    "candidate_median": 24926.5,
+    "delta": -0.960613367421591,
+    "p": 1.082508822446903e-05,
+    "significant": true
+   },
+   {
+    "benchmark": "BenchmarkRender",
+    "metric": "B/op",
+    "target": true,
+    "base": [
+     5531056,
+     5531056,
+     5531045,
+     5531049,
+     5531055,
+     5531062,
+     5531049,
+     5531032,
+     5531054,
+     5531055
+    ],
+    "candidate": [
+     37568,
+     37568,
+     37568,
+     37568,
+     37568,
+     37568,
+     37568,
+     37568,
+     37568,
+     37568
+    ],
+    "base_median": 5531054.5,
+    "candidate_median": 37568,
+    "delta": -0.9932078051301068,
+    "p": 1.082508822446903e-05,
+    "significant": true
+   },
+   {
+    "benchmark": "BenchmarkRender",
+    "metric": "allocs/op",
+    "target": true,
+    "base": [
+     1892,
+     1892,
+     1892,
+     1892,
+     1892,
+     1892,
+     1892,
+     1892,
+     1892,
+     1892
+    ],
+    "candidate": [
+     403,
+     403,
+     403,
+     403,
+     403,
+     403,
+     403,
+     403,
+     403,
+     403
+    ],
+    "base_median": 1892,
+    "candidate_median": 403,
+    "delta": -0.7869978858350951,
+    "p": 1.082508822446903e-05,
+    "significant": true
+   }
+  ],
+  "discarded": {
+   "reason": "benchmark_noisy",
+   "detail": "spread above 5.0%: BenchmarkRender (original 20.7%, patched 11.5%)",
+   "comparisons": [
+    {
+     "benchmark": "BenchmarkRender",
+     "metric": "ns/op",
+     "target": true,
+     "base": [
+      657764,
+      637943,
+      601632,
+      627921,
+      1108079,
+      529214,
+      627566,
+      765939,
+      805140,
+      552776
+     ],
+     "candidate": [
+      29533,
+      28188,
+      24441,
+      24509,
+      24494,
+      26883,
+      27713,
+      25058,
+      25124,
+      24933
+     ],
+     "base_median": 632932,
+     "candidate_median": 25091,
+     "delta": -0.9603575107594496,
+     "p": 1.082508822446903e-05,
+     "significant": true
+    },
+    {
+     "benchmark": "BenchmarkRender",
+     "metric": "B/op",
+     "target": true,
+     "base": [
+      5531063,
+      5531055,
+      5531041,
+      5531057,
+      5531070,
+      5531050,
+      5531049,
+      5531056,
+      5531073,
+      5531051
+     ],
+     "candidate": [
+      37568,
+      37568,
+      37568,
+      37568,
+      37568,
+      37568,
+      37568,
+      37568,
+      37568,
+      37568
+     ],
+     "base_median": 5531055.5,
+     "candidate_median": 37568,
+     "delta": -0.9932078063581173,
+     "p": 1.082508822446903e-05,
+     "significant": true
+    },
+    {
+     "benchmark": "BenchmarkRender",
+     "metric": "allocs/op",
+     "target": true,
+     "base": [
+      1892,
+      1892,
+      1892,
+      1892,
+      1892,
+      1892,
+      1892,
+      1892,
+      1892,
+      1892
+     ],
+     "candidate": [
+      403,
+      403,
+      403,
+      403,
+      403,
+      403,
+      403,
+      403,
+      403,
+      403
+     ],
+     "base_median": 1892,
+     "candidate_median": 403,
+     "delta": -0.7869978858350951,
+     "p": 1.082508822446903e-05,
+     "significant": true
+    }
+   ]
+  }
+ },
+ "mutation": {
+  "available": true,
+  "total": 8,
+  "killed": 8
+ },
+ "environment": {
+  "commit": "adc9db11b1a1e6065035d750a105bca4d424a0ec",
+  "go_version": "go1.27.5",
+  "os": "linux",
+  "arch": "arm64",
+  "kernel": "6.8.0-117-generic",
+  "cpu": "Apple",
+  "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+  "cpuset": "0-1",
+  "cpus": 2,
+  "memory_mb": 2048
+ },
+ "started_at": "2026-12-28T01:24:15.590651Z"
+}
