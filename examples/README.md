@@ -23,6 +23,8 @@ A fifth service, [`quote-limited`](quote-limited/README.md), has correct code an
 is run with a CPU limit that holds it back. It tests `cpu-throttled` in a cluster
 and has no profiles here.
 
+The services in [`eval`](eval/README.md) grade the rules. Never use them to calibrate.
+
 ## What to know when calibrating
 
 - **Garbage collection is also high in `address-intake` and `invoice-export`.**

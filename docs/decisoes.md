@@ -61,6 +61,7 @@
 | 55 | Ler os limites de CPU fica desligado por padrão no Helm | Exige `nodes/metrics` no cluster inteiro, porque um nó não tem namespace |
 | 56 | `cpu-throttled` acusa a partir de 25% dos períodos, com pelo menos 100 períodos | 25% é o padrão do alerta `CPUThrottlingHigh`, do kubernetes-mixin. Não foi calibrado aqui |
 | 57 | Mensagem que falha volta com espera crescente e vai para as mortas depois de 5 tentativas | A fila não tem como recusar uma mensagem, e uma estragada não pode travar as outras |
+| 58 | Os 17 serviços de avaliação ficam em um só módulo Go, um pacote por serviço | O `make check` roda cinco passos por módulo. Só o serviço escolhido roda, então os outros não aparecem no perfil dele |
 
 ## Em aberto
 
@@ -73,4 +74,5 @@
 | Dois programas do mesmo módulo com `main.handler` têm a mesma impressão digital | Incluir a pasta do pacote principal | Etapa 6 |
 | Um serviço corrigido continua no relatório, com a data em que o achado foi visto, porque uma coleta sem achado não deixa rastro | Guardar a última coleta de cada serviço | Issue 16 |
 | Cinco tentativas toleram uma queda do armazenamento de cerca de 7,5 minutos; depois, mensagens boas vão para as mortas | Mais tentativas e um comando para reenviar as mortas | Issue 16 |
+| Com 1.000 serviços, 8 coletas ao mesmo tempo e 5 s de CPU, uma rodada leva pelo menos 625 s, mais que o intervalo de 300 s | Subir a concorrência para 24 (cerca de 210 s, pela conta) depois de medir a memória do coletor | Issue 16 |
 | Isolamento além de contêiner | Só se rodar código de terceiros | Etapa 6 |

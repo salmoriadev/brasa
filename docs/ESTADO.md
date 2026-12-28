@@ -1,7 +1,7 @@
 # Estado
 
 - **Com quem está:** Claude
-- **Onda:** 5, com as issues 14 e 15 prontas. Faltam a 16 e a 17
+- **Onda:** 5, com as issues 14 e 15 prontas. A 17 também. Falta a 16 (AWS)
 - **Atualizado em:** 28/12/2026
 
 ## Pronto na onda 5
@@ -10,6 +10,7 @@
 |---|---|---|
 | 14 | 31 | Fechada. Analisador e relatório da frota, testados com armazenamento em memória e arquivos |
 | 15 | 32 | Fechada. No k3d com carga, acusou os dois serviços limitados (76,4% e 99,7% dos períodos), não acusou o que tem folga (0,0%) e respondeu "dados insuficientes" para o sem limite. É uma execução, que prova o funcionamento e não calibra a regra |
+| 17 | 33 | Fechada. Simulador de frota, 17 serviços de avaliação e script do `k6`. Com 1.000 serviços simulados, duas execuções, com o coletor e os workers parados no meio: nenhuma perda, duplicata ou mensagem morta. Fila em memória e tudo em um processo, então não prova a queda de um processo nem o SQS |
 
 O analisador já usa `cpu-throttled`. O coletor e ele ainda não trocam mensagens: a fila de verdade vem na issue 16.
 
@@ -31,8 +32,9 @@ Em 27/12/2026, nos dois serviços de exemplo com defeito corrigível, os dois pa
 ## Próximo passo
 
 1. Arthur revisa o [primeiro PR real](https://github.com/salmoriadev/brasa-examples/pull/1) e decide sobre o merge.
-2. Issue 17 (simulador de frota e serviços de avaliação), em andamento na branch `issue-17-simulator`.
-3. Issue 16 (AWS), que precisa da autorização do Arthur.
+2. Issue 18, que ainda precisa da autorização do Arthur: rodar a avaliação das regras **uma única vez**, sem mudar regra, limite ou serviço depois de ver o resultado. Quem for mexer nas regras antes disso não abre `examples/eval/ANSWERS.md`.
+3. Medir o peso da coleta com `test/load/overhead/run.sh`, com o Mac na tomada e livre: piloto de 20 pares, fixar o número de pares e só então a medição que vale.
+4. Issue 16 (AWS), que precisa da autorização do Arthur.
 
 ## Esperando o Arthur
 

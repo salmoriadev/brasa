@@ -27,12 +27,15 @@ internal/profile/     leitura e normalização de pprof
 internal/rules/       uma regra por arquivo
 internal/finding/     achado e impressão digital
 internal/fleet/       agrupamento e relatório da frota
+internal/analyze/     worker do analisador
 internal/collect/     descoberta dos pods, coleta e limites de CPU
 internal/verify/      a trava e o isolamento
 internal/propose/     interface de IA e implementações
 internal/store/       interfaces de perfil, fila e achado
 internal/github/      criação de PR
 testdata/             perfis e patches de teste
+examples/eval/        serviços que só avaliam as regras
+test/load/            simulador de frota e peso da coleta
 deploy/               Helm e Terraform
 ```
 
