@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"io/fs"
 	"os"
 	"os/exec"
@@ -15,6 +16,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/salmoriadev/brasa/internal/propose"
 	"github.com/salmoriadev/brasa/internal/verify"
 )
 
@@ -97,6 +99,22 @@ func diffTo(t *testing.T, replacements ...string) string {
 // about the quality of the measurement.
 func verifyForReal(ctx context.Context, t *testing.T, change func(*verify.Pipeline), diff string, extra ...string) (stdout string, err error) {
 	t.Helper()
+	if diff != "" {
+		patchFile := filepath.Join(t.TempDir(), "p.diff")
+		writeInput(t, patchFile, diff)
+		extra = append([]string{"-patch", patchFile, "-author", "fixed"}, extra...)
+	}
+	return runForReal(ctx, t, verifyCommand, change, extra...)
+}
+
+type pipelineBuilder = func(verifyOptions) (*verify.Pipeline, error)
+
+func runForReal(
+	ctx context.Context, t *testing.T,
+	command func(context.Context, []string, io.Writer, io.Writer, pipelineBuilder) error,
+	change func(*verify.Pipeline), extra ...string,
+) (stdout string, err error) {
+	t.Helper()
 	repo := filepath.Join(t.TempDir(), "repo")
 	for name, content := range labelsModule {
 		writeInput(t, filepath.Join(repo, name), content)
@@ -126,21 +144,16 @@ func verifyForReal(ctx context.Context, t *testing.T, change func(*verify.Pipeli
 		}
 	})
 
-	input := t.TempDir()
-	findingFile, patchFile := filepath.Join(input, "f.json"), filepath.Join(input, "p.diff")
+	findingFile := filepath.Join(t.TempDir(), "f.json")
 	writeInput(t, findingFile, `{"rule":"regex-hot","module":"example.com/svc","function":"example.com/svc/labels.Valid","file":"labels/labels.go"}`)
 	args := []string{"-repo", repo, "-module", "svc", "-finding", findingFile, "-workdir", work, "-benchtime", "10ms", "-test-timeout", "20s", "-format", "json"}
-	if diff != "" {
-		writeInput(t, patchFile, diff)
-		args = append(args, "-patch", patchFile, "-author", "fixed")
-	}
 
 	cpus := <-cpuSets
 	defer func() { cpuSets <- cpus }()
 	args = append(args, "-cpuset", cpus)
 	var out, progress bytes.Buffer
 	start := time.Now()
-	err = verifyCommand(ctx, append(args, extra...), &out, &progress, func(o verifyOptions) (*verify.Pipeline, error) {
+	err = command(ctx, append(args, extra...), &out, &progress, func(o verifyOptions) (*verify.Pipeline, error) {
 		o.containersPrefix = prefix
 		o.config.Benchmark.MaxNoise = 100
 		p, err := newPipeline(o)
@@ -205,6 +218,25 @@ func TestIntegrationVerify(t *testing.T) {
 				t.Errorf("environment = %+v", res.Environment)
 			}
 		})
+	}
+}
+
+// The fixed patch is written from the commit and goes through the real gate.
+func TestIntegrationPropose(t *testing.T) {
+	t.Parallel()
+	command := func(ctx context.Context, args []string, stdout, stderr io.Writer, build pipelineBuilder) error {
+		return proposeCommand(ctx, args, stdout, stderr, newProposer, build)
+	}
+	out, err := runForReal(t.Context(), t, command, nil, "-author", "fixed")
+	if err != nil {
+		t.Fatalf("%v: %s", err, out)
+	}
+	var report proposalReport
+	if err := json.Unmarshal([]byte(out), &report); err != nil {
+		t.Fatal(err)
+	}
+	if report.Outcome != "accepted" || report.Usage != (propose.Usage{}) || report.Result == nil || !report.Result.Accepted {
+		t.Errorf("report = %s", out)
 	}
 }
 

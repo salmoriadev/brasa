@@ -24,8 +24,6 @@ var (
 	errRejected = errors.New("patch rejected")
 )
 
-var errNotImplemented = errors.New("not implemented yet")
-
 type command struct {
 	name    string
 	summary string
@@ -36,7 +34,8 @@ func commands() []command {
 	return []command{
 		{"analyze", "find waste in a pprof profile", runAnalyze},
 		{"verify", "decide whether a patch is a proven improvement", runVerify},
-		{"propose", "propose a patch for a finding", runPropose},
+		{"propose", "write a patch for a finding and verify it", runPropose},
+		{"publish", "open a pull request for an accepted patch", runPublish},
 	}
 }
 

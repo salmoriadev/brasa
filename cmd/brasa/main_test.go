@@ -23,7 +23,7 @@ func TestHelpListsEveryCommand(t *testing.T) {
 	if code := run(t.Context(), []string{"help"}, &stdout, &stderr); code != exitOK {
 		t.Fatalf("exit code = %d, want %d", code, exitOK)
 	}
-	for _, name := range []string{"analyze", "verify", "propose"} {
+	for _, name := range []string{"analyze", "verify", "propose", "publish"} {
 		if !strings.Contains(stdout.String(), name) {
 			t.Errorf("help does not mention %q", name)
 		}

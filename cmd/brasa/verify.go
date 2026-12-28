@@ -137,20 +137,10 @@ func parseVerify(args []string, stdout io.Writer) (verifyOptions, error) {
 	o := verifyOptions{config: verify.PipelineConfig{Benchmark: verify.DefaultBenchmarkConfig()}}
 	fs := flag.NewFlagSet("verify", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
-	fs.StringVar(&o.source.RepoDir, "repo", ".", "local git `repository`")
-	fs.StringVar(&o.source.Commit, "commit", "HEAD", "`revision` to verify; uncommitted changes are never used")
-	fs.StringVar(&o.source.ModuleDir, "module", ".", "module `directory`, relative to the root of the repository")
 	patchFile := fs.String("patch", "", "unified diff `file`, with paths relative to the module")
-	findingFile := fs.String("finding", "", "JSON `file` with the finding that the patch fixes")
 	author := fs.String("author", "", "who wrote the patch, `fixed or ai`")
-	fs.StringVar(&o.workDir, "workdir", "", "`directory` for temporary files, visible to the Docker daemon at the same path")
-	fs.StringVar(&o.cpuSet, "cpuset", "0-1", "`CPUs` of the containers")
-	fs.IntVar(&o.config.Benchmark.Count, "count", o.config.Benchmark.Count, "benchmark `samples` of each version, at least 10")
-	fs.StringVar(&o.config.Benchmark.BenchTime, "benchtime", o.config.Benchmark.BenchTime, "`time` or iterations (as in 100x) of each sample")
-	fs.DurationVar(&o.config.TestTimeout, "test-timeout", 10*time.Minute, "limit for one execution of all the tests")
 	fs.IntVar(&o.aa, "aa", 0, "compare the original with itself `N` times, without a patch")
-	fs.StringVar(&o.format, "format", "text", "output format, `text or json`")
-	fs.StringVar(&o.output, "output", "", "write the output to this `file`, and the text summary to the standard output")
+	findingFile := gateFlags(fs, &o)
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			_, _ = io.WriteString(stdout, verifyUsage)
@@ -162,14 +152,10 @@ func parseVerify(args []string, stdout io.Writer) (verifyOptions, error) {
 	}
 	given := map[string]bool{}
 	fs.Visit(func(f *flag.Flag) { given[f.Name] = true })
-	benchTime, benchTimeErr := time.ParseDuration(o.config.Benchmark.BenchTime)
+	if err := checkGateFlags(fs, o, *findingFile); err != nil {
+		return o, err
+	}
 	switch {
-	case fs.NArg() > 0:
-		return o, usageError("unexpected argument %q", fs.Arg(0))
-	case *findingFile == "":
-		return o, usageError("-finding is required")
-	case o.workDir == "":
-		return o, usageError("-workdir is required")
 	case given["aa"] && o.aa < 1:
 		return o, usageError("-aa must be at least 1")
 	case given["aa"] && (given["patch"] || given["author"]):
@@ -178,30 +164,69 @@ func parseVerify(args []string, stdout io.Writer) (verifyOptions, error) {
 		return o, usageError("-patch is required")
 	case !given["aa"] && *author != string(verify.AuthorFixed) && *author != string(verify.AuthorAI):
 		return o, usageError("-author must be fixed or ai")
-	case o.config.Benchmark.Count < 10:
-		return o, usageError("-count must be at least 10")
-	case !strings.HasSuffix(o.config.Benchmark.BenchTime, "x") && (benchTimeErr != nil || benchTime <= 0):
-		return o, usageError("-benchtime %q is not a time", o.config.Benchmark.BenchTime)
-	case o.config.TestTimeout <= 0:
-		return o, usageError("-test-timeout must be positive")
-	case o.format != "text" && o.format != "json":
-		return o, usageError("-format must be text or json")
 	}
 
-	text, err := readInput(*findingFile)
-	if err != nil {
+	var err error
+	if o.patch.Finding, err = readFinding(*findingFile); err != nil {
 		return o, err
 	}
-	if o.patch.Finding, err = decodeFinding(text); err != nil {
-		return o, usageError("%s is not a finding: %v", *findingFile, err)
-	}
 	if o.aa == 0 {
+		var text []byte
 		if text, err = readInput(*patchFile); err != nil {
 			return o, err
 		}
 		o.patch.Diff, o.patch.Author = string(text), verify.Author(*author)
 	}
 	return o, nil
+}
+
+// gateFlags adds the flags of every command that runs the gate. It returns the
+// name of the file with the finding.
+func gateFlags(fs *flag.FlagSet, o *verifyOptions) *string {
+	fs.StringVar(&o.source.RepoDir, "repo", ".", "local git `repository`")
+	fs.StringVar(&o.source.Commit, "commit", "HEAD", "`revision` to use; uncommitted changes are never used")
+	fs.StringVar(&o.source.ModuleDir, "module", ".", "module `directory`, relative to the root of the repository")
+	fs.StringVar(&o.workDir, "workdir", "", "`directory` for temporary files, visible to the Docker daemon at the same path")
+	fs.StringVar(&o.cpuSet, "cpuset", "0-1", "`CPUs` of the containers")
+	fs.IntVar(&o.config.Benchmark.Count, "count", o.config.Benchmark.Count, "benchmark `samples` of each version, at least 10")
+	fs.StringVar(&o.config.Benchmark.BenchTime, "benchtime", o.config.Benchmark.BenchTime, "`time` or iterations (as in 100x) of each sample")
+	fs.DurationVar(&o.config.TestTimeout, "test-timeout", 10*time.Minute, "limit for one execution of all the tests")
+	fs.StringVar(&o.format, "format", "text", "output format, `text or json`")
+	fs.StringVar(&o.output, "output", "", "write the output to this `file`, and the text summary to the standard output")
+	return fs.String("finding", "", "JSON `file` with the finding to fix")
+}
+
+func checkGateFlags(fs *flag.FlagSet, o verifyOptions, findingFile string) error {
+	benchTime, benchTimeErr := time.ParseDuration(o.config.Benchmark.BenchTime)
+	switch {
+	case fs.NArg() > 0:
+		return usageError("unexpected argument %q", fs.Arg(0))
+	case findingFile == "":
+		return usageError("-finding is required")
+	case o.workDir == "":
+		return usageError("-workdir is required")
+	case o.config.Benchmark.Count < 10:
+		return usageError("-count must be at least 10")
+	case !strings.HasSuffix(o.config.Benchmark.BenchTime, "x") && (benchTimeErr != nil || benchTime <= 0):
+		return usageError("-benchtime %q is not a time", o.config.Benchmark.BenchTime)
+	case o.config.TestTimeout <= 0:
+		return usageError("-test-timeout must be positive")
+	case o.format != "text" && o.format != "json":
+		return usageError("-format must be text or json")
+	}
+	return nil
+}
+
+func readFinding(name string) (finding.Finding, error) {
+	text, err := readInput(name)
+	if err != nil {
+		return finding.Finding{}, err
+	}
+	f, err := decodeFinding(text)
+	if err != nil {
+		return f, usageError("%s is not a finding: %v", name, err)
+	}
+	return f, nil
 }
 
 func readInput(name string) ([]byte, error) {
