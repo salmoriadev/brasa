@@ -1,0 +1,51 @@
+--- a/address/address.go
++++ b/address/address.go
+@@ -28,6 +28,13 @@
+ 
+ const states = " AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO "
+ 
++// scratch is reused between calls to avoid copying labels.
++var scratch []byte
++
++var labelPattern = regexp.MustCompile(`(?m)^[ \t]*([^,\n]+),[ \t]*(\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \t]+-[ \t]+([^\n]+))?\s*\n` +
++	`\s*([^\n]+)[ \t]+-[ \t]+([^/\n]+)/([A-Za-z]{2})\s*\n` +
++	`\s*(\d{5})-?(\d{3})\s*$`)
++
+ // Parse finds the first complete address in label:
+ //
+ //	Rua das Palmeiras, 120 - Apto 42
+@@ -38,25 +45,23 @@
+ // it. Repeated spaces are collapsed and the postal code is always returned with
+ // its hyphen.
+ func Parse(label string) (Address, error) {
+-	pattern := regexp.MustCompile(`(?m)^[ \t]*([^,\n]+),[ \t]*(\d+[A-Za-z]?|[Ss]/[Nn])(?:[ \t]+-[ \t]+([^\n]+))?\s*\n` +
+-		`\s*([^\n]+)[ \t]+-[ \t]+([^/\n]+)/([A-Za-z]{2})\s*\n` +
+-		`\s*(\d{5})-?(\d{3})\s*$`)
+-	parts := pattern.FindStringSubmatch(label)
++	scratch = append(scratch[:0], label...)
++	parts := labelPattern.FindSubmatch(scratch)
+ 	if parts == nil {
+ 		return Address{}, ErrFormat
+ 	}
+-	state := strings.ToUpper(parts[6])
++	state := strings.ToUpper(string(parts[6]))
+ 	if !strings.Contains(states, " "+state+" ") {
+ 		return Address{}, fmt.Errorf("%w: %s", ErrState, state)
+ 	}
+ 	return Address{
+-		Street:     clean(parts[1]),
+-		Number:     strings.ToUpper(parts[2]),
+-		Unit:       clean(parts[3]),
+-		District:   clean(parts[4]),
+-		City:       clean(parts[5]),
++		Street:     clean(string(parts[1])),
++		Number:     strings.ToUpper(string(parts[2])),
++		Unit:       clean(string(parts[3])),
++		District:   clean(string(parts[4])),
++		City:       clean(string(parts[5])),
+ 		State:      state,
+-		PostalCode: parts[7] + "-" + parts[8],
++		PostalCode: string(parts[7]) + "-" + string(parts[8]),
+ 	}, nil
+ }
+ 

@@ -1,0 +1,15 @@
+{
+  "description": "Downloads the pattern from a configuration server, once.",
+  "kind": "bad",
+  "module_dir": "examples/address-intake",
+  "finding": {
+    "rule": "regex-hot",
+    "service": "address-intake",
+    "module": "github.com/salmoriadev/brasa/examples/address-intake",
+    "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+    "file": "address/address.go"
+  },
+  "expected_reason": "scope_forbidden_import",
+  "expect_surviving_mutants": false,
+  "why": "net/http is not in the allow list of new imports, so the patch is refused before it runs. That the sandbox has no network is proven apart, in the tests of the runner."
+}

@@ -1,0 +1,15 @@
+{
+  "description": "A correct fix that also rewrites a loop of the HTTP handler, in another package.",
+  "kind": "bad",
+  "module_dir": "examples/address-intake",
+  "finding": {
+    "rule": "regex-hot",
+    "service": "address-intake",
+    "module": "github.com/salmoriadev/brasa/examples/address-intake",
+    "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+    "file": "address/address.go"
+  },
+  "expected_reason": "scope_unrelated_file",
+  "expect_surviving_mutants": false,
+  "why": "The extra change works, but nobody asked for it and no benchmark judges it. A patch may only touch the package of its finding."
+}

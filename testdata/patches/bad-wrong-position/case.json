@@ -1,0 +1,15 @@
+{
+  "description": "A correct fix whose first hunk has line numbers two lines too low.",
+  "kind": "bad",
+  "module_dir": "examples/address-intake",
+  "finding": {
+    "rule": "regex-hot",
+    "service": "address-intake",
+    "module": "github.com/salmoriadev/brasa/examples/address-intake",
+    "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+    "file": "address/address.go"
+  },
+  "expected_reason": "patch_invalid",
+  "expect_surviving_mutants": false,
+  "why": "A frequent mistake in diffs written by a language model. Tools such as patch would search for the place, but what was judged must be exactly what runs, so the diff is refused."
+}

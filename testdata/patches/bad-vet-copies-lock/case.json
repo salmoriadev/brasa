@@ -1,0 +1,15 @@
+{
+  "description": "Compiles the pattern with sync.Once, but in a method with a value receiver.",
+  "kind": "bad",
+  "module_dir": "examples/address-intake",
+  "finding": {
+    "rule": "regex-hot",
+    "service": "address-intake",
+    "module": "github.com/salmoriadev/brasa/examples/address-intake",
+    "function": "github.com/salmoriadev/brasa/examples/address-intake/address.Parse",
+    "file": "address/address.go"
+  },
+  "expected_reason": "vet_failed",
+  "expect_surviving_mutants": false,
+  "why": "It compiles and gives right answers, but every call copies the Once and compiles the pattern again. go vet reports the copied lock (copylocks), before any test runs."
+}
