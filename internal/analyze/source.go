@@ -1,4 +1,4 @@
-package main
+package analyze
 
 import (
 	"errors"
@@ -8,27 +8,27 @@ import (
 	"strings"
 )
 
-// sourceProvider finds the source code of a module.
+// SourceProvider finds the source code of a module.
 //
 // The source may not be the version that was deployed: a profile does not say
 // which commit it came from. With another version, concat-loop can miss a loop or
 // point to the wrong line. The gate measures the real code before any pull
 // request, so this can waste an attempt but not approve a bad patch.
-type sourceProvider interface {
+type SourceProvider interface {
 	// Source returns the module root, read only, or nil when it is not
 	// available. The rules then answer "insufficient data".
 	Source(module string) fs.FS
 }
 
-// localSources is a sourceProvider backed by directories of this machine.
-type localSources struct {
+// LocalSources is a SourceProvider backed by directories of this machine.
+type LocalSources struct {
 	modules map[string]fs.FS
 	roots   []*os.Root
 }
 
-// openSources opens module roots. Each one says its module path in go.mod.
-func openSources(dirs []string) (*localSources, error) {
-	s := &localSources{modules: map[string]fs.FS{}}
+// OpenSources opens module roots. Each one says its module path in go.mod.
+func OpenSources(dirs []string) (*LocalSources, error) {
+	s := &LocalSources{modules: map[string]fs.FS{}}
 	for _, dir := range dirs {
 		if err := s.open(dir); err != nil {
 			return nil, errors.Join(fmt.Errorf("source %q: %w", dir, err), s.Close())
@@ -37,7 +37,7 @@ func openSources(dirs []string) (*localSources, error) {
 	return s, nil
 }
 
-func (s *localSources) open(dir string) error {
+func (s *LocalSources) open(dir string) error {
 	// A root, unlike os.DirFS, does not follow links that leave it.
 	root, err := os.OpenRoot(dir)
 	if err != nil {
@@ -55,9 +55,9 @@ func (s *localSources) open(dir string) error {
 	return nil
 }
 
-// Source implements sourceProvider. A service with an unknown module gets nothing:
+// Source implements SourceProvider. A service with an unknown module gets nothing:
 // guessing would check the profile against the code of someone else.
-func (s *localSources) Source(module string) fs.FS {
+func (s *LocalSources) Source(module string) fs.FS {
 	if s == nil {
 		return nil
 	}
@@ -65,7 +65,7 @@ func (s *localSources) Source(module string) fs.FS {
 }
 
 // Close releases the directories.
-func (s *localSources) Close() error {
+func (s *LocalSources) Close() error {
 	var errs []error
 	for _, root := range s.roots {
 		errs = append(errs, root.Close())

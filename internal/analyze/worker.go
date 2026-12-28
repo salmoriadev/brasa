@@ -1,4 +1,5 @@
-package main
+// Package analyze turns the messages of the collector into recorded findings.
+package analyze
 
 import (
 	"bytes"
@@ -26,13 +27,22 @@ const (
 	settleTimeout = 10 * time.Second
 	// receivePause is the wait after the queue fails.
 	receivePause = time.Second
+	// shutdownGrace fits in the 30 seconds that Kubernetes gives by default.
+	shutdownGrace = 20 * time.Second
 )
 
 // errHopeless marks a message that will fail in every attempt. It only makes the
 // attempts closer to each other: a wrong guess here loses no message.
 var errHopeless = errors.New("trying again will not help")
 
-// worker takes messages from the queue and records what the rules find.
+// Storage is everything the worker reads and writes.
+type Storage struct {
+	Profiles store.Profiles
+	Queue    store.Queue
+	Findings store.Findings
+}
+
+// Worker takes messages from the queue and records what the rules find.
 //
 // A message is only acknowledged after its findings are recorded, and recording
 // the same collection again changes nothing. So a crash at any point, a repeated
@@ -41,8 +51,8 @@ var errHopeless = errors.New("trying again will not help")
 // The queue has no way to refuse a message. One that fails is left there, hidden
 // for a while, and goes to the dead letters after the maximum of attempts. While
 // hidden it does not take the place of others.
-type worker struct {
-	analyzer
+type Worker struct {
+	Analyzer
 	profiles store.Profiles
 	queue    store.Queue
 	findings store.Findings
@@ -57,18 +67,18 @@ type worker struct {
 	log   *slog.Logger
 }
 
-// newWorker returns a worker with every rule, also the one that reads the CPU
+// NewWorker returns a worker with every rule, also the one that reads the CPU
 // limit measured by the collector.
-func newWorker(s storage, sources sourceProvider, concurrency int, visibility time.Duration, log *slog.Logger) *worker {
-	return &worker{
-		analyzer: analyzer{rules: rules.WithThrottling(), limits: rules.DefaultThresholds(), sources: sources},
-		profiles: s.profiles, queue: s.queue, findings: s.findings,
+func NewWorker(s Storage, sources SourceProvider, concurrency int, visibility time.Duration, log *slog.Logger) *Worker {
+	return &Worker{
+		Analyzer: Analyzer{Rules: rules.WithThrottling(), Limits: rules.DefaultThresholds(), Sources: sources},
+		profiles: s.Profiles, queue: s.Queue, findings: s.Findings,
 		concurrency: concurrency, visibility: visibility, grace: shutdownGrace, log: log,
 	}
 }
 
-// run works until ctx ends, and only returns when nothing is in progress.
-func (w *worker) run(ctx context.Context) {
+// Run works until ctx ends, and only returns when nothing is in progress.
+func (w *Worker) Run(ctx context.Context) {
 	work, abort := context.WithCancel(context.WithoutCancel(ctx))
 	defer abort()
 	defer context.AfterFunc(ctx, func() {
@@ -102,7 +112,7 @@ func (w *worker) run(ctx context.Context) {
 }
 
 // handle processes one delivery. Nothing that goes wrong here leaves it.
-func (w *worker) handle(ctx context.Context, d store.Delivery) {
+func (w *Worker) handle(ctx context.Context, d store.Delivery) {
 	log := w.log.With("id", d.Message.ID, "service", d.Message.Service, "attempt", d.Attempt)
 
 	workCtx, cancel := context.WithCancelCause(ctx)
@@ -155,7 +165,7 @@ func retryDelay(err error, attempt int) time.Duration {
 
 // keepHidden extends the visibility until ctx ends. When the delivery is lost, it
 // cancels the work: another consumer has the message.
-func (w *worker) keepHidden(ctx context.Context, cancel context.CancelCauseFunc, receipt string, log *slog.Logger) {
+func (w *Worker) keepHidden(ctx context.Context, cancel context.CancelCauseFunc, receipt string, log *slog.Logger) {
 	ticker := time.NewTicker(max(w.visibility/3, time.Millisecond))
 	defer ticker.Stop()
 	for {
@@ -177,7 +187,7 @@ func (w *worker) keepHidden(ctx context.Context, cancel context.CancelCauseFunc,
 }
 
 // process does the work of one message, without touching the queue.
-func (w *worker) process(ctx context.Context, m store.Collected, log *slog.Logger) (err error) {
+func (w *Worker) process(ctx context.Context, m store.Collected, log *slog.Logger) (err error) {
 	defer func() {
 		if v := recover(); v != nil {
 			log.Error("analysis panicked", "panic", fmt.Sprint(v), "stack", string(debug.Stack()))
@@ -197,11 +207,11 @@ func (w *worker) process(ctx context.Context, m store.Collected, log *slog.Logge
 	if err != nil {
 		return fmt.Errorf("heap profile: %w", err)
 	}
-	outcomes, err := w.evaluate(ctx, m, cpu, heap)
+	outcomes, err := w.Evaluate(ctx, m, cpu, heap)
 	if err != nil {
 		return err
 	}
-	findings := findingsOf(outcomes)
+	findings := FindingsOf(outcomes)
 	if _, err := store.CheckCollection(m, findings); err != nil {
 		return fmt.Errorf("%w: %w", errHopeless, err)
 	}
@@ -220,7 +230,7 @@ func (w *worker) process(ctx context.Context, m store.Collected, log *slog.Logge
 }
 
 // load returns nil for a profile that was not collected.
-func (w *worker) load(ctx context.Context, id store.ProfileID) (*pprof.Profile, error) {
+func (w *Worker) load(ctx context.Context, id store.ProfileID) (*pprof.Profile, error) {
 	if id == "" {
 		return nil, nil
 	}

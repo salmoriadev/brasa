@@ -1,0 +1,3 @@
+GET /lists/0/invalid
+GET /lists/3/invalid
+GET /lists/7/invalid

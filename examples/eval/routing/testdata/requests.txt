@@ -1,0 +1,5 @@
+GET /resolve?path=/users/55
+GET /resolve?path=/users/55/orders/9
+GET /resolve?path=/products/blue-mug
+GET /resolve?path=/static/app.css
+GET /resolve?path=/none

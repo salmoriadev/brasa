@@ -1,0 +1,2 @@
+GET /sitemaps/shop.example
+GET /sitemaps/blog.example

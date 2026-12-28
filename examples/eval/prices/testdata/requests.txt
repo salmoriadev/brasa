@@ -1,0 +1,3 @@
+GET /prices/0
+GET /prices/3
+GET /prices/9

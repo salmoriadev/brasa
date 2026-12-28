@@ -1,4 +1,4 @@
-package main
+package analyze
 
 import (
 	"context"
@@ -12,27 +12,27 @@ import (
 	"github.com/salmoriadev/brasa/internal/store"
 )
 
-// analyzer applies the rules to one collection. The same collection always gives
+// Analyzer applies the rules to one collection. The same collection always gives
 // the same findings.
-type analyzer struct {
-	rules   []rules.Rule
-	limits  rules.Thresholds
-	sources sourceProvider
+type Analyzer struct {
+	Rules   []rules.Rule
+	Limits  rules.Thresholds
+	Sources SourceProvider
 }
 
-// evaluate returns one outcome per rule. Either profile may be nil.
-func (a analyzer) evaluate(ctx context.Context, m store.Collected, cpu, heap *pprof.Profile) ([]rules.Outcome, error) {
+// Evaluate returns one outcome per rule. Either profile may be nil.
+func (a Analyzer) Evaluate(ctx context.Context, m store.Collected, cpu, heap *pprof.Profile) ([]rules.Outcome, error) {
 	in := rules.Input{
 		Service: m.Service, Module: m.Module, CPU: cpu, Heap: heap, Throttling: m.Throttling,
-		Source: a.sources.Source(m.Module),
+		Source: a.Sources.Source(m.Module),
 	}
 	used := podCores(cpu)
 	var outcomes []rules.Outcome
-	for _, rule := range a.rules {
+	for _, rule := range a.Rules {
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
-		outcome := rule.Evaluate(in, a.limits)
+		outcome := rule.Evaluate(in, a.Limits)
 		for i := range outcome.Findings {
 			f := &outcome.Findings[i]
 			f.Cores = 0
@@ -65,7 +65,8 @@ func podCores(cpu *pprof.Profile) float64 {
 	return cores
 }
 
-func findingsOf(outcomes []rules.Outcome) []finding.Finding {
+// FindingsOf joins the findings of every rule.
+func FindingsOf(outcomes []rules.Outcome) []finding.Finding {
 	var all []finding.Finding
 	for _, o := range outcomes {
 		all = append(all, o.Findings...)

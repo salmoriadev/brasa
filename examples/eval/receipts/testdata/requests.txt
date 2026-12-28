@@ -1,0 +1,4 @@
+GET /receipts/large
+GET /receipts/medium
+GET /receipts/large
+GET /receipts/small

@@ -17,12 +17,10 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/salmoriadev/brasa/internal/analyze"
 	"github.com/salmoriadev/brasa/internal/fleet"
 	"github.com/salmoriadev/brasa/internal/rules"
 )
-
-// shutdownGrace fits in the 30 seconds that Kubernetes gives by default.
-const shutdownGrace = 20 * time.Second
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -98,14 +96,14 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) (err erro
 	if err != nil {
 		return err
 	}
-	sources, err := openSources(c.sources)
+	sources, err := analyze.OpenSources(c.sources)
 	if err != nil {
 		return err
 	}
 	defer func() { err = errors.Join(err, sources.Close()) }()
 	if c.profiles != "" {
 		// A directory has profiles only, so cpu-throttled has nothing to read there.
-		a := analyzer{rules: rules.All(), limits: rules.DefaultThresholds(), sources: sources}
+		a := analyze.Analyzer{Rules: rules.All(), Limits: rules.DefaultThresholds(), Sources: sources}
 		return printFleet(ctx, a, c, stdout)
 	}
 
@@ -115,14 +113,14 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) (err erro
 	}
 	log := slog.New(slog.NewJSONHandler(stderr, nil))
 	log.Warn("test storage: the queue is empty and only this process can send to it")
-	newWorker(s, sources, c.concurrency, c.visibility, log).run(ctx)
+	analyze.NewWorker(s, sources, c.concurrency, c.visibility, log).Run(ctx)
 	log.Info("stopped")
 	return nil
 }
 
 // printFleet prints the report even when some services failed, and then returns
 // the failures.
-func printFleet(ctx context.Context, a analyzer, c config, stdout io.Writer) error {
+func printFleet(ctx context.Context, a analyze.Analyzer, c config, stdout io.Writer) error {
 	report, failures, err := analyzeDirectory(ctx, a, c.profiles, c.modules)
 	if err != nil {
 		return err

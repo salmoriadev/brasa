@@ -13,6 +13,7 @@ import (
 
 	pprof "github.com/google/pprof/profile"
 
+	"github.com/salmoriadev/brasa/internal/analyze"
 	"github.com/salmoriadev/brasa/internal/fleet"
 	"github.com/salmoriadev/brasa/internal/profile"
 	"github.com/salmoriadev/brasa/internal/store"
@@ -31,7 +32,7 @@ const (
 //
 // A service that cannot be read is in the report as undecided, and in failures. It
 // does not stop the others, unlike err, which comes without a report.
-func analyzeDirectory(ctx context.Context, a analyzer, dir string, modules map[string]string) (report fleet.Report, failures []error, err error) {
+func analyzeDirectory(ctx context.Context, a analyze.Analyzer, dir string, modules map[string]string) (report fleet.Report, failures []error, err error) {
 	root, err := os.OpenRoot(dir)
 	if err != nil {
 		return fleet.Report{}, nil, err
@@ -80,7 +81,7 @@ func analyzeDirectory(ctx context.Context, a analyzer, dir string, modules map[s
 	return report, failures, nil
 }
 
-func analyzeService(ctx context.Context, a analyzer, root *os.Root, service, module string, findings store.Findings) ([]fleet.Undecided, error) {
+func analyzeService(ctx context.Context, a analyze.Analyzer, root *os.Root, service, module string, findings store.Findings) ([]fleet.Undecided, error) {
 	cpu, cpuTime, err := readProfile(root, service+"/cpu.pb.gz")
 	if err != nil {
 		return nil, err
@@ -102,11 +103,11 @@ func analyzeService(ctx context.Context, a analyzer, root *os.Root, service, mod
 			m.CollectedAt = heapTime
 		}
 	}
-	outcomes, err := a.evaluate(ctx, m, cpu, heap)
+	outcomes, err := a.Evaluate(ctx, m, cpu, heap)
 	if err != nil {
 		return nil, err
 	}
-	if _, err := findings.Record(ctx, m, findingsOf(outcomes)); err != nil {
+	if _, err := findings.Record(ctx, m, analyze.FindingsOf(outcomes)); err != nil {
 		return nil, err
 	}
 	return fleet.FromOutcomes(service, outcomes), nil
