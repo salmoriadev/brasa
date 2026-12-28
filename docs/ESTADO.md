@@ -36,7 +36,7 @@ Em 27/12/2026, nos dois serviços de exemplo com defeito corrigível, os dois pa
 
 ## Esperando o Arthur
 
-- Tirar do App as permissões Actions, Checks e Code quality, que ele não usa, e limitar a instalação ao `brasa-examples`.
+- Tirar do App as permissões Actions, Checks e Code quality, que ele não usa. A instalação já está limitada ao `brasa-examples`.
 - Issue 16: conta e orçamento da AWS, e instalar o Terraform.
 
 ## Cuidados para quem assumir
