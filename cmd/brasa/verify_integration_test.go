@@ -81,8 +81,8 @@ func diffTo(t *testing.T, replacements ...string) string {
 		t.Fatal("nothing changed")
 	}
 	dir := t.TempDir()
-	writeFile(t, filepath.Join(dir, "a/labels/labels.go"), labelsSource)
-	writeFile(t, filepath.Join(dir, "b/labels/labels.go"), after)
+	writeInput(t, filepath.Join(dir, "a/labels/labels.go"), labelsSource)
+	writeInput(t, filepath.Join(dir, "b/labels/labels.go"), after)
 	cmd := exec.CommandContext(t.Context(), "diff", "-u", "a/labels/labels.go", "b/labels/labels.go")
 	cmd.Dir = dir
 	out, err := cmd.Output()
@@ -99,7 +99,7 @@ func verifyForReal(ctx context.Context, t *testing.T, change func(*verify.Pipeli
 	t.Helper()
 	repo := filepath.Join(t.TempDir(), "repo")
 	for name, content := range labelsModule {
-		writeFile(t, filepath.Join(repo, name), content)
+		writeInput(t, filepath.Join(repo, name), content)
 	}
 	commitAll(t, repo)
 	// Only paths of the repository are sure to be visible to the daemon.
@@ -128,10 +128,10 @@ func verifyForReal(ctx context.Context, t *testing.T, change func(*verify.Pipeli
 
 	input := t.TempDir()
 	findingFile, patchFile := filepath.Join(input, "f.json"), filepath.Join(input, "p.diff")
-	writeFile(t, findingFile, `{"rule":"regex-hot","module":"example.com/svc","function":"example.com/svc/labels.Valid","file":"labels/labels.go"}`)
+	writeInput(t, findingFile, `{"rule":"regex-hot","module":"example.com/svc","function":"example.com/svc/labels.Valid","file":"labels/labels.go"}`)
 	args := []string{"-repo", repo, "-module", "svc", "-finding", findingFile, "-workdir", work, "-benchtime", "10ms", "-test-timeout", "20s", "-format", "json"}
 	if diff != "" {
-		writeFile(t, patchFile, diff)
+		writeInput(t, patchFile, diff)
 		args = append(args, "-patch", patchFile, "-author", "fixed")
 	}
 

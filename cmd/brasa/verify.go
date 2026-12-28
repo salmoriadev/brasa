@@ -21,6 +21,7 @@ import (
 	"github.com/salmoriadev/brasa/internal/finding"
 	"github.com/salmoriadev/brasa/internal/verify"
 	"github.com/salmoriadev/brasa/internal/verify/bench"
+	"github.com/salmoriadev/brasa/internal/verify/mutation"
 	"github.com/salmoriadev/brasa/internal/verify/sandbox"
 	"github.com/salmoriadev/brasa/internal/verify/scope"
 )
@@ -68,6 +69,7 @@ func newPipeline(o verifyOptions) (*verify.Pipeline, error) {
 		Sandbox:   recorder,
 		Scope:     scope.Checker{},
 		Benchmark: bench.New(recorder),
+		Mutation:  mutation.New(recorder, mutation.Config{}),
 		Config:    o.config,
 	}, nil
 }
@@ -82,21 +84,21 @@ func verifyCommand(ctx context.Context, args []string, stdout, stderr io.Writer,
 		return nil
 	}
 	if err != nil {
-		return printable(err)
+		return safeForTerminal(err)
 	}
 	if o.source.Commit, err = resolveCommit(ctx, o.source, stderr); err != nil {
-		return printable(err)
+		return safeForTerminal(err)
 	}
 	p, err := build(o)
 	if err != nil {
-		return printable(err)
+		return safeForTerminal(err)
 	}
 	// Opened before the work, which takes a while, and emptied: an old result
 	// must not be taken for the one of this run.
 	var file *os.File
 	if o.output != "" {
 		if file, err = os.Create(o.output); err != nil {
-			return printable(err)
+			return safeForTerminal(err)
 		}
 	}
 	start := time.Now()
@@ -122,7 +124,7 @@ func verifyCommand(ctx context.Context, args []string, stdout, stderr io.Writer,
 	}
 	writeErr := write(o.format, result, summary, stdout, file)
 	if err = errors.Join(err, writeErr); err != nil {
-		return printable(err)
+		return safeForTerminal(err)
 	}
 	return verdict
 }
@@ -245,7 +247,7 @@ func resolveCommit(ctx context.Context, src verify.Source, stderr io.Writer) (st
 	case ctx.Err() != nil:
 		return "", ctx.Err()
 	case err != nil:
-		_, _ = fmt.Fprintf(stderr, "note: cannot tell whether there are uncommitted changes: %v\n", printable(err))
+		_, _ = fmt.Fprintf(stderr, "note: cannot tell whether there are uncommitted changes: %v\n", safeForTerminal(err))
 	case status != "":
 		_, _ = fmt.Fprintf(stderr, "note: the working tree has uncommitted changes, which are ignored; verifying commit %s\n", commit)
 	}
@@ -340,7 +342,7 @@ type safeError struct{ err error }
 func (e safeError) Error() string { return clean(e.err.Error()) }
 func (e safeError) Unwrap() error { return e.err }
 
-func printable(err error) error { return safeError{err} }
+func safeForTerminal(err error) error { return safeError{err} }
 
 func summarize(res verify.Result) string {
 	var b strings.Builder

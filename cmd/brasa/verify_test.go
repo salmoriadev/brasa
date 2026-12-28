@@ -88,14 +88,14 @@ func newInput(t *testing.T) input {
 		repo: filepath.Join(dir, "repo"), work: filepath.Join(dir, "work"),
 		patch: filepath.Join(dir, "p.diff"), finding: filepath.Join(dir, "f.json"),
 	}
-	writeFile(t, filepath.Join(in.repo, "go.mod"), "module x\n")
-	writeFile(t, in.patch, "a diff "+evil)
-	writeFile(t, in.finding, `{"rule":"regex-hot","module":"x","function":"main.f","file":"main.go"}`)
+	writeInput(t, filepath.Join(in.repo, "go.mod"), "module x\n")
+	writeInput(t, in.patch, "a diff "+evil)
+	writeInput(t, in.finding, `{"rule":"regex-hot","module":"x","function":"main.f","file":"main.go"}`)
 	in.commit = commitAll(t, in.repo)
 	return in
 }
 
-func writeFile(t testing.TB, name, content string) {
+func writeInput(t testing.TB, name, content string) {
 	t.Helper()
 	if err := os.MkdirAll(filepath.Dir(name), 0o755); err != nil {
 		t.Fatal(err)
@@ -274,7 +274,7 @@ func TestVerifyCommit(t *testing.T) {
 	if got := verifying(); strings.Contains(got, "uncommitted") {
 		t.Errorf("clean tree: %s", got)
 	}
-	writeFile(t, filepath.Join(in.repo, "new.go"), "package x\n")
+	writeInput(t, filepath.Join(in.repo, "new.go"), "package x\n")
 	if got := verifying("-commit", in.commit[:10]); !strings.Contains(got, "uncommitted changes, which are ignored") {
 		t.Errorf("dirty tree: %s", got)
 	}
@@ -331,10 +331,10 @@ func TestVerifyStopsOnSIGTERM(t *testing.T) {
 func TestVerifyUsage(t *testing.T) {
 	in := newInput(t)
 	big := filepath.Join(t.TempDir(), "big")
-	writeFile(t, big, strings.Repeat("x", maxInputBytes+1))
+	writeInput(t, big, strings.Repeat("x", maxInputBytes+1))
 	bad := func(content string) string {
 		name := filepath.Join(t.TempDir(), "f.json")
-		writeFile(t, name, content)
+		writeInput(t, name, content)
 		return name
 	}
 	for name, args := range map[string][]string{
