@@ -8,14 +8,14 @@
 #   ALLOW_IMAGE_PULLS=1 DOCKER_CONTEXT=colima-brasa deploy/helm/cluster-test.sh
 #
 # Needs k3d, kubectl, helm, docker and Go. It downloads the k3s images, which is
-# why ALLOW_IMAGE_PULLS is required. The collector must have a storage connected
-# in cmd/collector/sink.go; without it the pods stop and this test fails.
+# why ALLOW_IMAGE_PULLS is required. The collector uses its storage for tests.
 set -euo pipefail
 
 root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 cluster=brasa-13-$$
 work=$(mktemp -d)
 paused=""
+images=()
 export KUBECONFIG=$work/kubeconfig
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
@@ -38,6 +38,7 @@ cleanup() {
 		kubectl -n brasa logs -l app.kubernetes.io/name=brasa-collector --prefix --tail=30 || true
 	fi
 	[ "$created" = 0 ] || k3d cluster delete "$cluster" || true
+	[ "${#images[@]}" -eq 0 ] || docker rmi "${images[@]}" >/dev/null || true
 	rm -rf "$work"
 	exit "$status"
 }
@@ -53,17 +54,12 @@ export CGO_ENABLED=0 GOOS=linux GOARCH=$arch
 mkdir "$work/collector"
 go -C "$root" build -trimpath -o "$work/collector/collector" ./cmd/collector
 docker build -q -f "$root/cmd/collector/Dockerfile" -t "brasa-collector:$cluster" "$work/collector"
-images=("brasa-collector:$cluster")
+images+=("brasa-collector:$cluster")
 modules=(address-intake invoice-export product-search shipping-quote)
 for module in "${modules[@]}"; do
-	# The examples open the profiling port on the loopback only. A copy is changed
-	# to open it on the address of the pod.
-	cp -R "$root/examples/$module" "$work/$module"
-	sed -i.bak 's/net.JoinHostPort("127.0.0.1", strconv.Itoa(debugPort))/net.JoinHostPort("", strconv.Itoa(debugPort))/' "$work/$module/server.go"
-	! cmp -s "$work/$module/server.go" "$work/$module/server.go.bak" || fail "$module/server.go changed: update this script"
 	mkdir "$work/$module.image"
-	go -C "$work/$module" build -trimpath -o "$work/$module.image/service" .
-	printf 'FROM scratch\nCOPY service /service\nUSER 65532:65532\nENTRYPOINT ["/service", "-addr", ":8080"]\n' >"$work/$module.image/Dockerfile"
+	go -C "$root/examples/$module" build -trimpath -o "$work/$module.image/service" .
+	printf 'FROM scratch\nCOPY service /service\nUSER 65532:65532\nENTRYPOINT ["/service", "-addr", ":8080", "-debug-host", "0.0.0.0"]\n' >"$work/$module.image/Dockerfile"
 	docker build -q -t "brasa-example-$module:$cluster" "$work/$module.image"
 	images+=("brasa-example-$module:$cluster")
 done
@@ -113,19 +109,20 @@ for service in "${services[@]}"; do kubectl -n shop rollout status "deployment/$
 
 echo "== collector"
 helm install brasa "$root/deploy/helm/brasa-collector" --namespace brasa --wait --timeout 120s \
-	--set image.tag="$cluster" --set image.pullPolicy=Never \
+	--set image.tag="$cluster" --set image.pullPolicy=Never --set testStorage=true \
 	--set collector.interval=20s --set collector.spread=3s --set collector.cpuDuration=2s
 
 # The identity of the leader is "<pod>_<random>".
 leader() { kubectl -n brasa get lease brasa -o jsonpath='{.spec.holderIdentity}' 2>/dev/null | cut -d_ -f1; }
 
-# Waits until the logs of a pod show a collection of each one of the services.
+# Waits until the logs of a pod show a collection of each one of the services, with
+# both profiles.
 wait_for_all() { # wait_for_all <pod>
 	for _ in $(seq 90); do
 		missing=()
 		logs=$(kubectl -n brasa logs "$1" 2>/dev/null || true)
 		for service in "${services[@]}"; do
-			grep '"msg":"collected"' <<<"$logs" | grep -qF "\"service\":\"shop/$service\"" || missing+=("$service")
+			grep '"msg":"collected"' <<<"$logs" | grep -E '"cpu":"[0-9a-f]{64}","heap":"[0-9a-f]{64}"' | grep -F "\"service\":\"shop/$service\"" >/dev/null || missing+=("$service")
 		done
 		[ "${#missing[@]}" -gt 0 ] || return 0
 		sleep 1

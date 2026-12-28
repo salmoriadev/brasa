@@ -7,6 +7,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/salmoriadev/brasa/internal/store"
 )
 
 func inPod(name string) string {
@@ -42,6 +44,27 @@ func TestParseRefusesBadValues(t *testing.T) {
 	}
 	if _, err := parse(nil, func(string) string { return "" }, io.Discard); err == nil {
 		t.Error("ran without the name of the pod")
+	}
+}
+
+func TestTestStorage(t *testing.T) {
+	c, err := parse([]string{"-test-storage", t.TempDir()}, inPod, io.Discard)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sink, err := newSink(c.testStorage)
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, err := sink.Profiles.Put(t.Context(), []byte("profile"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if data, err := sink.Profiles.Get(t.Context(), id); err != nil || string(data) != "profile" {
+		t.Errorf("profile %q, %v", data, err)
+	}
+	if err := sink.Queue.Send(t.Context(), store.Collected{ID: "1"}); err != nil {
+		t.Error(err)
 	}
 }
 

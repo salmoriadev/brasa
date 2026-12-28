@@ -51,7 +51,9 @@ with `examples/load`, writes `testdata/profiles/<service>/` and stops what it
 started. It needs Go, `curl` and `gzip`. The requests of each service are in its
 `testdata/requests.txt`, and the times can be changed as described in the script.
 
-To run one service, with profiling on `127.0.0.1:6060`:
+To run one service, with profiling on `127.0.0.1:6060`. In a container,
+`-debug-host 0.0.0.0` opens it to the network, so protect the port with a
+NetworkPolicy such as `deploy/helm/examples/service-networkpolicy.yaml`:
 
 ```sh
 cd examples/invoice-export

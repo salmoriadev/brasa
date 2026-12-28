@@ -52,6 +52,8 @@
 | 46 | PR fechado ou mesclado conta como existente | Uma pessoa já decidiu. O Brasa não insiste, e só uma pessoa reabre |
 | 47 | Branch do Brasa com outro conteúdo e sem PR é erro, nunca sobrescrita | Pode ter trabalho de alguém. Uma pessoa precisa apagá-la |
 | 48 | Gravar uma coleta não é uma transação única: ocorrência, achado e, por último, a marca de coleta feita | Um achado de toda a frota faria os serviços disputarem o mesmo item. Se cair no meio, a mensagem repetida completa o resto |
+| 49 | `k3d` para o cluster local | Usa k3s, como na AWS, e aplica NetworkPolicy sem instalar mais nada |
+| 50 | O coletor só tem armazenamento de teste (`-test-storage`) até a issue 16 | S3 e SQS entram lá. As mensagens do modo de teste ficam na memória do pod, então o analisador não as lê |
 
 ## Em aberto
 
@@ -60,7 +62,6 @@
 | Por que o benchmark do `invoice-export` varia tanto | Investigar o coletor de lixo. Até lá, ganho pequeno nesse serviço é recusado | Etapa 6 |
 | Nome definitivo | Manter Brasa, após checar conflitos | Etapa 3 |
 | Licença | Apache-2.0 | Publicação |
-| `kind` ou `k3d` | `k3d`, por usar k3s como na AWS | Etapa 4 |
 | Limites das regras em Linux | Recalibrar com perfis de contêiner | Etapa 4 |
 | Dois programas do mesmo módulo com `main.handler` têm a mesma impressão digital | Incluir a pasta do pacote principal | Etapa 6 |
 | Isolamento além de contêiner | Só se rodar código de terceiros | Etapa 6 |

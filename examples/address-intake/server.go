@@ -8,19 +8,18 @@ import (
 	"net"
 	"net/http"
 	"net/http/pprof"
-	"strconv"
 	"time"
 )
 
-// serve runs handler on addr and the profiling endpoints on a loopback port
-// until ctx is done. Port 0 picks a free one; the chosen addresses go to out.
-func serve(ctx context.Context, out io.Writer, addr string, debugPort int, handler http.Handler) error {
+// serve runs handler on addr and the profiling endpoints on debugAddr until ctx
+// is done. Port 0 picks a free one; the chosen addresses go to out.
+func serve(ctx context.Context, out io.Writer, addr, debugAddr string, handler http.Handler) error {
 	var config net.ListenConfig
 	public, err := config.Listen(ctx, "tcp", addr)
 	if err != nil {
 		return err
 	}
-	debug, err := config.Listen(ctx, "tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(debugPort)))
+	debug, err := config.Listen(ctx, "tcp", debugAddr)
 	if err != nil {
 		return errors.Join(err, public.Close())
 	}

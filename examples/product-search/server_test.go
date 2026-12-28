@@ -18,7 +18,7 @@ func TestServe(t *testing.T) {
 	done := make(chan error, 1)
 	go func() {
 		handler := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusTeapot) })
-		err := serve(ctx, writer, "127.0.0.1:0", 0, handler)
+		err := serve(ctx, writer, "127.0.0.1:0", "127.0.0.1:0", handler)
 		_ = writer.CloseWithError(io.ErrUnexpectedEOF)
 		done <- err
 	}()

@@ -103,6 +103,15 @@ func TestDeploymentIsRestricted(t *testing.T) {
 	}
 }
 
+func TestStorageForTestsIsATemporaryVolume(t *testing.T) {
+	t.Parallel()
+	pod := find[*appsv1.Deployment](render(t, "--set", "testStorage=true"))[0].Spec.Template.Spec
+	if len(pod.Volumes) != 1 || pod.Volumes[0].EmptyDir == nil || len(pod.Containers[0].VolumeMounts) != 1 ||
+		!slices.Contains(pod.Containers[0].Args, "-test-storage="+pod.Containers[0].VolumeMounts[0].MountPath) {
+		t.Errorf("volumes %+v, container %+v", pod.Volumes, pod.Containers[0])
+	}
+}
+
 func TestPermissionsAreMinimal(t *testing.T) {
 	t.Parallel()
 	describe := func(rules []rbacv1.PolicyRule) string {

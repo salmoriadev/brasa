@@ -47,6 +47,7 @@ type config struct {
 	leaseName      string
 	leaseNamespace string
 	identity       string
+	testStorage    string
 }
 
 // parse reads the flags and the POD_NAME and POD_NAMESPACE variables.
@@ -59,6 +60,7 @@ func parse(args []string, getenv func(string) string, stderr io.Writer) (config,
 	flags.IntVar(&c.schedule.Concurrency, "concurrency", c.schedule.Concurrency, "services collected at the same time")
 	flags.DurationVar(&c.limits.CPUDuration, "cpu-duration", c.limits.CPUDuration, "length of a CPU profile, in whole seconds")
 	flags.StringVar(&c.leaseName, "lease", "brasa-collector", "name of the Lease used to elect the leader")
+	flags.StringVar(&c.testStorage, "test-storage", "", "`directory` for the profiles, for tests only: the messages stay in this process and are lost with it")
 	namespaces := flags.String("namespaces", "", "namespaces to search, separated by commas (default all)")
 	if err := flags.Parse(args); err != nil {
 		return config{}, err
@@ -99,7 +101,7 @@ func run(ctx context.Context, args []string, getenv func(string) string, stderr 
 	if err != nil {
 		return err
 	}
-	sink, err := newSink(ctx)
+	sink, err := newSink(c.testStorage)
 	if err != nil {
 		return err
 	}
