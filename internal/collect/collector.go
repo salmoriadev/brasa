@@ -13,6 +13,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/salmoriadev/brasa/internal/finding"
 	"github.com/salmoriadev/brasa/internal/store"
 )
 
@@ -41,9 +42,11 @@ func DefaultSchedule() Schedule {
 type Collector struct {
 	Discoverer Discoverer
 	Fetcher    Fetcher
-	Sink       Sink
-	Schedule   Schedule
-	Log        *slog.Logger
+	// Meter is nil when the CPU limits are not measured.
+	Meter    Meter
+	Sink     Sink
+	Schedule Schedule
+	Log      *slog.Logger
 
 	// retryDelay is the wait before the second delivery attempt.
 	retryDelay time.Duration
@@ -67,6 +70,7 @@ func (c *Collector) round(ctx context.Context) {
 		// Some targets may have been found even so.
 		c.Log.Error("discovery failed", "error", err)
 	}
+	throttling := c.measure(ctx, targets)
 	slots := make(chan struct{}, max(c.Schedule.Concurrency, 1))
 	var wg sync.WaitGroup
 	for _, target := range targets {
@@ -78,15 +82,38 @@ func (c *Collector) round(ctx context.Context) {
 			case <-ctx.Done():
 				return
 			}
-			c.collect(ctx, target)
+			var limit *finding.Throttling
+			if t, ok := throttling[target.Service]; ok {
+				limit = &t
+			}
+			c.collect(ctx, target, limit)
 		})
 	}
 	wg.Wait()
 	c.Log.Info("round finished", "services", len(targets))
 }
 
+// measure asks the meter about all the services. The profiles are collected
+// whatever happens here, and it takes at most the time limit of the meter.
+func (c *Collector) measure(ctx context.Context, targets []Target) (measured map[string]finding.Throttling) {
+	if c.Meter == nil {
+		return nil
+	}
+	defer func() {
+		if v := recover(); v != nil {
+			c.Log.Error("measuring the CPU limits panicked", "panic", v, "stack", string(debug.Stack()))
+		}
+	}()
+	measured, err := c.Meter.Measure(ctx, targets)
+	if err != nil && ctx.Err() == nil {
+		// Some services may have been measured even so.
+		c.Log.Warn("CPU limits not measured everywhere", "error", err)
+	}
+	return measured
+}
+
 // collect handles one service. Nothing that goes wrong here leaves it.
-func (c *Collector) collect(ctx context.Context, t Target) {
+func (c *Collector) collect(ctx context.Context, t Target, throttling *finding.Throttling) {
 	log := c.Log.With("service", t.Service, "pod", t.Pod)
 	defer func() {
 		if v := recover(); v != nil {
@@ -104,20 +131,24 @@ func (c *Collector) collect(ctx context.Context, t Target) {
 	if err != nil {
 		log.Warn("fetch failed", "error", err, "cpu", cpu != nil, "heap", heap != nil)
 	}
-	message, err := c.deliver(ctx, t, at, cpu, heap)
+	message, err := c.deliver(ctx, store.Collected{
+		Service: t.Service, Module: t.Module, Replicas: len(t.Pods), Throttling: throttling, CollectedAt: at,
+	}, cpu, heap)
 	if err != nil {
 		log.Error("delivery failed", "error", err)
 	}
 	if message.ID != "" {
-		log.Info("collected", "id", message.ID, "cpu", message.CPU, "heap", message.Heap)
+		log.Info("collected", "id", message.ID, "cpu", message.CPU, "heap", message.Heap,
+			"replicas", message.Replicas, "throttling", message.Throttling)
 	}
 }
 
 // deliver stores the profiles and then sends the message that names them, so a
 // message never points to a profile that is not there. It returns the message
-// if it was sent, also when one of the profiles could not be stored.
-func (c *Collector) deliver(ctx context.Context, t Target, at time.Time, cpu, heap []byte) (store.Collected, error) {
-	m := store.Collected{Service: t.Service, Module: t.Module, CollectedAt: at}
+// if it was sent, also when one of the profiles could not be stored. Without
+// profiles, it is only sent if the CPU limit was measured: a service that is
+// held back may be too slow to give a profile.
+func (c *Collector) deliver(ctx context.Context, m store.Collected, cpu, heap []byte) (store.Collected, error) {
 	var errs []error
 	put := func(data []byte, id *store.ProfileID) {
 		if data == nil {
@@ -134,7 +165,7 @@ func (c *Collector) deliver(ctx context.Context, t Target, at time.Time, cpu, he
 	}
 	put(cpu, &m.CPU)
 	put(heap, &m.Heap)
-	if m.CPU == "" && m.Heap == "" {
+	if m.CPU == "" && m.Heap == "" && m.Throttling == nil {
 		return store.Collected{}, errors.Join(errs...)
 	}
 	id, err := collectionID(m)
