@@ -32,7 +32,7 @@ No `invoice-export`, a variação da versão original costuma passar do limite d
 
 - **A trava é rígida demais nesse serviço.** Dos quatro patches dele que chegaram ao benchmark, dois foram recusados por ruído, embora o tempo tenha caído cerca de 96%. Um patch bom depende de sorte para passar.
 - **O A/A tem menos força do que "50" sugere.** Só 27 rodadas terminaram abaixo do limite de ruído. Contando só essas, zero ainda permite até cerca de 10,5%.
-- **O limite de ruído fez falta de verdade.** Na rodada 23 do `invoice-export`, duas versões idênticas mostraram "ganho" de 10,0% com p = 0,043. Sem o limite, seria uma aprovação falsa.
+- **O limite de ruído foi necessário.** Na rodada 23 do `invoice-export`, duas versões idênticas mostraram "ganho" de 10,0% com p = 0,043. Sem o limite, seria uma aprovação falsa.
 
 ## Ganhos medidos
 
