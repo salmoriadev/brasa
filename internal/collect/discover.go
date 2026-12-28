@@ -119,8 +119,8 @@ func ready(pod *corev1.Pod) bool {
 }
 
 // targetOf validates what the pod declares and returns a target with this pod
-// only. The address always comes from the
-// status of the pod, never from an annotation.
+// only. The address always comes from the status of the pod, never from an
+// annotation.
 func targetOf(pod *corev1.Pod) (Target, error) {
 	if pod.Spec.HostNetwork {
 		// Its address is the one of the node, where the port could be of

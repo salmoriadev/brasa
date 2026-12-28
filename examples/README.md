@@ -1,6 +1,6 @@
 # Example services
 
-Four small HTTP services used to calibrate the detection rules and to test the
+Four small HTTP services, in the table below, used to calibrate the detection rules and to test the
 patch gate. Each one is its own Go module and uses only the standard library.
 They are the **calibration** set: do not use them to evaluate the rules.
 
@@ -18,6 +18,10 @@ them. Do not give this file to a tool that proposes patches.
 Each defect can be fixed by a few lines in the file named above. The clean
 service also uses a regular expression, builds text in a loop and allocates, but
 does it well.
+
+A fifth service, [`quote-limited`](quote-limited/README.md), has correct code and
+is run with a CPU limit that holds it back. It tests `cpu-throttled` in a cluster
+and has no profiles here.
 
 ## What to know when calibrating
 

@@ -57,6 +57,16 @@ type worker struct {
 	log   *slog.Logger
 }
 
+// newWorker returns a worker with every rule, also the one that reads the CPU
+// limit measured by the collector.
+func newWorker(s storage, sources sourceProvider, concurrency int, visibility time.Duration, log *slog.Logger) *worker {
+	return &worker{
+		analyzer: analyzer{rules: rules.WithThrottling(), limits: rules.DefaultThresholds(), sources: sources},
+		profiles: s.profiles, queue: s.queue, findings: s.findings,
+		concurrency: concurrency, visibility: visibility, grace: shutdownGrace, log: log,
+	}
+}
+
 // run works until ctx ends, and only returns when nothing is in progress.
 func (w *worker) run(ctx context.Context) {
 	work, abort := context.WithCancel(context.WithoutCancel(ctx))

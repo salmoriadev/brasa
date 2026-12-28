@@ -1,15 +1,17 @@
 # Estado
 
 - **Com quem está:** Claude
-- **Onda:** 5, com as issues 14 e 15 em andamento. Da onda 4 falta o primeiro PR real
+- **Onda:** 5, com as issues 14 e 15 prontas. Faltam a 16, a 17 e, da onda 4, o primeiro PR real
 - **Atualizado em:** 27/12/2026
 
-## Em andamento
+## Pronto na onda 5
 
-| Issue | Branch | O que falta |
+| Issue | PR | Situação |
 |---|---|---|
-| 14 | `issue-14-analyzer` | Tudo |
-| 15 | `issue-15-throttling` | Tudo |
+| 14 | 31 | Fechada. Analisador e relatório da frota, testados com armazenamento em memória e arquivos |
+| 15 | 32 | Fechada. No k3d com carga, acusou os dois serviços limitados (76,4% e 99,7% dos períodos), não acusou o que tem folga (0,0%) e respondeu "dados insuficientes" para o sem limite. É uma execução, que prova o funcionamento e não calibra a regra |
+
+O analisador já usa `cpu-throttled`. O coletor e ele ainda não trocam mensagens: a fila de verdade vem na issue 16.
 
 ## Pronto na onda 4
 
@@ -27,17 +29,20 @@ Em 27/12/2026, nos dois serviços de exemplo com defeito corrigível, os dois pa
 ## Próximo passo
 
 1. Primeiro PR real, com o GitHub App.
-2. Revisar e integrar as issues 14 e 15, e ligar a regra `cpu-throttled` no analisador.
+2. Issue 16 (AWS) e issue 17 (simulador de frota), que ainda precisam da autorização do Arthur.
 
 ## Esperando o Arthur
 
 - GitHub App instalado só no repositório de exemplo: Contents e Pull requests em leitura e escrita, sem webhook.
 - Escolher o repositório de exemplo.
+- Issue 16: conta e orçamento da AWS, e instalar o Terraform.
+- Issue 17: instalar o `k6`.
 
 ## Cuidados para quem assumir
 
 - Docker: use só o perfil `brasa` do Colima (`colima start brasa --activate=false`) com `DOCKER_CONTEXT=colima-brasa`. O perfil `default` é de outro projeto: ligá-lo sobe contêineres que não são do Brasa.
 - A chave do Gemini está no Keychain, com o nome `brasa-gemini`. Passe em `GEMINI_API_KEY` só para o comando que a usa.
 - O teste do coletor em cluster leva cerca de 2 minutos e apaga o que cria: `ALLOW_IMAGE_PULLS=1 DOCKER_CONTEXT=colima-brasa deploy/helm/cluster-test.sh`. Os serviços ficam sem carga, então ele prova a coleta e não a detecção.
+- O teste dos limites de CPU em cluster é `deploy/helm/throttling-test.sh`, com as mesmas variáveis. Não rode os dois ao mesmo tempo: a carga de um atrapalha o outro.
 - O teste do DynamoDB só roda com `BRASA_DYNAMODB_ENDPOINT`. Sem ela, é pulado.
 - Os números das issues no GitHub são os mesmos do plano. Os PRs vêm depois do 19.

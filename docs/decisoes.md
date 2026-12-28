@@ -56,6 +56,11 @@
 | 50 | O coletor só tem armazenamento de teste (`-test-storage`) até a issue 16 | S3 e SQS entram lá. As mensagens do modo de teste ficam na memória do pod, então o analisador não as lê |
 | 51 | O desperdício de CPU é medido em núcleos: parcela do perfil × uso de CPU do pod × réplicas prontas | Só a parcela não serve para ordenar a frota: 30% de um serviço parado vale menos que 5% de um serviço grande. Supõe que os pods são parecidos |
 | 52 | `cpu-throttled` compara duas leituras dos contadores do mesmo contêiner, entre rodadas de coleta | O kubelet atualiza essas métricas a cada vários segundos, então ler antes e depois de um perfil de 5 s não serve. Depois de trocar o líder, a primeira rodada não tem resposta |
+| 53 | `gc-pressure` e `cpu-throttled` aparecem à parte, fora da soma do desperdício | O primeiro é quase sempre sintoma de outro achado, e somar contaria a mesma CPU duas vezes. O segundo não mede tempo de CPU |
+| 54 | Para cada regra e serviço, o relatório da frota só conta a coleta mais recente que teve achado | Uma função renomeada contaria duas vezes. O total pode sair menor que o real, nunca dobrado |
+| 55 | Ler os limites de CPU fica desligado por padrão no Helm | Exige `nodes/metrics` no cluster inteiro, porque um nó não tem namespace |
+| 56 | `cpu-throttled` acusa a partir de 25% dos períodos, com pelo menos 100 períodos | 25% é o padrão do alerta `CPUThrottlingHigh`, do kubernetes-mixin. Não foi calibrado aqui |
+| 57 | Mensagem que falha volta com espera crescente e vai para as mortas depois de 5 tentativas | A fila não tem como recusar uma mensagem, e uma estragada não pode travar as outras |
 
 ## Em aberto
 
@@ -66,4 +71,6 @@
 | Licença | Apache-2.0 | Publicação |
 | Limites das regras em Linux | Recalibrar com perfis de contêiner | Etapa 4 |
 | Dois programas do mesmo módulo com `main.handler` têm a mesma impressão digital | Incluir a pasta do pacote principal | Etapa 6 |
+| Um serviço corrigido continua no relatório, com a data em que o achado foi visto, porque uma coleta sem achado não deixa rastro | Guardar a última coleta de cada serviço | Issue 16 |
+| Cinco tentativas toleram uma queda do armazenamento de cerca de 7,5 minutos; depois, mensagens boas vão para as mortas | Mais tentativas e um comando para reenviar as mortas | Issue 16 |
 | Isolamento além de contêiner | Só se rodar código de terceiros | Etapa 6 |

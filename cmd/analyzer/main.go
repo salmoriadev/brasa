@@ -103,8 +103,9 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) (err erro
 		return err
 	}
 	defer func() { err = errors.Join(err, sources.Close()) }()
-	a := analyzer{rules: rules.All(), limits: rules.DefaultThresholds(), sources: sources}
 	if c.profiles != "" {
+		// A directory has profiles only, so cpu-throttled has nothing to read there.
+		a := analyzer{rules: rules.All(), limits: rules.DefaultThresholds(), sources: sources}
 		return printFleet(ctx, a, c, stdout)
 	}
 
@@ -114,11 +115,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) (err erro
 	}
 	log := slog.New(slog.NewJSONHandler(stderr, nil))
 	log.Warn("test storage: the queue is empty and only this process can send to it")
-	w := &worker{
-		analyzer: a, profiles: s.profiles, queue: s.queue, findings: s.findings,
-		concurrency: c.concurrency, visibility: c.visibility, grace: shutdownGrace, log: log,
-	}
-	w.run(ctx)
+	newWorker(s, sources, c.concurrency, c.visibility, log).run(ctx)
 	log.Info("stopped")
 	return nil
 }

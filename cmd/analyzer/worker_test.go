@@ -57,11 +57,8 @@ func newEnv(t *testing.T) *env {
 }
 
 func (e *env) worker() *worker {
-	return &worker{
-		analyzer: analyzer{rules: rules.All(), limits: rules.DefaultThresholds(), sources: (*localSources)(nil)},
-		profiles: e.profiles, queue: e.queue, findings: e.findings,
-		concurrency: 1, visibility: visibility, grace: shutdownGrace, log: slog.New(slog.DiscardHandler),
-	}
+	s := storage{profiles: e.profiles, queue: e.queue, findings: e.findings}
+	return newWorker(s, (*localSources)(nil), 1, visibility, slog.New(slog.DiscardHandler))
 }
 
 func (e *env) put(t *testing.T, p *pprof.Profile) store.ProfileID {
@@ -155,6 +152,39 @@ func TestWorkerRecordsAndAcknowledges(t *testing.T) {
 		}
 		if pattern := report.SamePattern[0]; pattern.Places != 3 || !near(pattern.KnownCores, 6) {
 			t.Errorf("pattern %+v", pattern)
+		}
+	})
+}
+
+// The collector sends a message without profiles when only the limit was measured.
+func TestWorkerReportsThrottling(t *testing.T) {
+	bubble(t, func(t *testing.T) {
+		e := newEnv(t)
+		limited := e.message(t, "1", "limited", collected)
+		limited.Throttling = &finding.Throttling{Pod: "p", Container: "c", Periods: 1000, Throttled: 600}
+		slow := store.Collected{
+			ID: "2", Service: "slow", CollectedAt: collected,
+			Throttling: &finding.Throttling{Pod: "p", Container: "c", Periods: 1000, Throttled: 900},
+		}
+		roomy := store.Collected{
+			ID: "3", Service: "roomy", CollectedAt: collected,
+			Throttling: &finding.Throttling{Pod: "p", Container: "c", Periods: 1000, Throttled: 1},
+		}
+		e.send(t, limited, slow, roomy)
+		runFor(t, e.worker(), time.Hour)
+
+		report := fleet.New(e.records(t))
+		if len(e.dead(t)) != 0 || len(report.Signals) != 1 {
+			t.Fatalf("report %+v, dead letters %v", report, e.dead(t))
+		}
+		signal := report.Signals[0]
+		if signal.Rule != finding.RuleCPUThrottled || !slices.Equal(signal.Services, []string{"limited", "slow"}) || signal.KnownCores != 0 {
+			t.Errorf("signal %+v", signal)
+		}
+		// The same message still gives the findings of its profile, and only them
+		// count as wasted cores: 50% of 2 cores in 3 pods.
+		if len(report.SamePattern) != 1 || !near(report.SamePattern[0].KnownCores, 3) {
+			t.Errorf("patterns %+v", report.SamePattern)
 		}
 	})
 }
