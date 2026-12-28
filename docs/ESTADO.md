@@ -1,20 +1,27 @@
 # Estado
 
 - **Com quem está:** Claude
-- **Onda:** 3 terminada. A onda 4 não começou
+- **Onda:** 4, em andamento
 - **Atualizado em:** 27/12/2026
 
 ## Em andamento
 
-Nada. Resultado da trava em `docs/results/2026-12-27-gate-2/README.md`.
+| Issue | Branch | PR | O que falta |
+|---|---|---|---|
+| 10 | `issue-10-propose` | | Tudo |
+| 11 | `issue-11-github` | | Tudo |
+| 12 | `issue-12-store` | | Tudo |
+| 13 | `issue-13-collector` | | Tudo |
 
 ## Próximo passo
 
-Onda 4, quando o Arthur autorizar.
+Revisar e integrar os PRs. Depois ligar proposta, trava e publicação em `cmd/brasa/propose.go`.
 
 ## Esperando o Arthur
 
-O início da onda 4: chave da API, limite de gasto, GitHub App e repositório de exemplo.
+- Chave do Gemini no Keychain, com o nome `brasa-gemini`.
+- GitHub App e repositório de exemplo, para o primeiro PR real.
+- Autorizar `kind` ou `k3d` e a imagem do DynamoDB Local, para os testes de integração das issues 12 e 13.
 
 ## Cuidados para quem assumir
 

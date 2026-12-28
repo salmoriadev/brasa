@@ -43,7 +43,7 @@ Crie cada pasta só quando a etapa precisar dela.
 | Perfis | Sistema de arquivos | S3 |
 | Fila | Memória | SQS com DLQ |
 | Achados | Memória; DynamoDB Local nos testes de integração | DynamoDB |
-| Proposta | Patch fixo por regra | API de IA |
+| Proposta | Patch fixo por regra | API do Gemini |
 
 As implementações de uma interface passam pelo mesmo conjunto de testes. O patch fixo também é a base de comparação da IA.
 

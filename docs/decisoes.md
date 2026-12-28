@@ -41,6 +41,11 @@
 | 35 | Mutador próprio, e não o Gremlins v0.10.2 | O Gremlins roda os testes ao lado dos próprios arquivos, então o patch poderia alterar o resultado, e não tem o operador que fixa uma condição. Avaliado pela documentação e pelo código, sem executar |
 | 36 | A mutação não vê regra apagada, e os mutantes rodam sem `-race` | Limites conhecidos do aviso. Chamadas a `Grow` não são mutadas, porque sempre sobreviveriam |
 | 37 | Ganho claro dispensa a recusa por ruído: amostras sem nenhum cruzamento e ganho de pelo menos 5 vezes o ruído | A primeira validação recusou ganhos de 96% por ruído de 7,5% a 10%. Entre versões iguais, a separação total de 10 contra 10 a favor do patch tem chance de 1 em 184.756. O fator 5 é julgamento, não medição: afasta ganhos parecidos com o ruído e, como o ganho nunca passa de 100%, não aceita ruído acima de 20%. **A regra nasceu dos dados da primeira validação**, então foi escrita antes da segunda e testada também com cinco patches novos |
+| 38 | Gemini, na cota gratuita, atrás da interface `propose.Proposer` | Escolha do Arthur, pelo custo zero. Na cota gratuita, o Google usa o que é enviado para melhorar produtos, e pessoas podem ler ([termos](https://aistudio.google.com/docs/terms)). Por isso só vai trecho de repositório de exemplo ou aberto, nunca código privado de terceiros. O custo é registrado pelo preço pago, para comparar |
+| 39 | Gemini e GitHub por HTTP, com a biblioteca padrão | São poucas chamadas, e assim o teto de gasto controla cada tentativa, sem repetição escondida em SDK |
+| 40 | `client-go` e SDK da AWS entram como dependências | Eleição de líder e assinatura de requisições são difíceis de acertar à mão |
+| 41 | A posse de um achado tem um código que muda a cada aquisição | Um processo que ficou parado e voltou não consegue alterar o trabalho de quem assumiu |
+| 42 | O PR parte do commit medido, e é recusado se a branch principal mudou os mesmos arquivos | O que foi medido é exatamente o que é publicado |
 
 ## Em aberto
 
@@ -48,7 +53,6 @@
 |---|---|---|
 | Por que o benchmark do `invoice-export` varia tanto | Investigar o coletor de lixo. Até lá, ganho pequeno nesse serviço é recusado | Etapa 6 |
 | Nome definitivo | Manter Brasa, após checar conflitos | Etapa 3 |
-| Provedor de IA | API da Anthropic, atrás da interface | Etapa 3 |
 | Licença | Apache-2.0 | Publicação |
 | `kind` ou `k3d` | `k3d`, por usar k3s como na AWS | Etapa 4 |
 | Limites das regras em Linux | Recalibrar com perfis de contêiner | Etapa 4 |
