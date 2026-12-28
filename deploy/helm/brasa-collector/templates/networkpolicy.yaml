@@ -1,6 +1,6 @@
 {{- if .Values.networkPolicy.enabled }}
 # Nothing connects to the collector. It reaches the Kubernetes API and the
-# profiling port of the pods.
+# profiling port of the pods. With throttling.enabled, also the kubelets.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -36,6 +36,14 @@ spec:
         - protocol: TCP
           port: {{ . }}
         {{- end }}
+    {{- if .Values.throttling.enabled }}
+    - to:
+        - ipBlock:
+            cidr: {{ .Values.networkPolicy.kubelet.cidr }}
+      ports:
+        - protocol: TCP
+          port: {{ .Values.throttling.kubeletPort }}
+    {{- end }}
     {{- with .Values.networkPolicy.extraEgress }}
     {{- toYaml . | nindent 4 }}
     {{- end }}

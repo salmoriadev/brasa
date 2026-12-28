@@ -129,6 +129,10 @@ func TestPermissionsAreMinimal(t *testing.T) {
 		"every namespace": {nil, []string{"cluster: list pods ", "brasa: " + leases}},
 		"chosen namespaces": {[]string{"--set", "namespaces={shop,pay}"},
 			[]string{"brasa: " + leases, "shop: list pods ", "pay: list pods "}},
+		"throttling": {[]string{"--set", "throttling.enabled=true"},
+			[]string{"cluster: list pods ", "cluster: get nodes/metrics ", "brasa: " + leases}},
+		"throttling in chosen namespaces": {[]string{"--set", "throttling.enabled=true,namespaces={shop}"},
+			[]string{"cluster: get nodes/metrics ", "brasa: " + leases, "shop: list pods "}},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -164,6 +168,47 @@ func TestCollectorIsIsolatedOnTheNetwork(t *testing.T) {
 		if len(rule.To) == 0 || len(rule.Ports) == 0 {
 			t.Errorf("open egress rule %+v", rule)
 		}
+	}
+}
+
+// The kubelet is only reached when its metrics are wanted.
+func TestThrottlingIsOffByDefault(t *testing.T) {
+	t.Parallel()
+	cases := map[string]struct {
+		set    string
+		flags  []string
+		egress string
+	}{
+		"off":                      {"", nil, ""},
+		"insecure without feature": {"throttling.insecureSkipVerify=true", nil, ""},
+		"on":                       {"throttling.enabled=true", []string{"-kubelet-metrics", "-kubelet-port=10250"}, "0.0.0.0/0 10250"},
+		"on, narrower": {"throttling.enabled=true,throttling.kubeletPort=10251,networkPolicy.kubelet.cidr=10.1.0.0/16",
+			[]string{"-kubelet-metrics", "-kubelet-port=10251"}, "10.1.0.0/16 10251"},
+		"insecure": {"throttling.enabled=true,throttling.insecureSkipVerify=true",
+			[]string{"-kubelet-metrics", "-kubelet-port=10250", "-kubelet-insecure-tls"}, "0.0.0.0/0 10250"},
+	}
+	for name, c := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			objects := render(t, "--set", c.set)
+			var flags []string
+			for _, arg := range find[*appsv1.Deployment](objects)[0].Spec.Template.Spec.Containers[0].Args {
+				if strings.HasPrefix(arg, "-kubelet") {
+					flags = append(flags, arg)
+				}
+			}
+			if !slices.Equal(flags, c.flags) {
+				t.Errorf("flags %q, want %q", flags, c.flags)
+			}
+			rules := find[*networkingv1.NetworkPolicy](objects)[0].Spec.Egress
+			egress := ""
+			for _, rule := range rules[2:] {
+				egress += rule.To[0].IPBlock.CIDR + " " + rule.Ports[0].Port.String()
+			}
+			if egress != c.egress {
+				t.Errorf("egress %q, want %q", egress, c.egress)
+			}
+		})
 	}
 }
 

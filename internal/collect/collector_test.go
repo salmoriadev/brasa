@@ -6,12 +6,14 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"reflect"
 	"slices"
 	"sync"
 	"testing"
 	"testing/synctest"
 	"time"
 
+	"github.com/salmoriadev/brasa/internal/finding"
 	"github.com/salmoriadev/brasa/internal/store"
 )
 
@@ -279,4 +281,76 @@ func TestScheduleLimitsConcurrencyAndSpreadsTheRounds(t *testing.T) {
 			t.Error("the first collections started together")
 		}
 	})
+}
+
+type measureFunc func(context.Context, []Target) (map[string]finding.Throttling, error)
+
+func (f measureFunc) Measure(ctx context.Context, t []Target) (map[string]finding.Throttling, error) {
+	return f(ctx, t)
+}
+
+func TestMessagesHaveTheCPULimitAndTheReplicas(t *testing.T) {
+	limited := finding.Throttling{Pod: "a-1", Container: "app", Periods: 200, Throttled: 150, Window: time.Minute}
+	targets := discoverFunc(func(context.Context) ([]Target, error) {
+		return []Target{{Service: "a", Pods: make([]Pod, 3)}, {Service: "b", Pods: make([]Pod, 1)}}, nil
+	})
+	cases := map[string]struct {
+		meter measureFunc
+		want  *finding.Throttling
+	}{
+		"off": {nil, nil},
+		"part of the services": {func(_ context.Context, targets []Target) (map[string]finding.Throttling, error) {
+			if len(targets) != 2 {
+				t.Errorf("measured %+v", targets)
+			}
+			return map[string]finding.Throttling{"a": limited}, errors.New("a node failed")
+		}, &limited},
+		"failure": {func(context.Context, []Target) (map[string]finding.Throttling, error) {
+			return nil, errors.New("no token")
+		}, nil},
+		"panic": {func(context.Context, []Target) (map[string]finding.Throttling, error) { panic("unexpected") }, nil},
+	}
+	for name, tt := range cases {
+		t.Run(name, func(t *testing.T) {
+			calls := 0
+			sink := &memory{}
+			c := collector(targets, fetchFunc(bothProfiles), sink)
+			if tt.meter != nil {
+				c.Meter = measureFunc(func(ctx context.Context, targets []Target) (map[string]finding.Throttling, error) {
+					calls++
+					return tt.meter(ctx, targets)
+				})
+			}
+			c.round(t.Context())
+			if got := sink.services(); !slices.Equal(got, []string{"a", "b"}) {
+				t.Fatalf("collected %v", got)
+			}
+			if tt.meter != nil && calls != 1 {
+				t.Errorf("measured %d times in a round", calls)
+			}
+			for _, m := range sink.sent {
+				replicas, want := 3, tt.want
+				if m.Service == "b" {
+					replicas, want = 1, nil
+				}
+				if m.Replicas != replicas || !reflect.DeepEqual(m.Throttling, want) {
+					t.Errorf("message %+v", m)
+				}
+			}
+		})
+	}
+}
+
+// A service that is held back may be too slow to give a profile.
+func TestTheCPULimitIsSentWithoutProfiles(t *testing.T) {
+	sink := &memory{}
+	fetch := func(context.Context, Target) ([]byte, []byte, error) { return nil, nil, errors.New("timeout") }
+	c := collector(services("a", "b"), fetchFunc(fetch), sink)
+	c.Meter = measureFunc(func(context.Context, []Target) (map[string]finding.Throttling, error) {
+		return map[string]finding.Throttling{"a": {Periods: 200, Throttled: 150}}, nil
+	})
+	c.round(t.Context())
+	if len(sink.sent) != 1 || sink.sent[0].Service != "a" || sink.sent[0].ID == "" || sink.sent[0].Throttling == nil {
+		t.Errorf("sent %+v", sink.sent)
+	}
 }

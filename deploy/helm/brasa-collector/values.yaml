@@ -16,6 +16,22 @@ collector:
   concurrency: 8
   cpuDuration: 5s
 
+# Measures how much the CPU limit holds back each service, with the metrics of
+# the kubelets.
+throttling:
+  # Gives the collector "get" on "nodes/metrics". Nodes have no namespace, so this
+  # is a ClusterRole even with a list of namespaces, and it allows reading the
+  # metrics of every pod, with their names. It does not allow anything else in the
+  # kubelet, unlike "nodes/proxy".
+  enabled: false
+  kubeletPort: 10250
+  # Accepts any certificate from a kubelet. Whoever can answer at the address of a
+  # node then gets the token of the collector, which lists pods, and can invent
+  # the metrics. Some clusters, such as the ones of kubeadm by default, have
+  # self-signed certificates in the kubelets. There, prefer
+  # "serverTLSBootstrap: true" in the configuration of the kubelets.
+  insecureSkipVerify: false
+
 # Only for tests in a local cluster: the profiles go to a temporary volume, and the
 # messages stay in the memory of the pod, where nothing else can read them.
 testStorage: false
@@ -42,5 +58,9 @@ networkPolicy:
   apiServer:
     cidr: 0.0.0.0/0
     ports: [443, 6443]
+  # Where the nodes are, for throttling.enabled. Narrow it to their addresses:
+  # with the default, the port of the kubelet is open to any address.
+  kubelet:
+    cidr: 0.0.0.0/0
   # More egress rules, such as the ones of the storage and of the DNS.
   extraEgress: []

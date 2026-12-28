@@ -17,7 +17,14 @@ import (
 )
 
 // All returns every rule, in the order they are reported.
+//
+// CPUThrottled is not here, because it needs a measurement that a profile does
+// not have. See WithThrottling.
 func All() []Rule { return []Rule{RegexHot{}, ConcatLoop{}, GCPressure{}} }
+
+// WithThrottling returns the rules for whoever also has Input.Throttling, such
+// as the analyzer of the fleet.
+func WithThrottling() []Rule { return append(All(), CPUThrottled{}) }
 
 // DefaultThresholds returns limits calibrated on 2026-12-27 with the four example
 // services, from the profiles in testdata/profiles. Observed shares:
@@ -38,12 +45,21 @@ func All() []Rule { return []Rule{RegexHot{}, ConcatLoop{}, GCPressure{}} }
 // This is a small basis: four services written for this purpose, one collection
 // each, on macOS and on a busy machine. System calls and thread signals weigh
 // more there than in a Linux container, so shares will be different in one.
+//
+// The limits of cpu-throttled are not calibrated. ThrottledShare is 25%, the
+// default of the CPUThrottlingHigh alert of
+// https://github.com/kubernetes-monitoring/kubernetes-mixin. MinPeriods is 100,
+// where one throttled period weighs 1%. With the usual period of 100 ms, it is
+// 10 s in which the container had something to run.
 func DefaultThresholds() Thresholds {
 	return Thresholds{
 		MinSamples:  200,
 		RegexShare:  0.05,
 		ConcatShare: 0.05,
 		GCShare:     0.10,
+
+		MinPeriods:     100,
+		ThrottledShare: 0.25,
 	}
 }
 

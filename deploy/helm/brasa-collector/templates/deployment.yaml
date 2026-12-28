@@ -39,6 +39,13 @@ spec:
             - -concurrency={{ .Values.collector.concurrency }}
             - -cpu-duration={{ .Values.collector.cpuDuration }}
             - -lease={{ include "collector.name" . }}
+            {{- if .Values.throttling.enabled }}
+            - -kubelet-metrics
+            - -kubelet-port={{ .Values.throttling.kubeletPort }}
+            {{- if .Values.throttling.insecureSkipVerify }}
+            - -kubelet-insecure-tls
+            {{- end }}
+            {{- end }}
             {{- if .Values.testStorage }}
             - -test-storage=/data
             {{- end }}

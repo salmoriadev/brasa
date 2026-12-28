@@ -48,6 +48,8 @@ type config struct {
 	leaseNamespace string
 	identity       string
 	testStorage    string
+	// kubelet is nil when the CPU limits are not measured.
+	kubelet *collect.KubeletOptions
 }
 
 // parse reads the flags and the POD_NAME and POD_NAMESPACE variables.
@@ -61,6 +63,10 @@ func parse(args []string, getenv func(string) string, stderr io.Writer) (config,
 	flags.DurationVar(&c.limits.CPUDuration, "cpu-duration", c.limits.CPUDuration, "length of a CPU profile, in whole seconds")
 	flags.StringVar(&c.leaseName, "lease", "brasa-collector", "name of the Lease used to elect the leader")
 	flags.StringVar(&c.testStorage, "test-storage", "", "`directory` for the profiles, for tests only: the messages stay in this process and are lost with it")
+	kubelet := collect.DefaultKubeletOptions()
+	measure := flags.Bool("kubelet-metrics", false, "measure how much the CPU limits hold back the services, which needs \"get\" on \"nodes/metrics\"")
+	port := flags.Uint("kubelet-port", uint(kubelet.Port), "port of the kubelets")
+	flags.BoolVar(&kubelet.InsecureSkipVerify, "kubelet-insecure-tls", false, "accept any certificate from a kubelet: whoever answers at the address of a node gets the token of the collector and can invent the metrics")
 	namespaces := flags.String("namespaces", "", "namespaces to search, separated by commas (default all)")
 	if err := flags.Parse(args); err != nil {
 		return config{}, err
@@ -69,6 +75,9 @@ func parse(args []string, getenv func(string) string, stderr io.Writer) (config,
 		c.namespaces = strings.Split(*namespaces, ",")
 		slices.Sort(c.namespaces)
 		c.namespaces = slices.Compact(c.namespaces)
+	}
+	if *measure {
+		c.kubelet = &kubelet
 	}
 	pod := getenv("POD_NAME")
 	// The random part tells a restarted container from the previous one.
@@ -86,6 +95,10 @@ func parse(args []string, getenv func(string) string, stderr io.Writer) (config,
 		return config{}, errors.New("-concurrency must be between 1 and 64")
 	case c.limits.CPUDuration < time.Second || c.limits.CPUDuration > 30*time.Second || c.limits.CPUDuration%time.Second != 0:
 		return config{}, errors.New("-cpu-duration must be a whole number of seconds, from 1 to 30")
+	case *port < 1 || *port > 65535:
+		return config{}, errors.New("-kubelet-port must be between 1 and 65535")
+	case kubelet.InsecureSkipVerify && !*measure:
+		return config{}, errors.New("-kubelet-insecure-tls needs -kubelet-metrics")
 	case slices.ContainsFunc(c.namespaces, invalidName):
 		return config{}, errors.New("-namespaces has an invalid name")
 	case invalidName(c.leaseName):
@@ -93,6 +106,7 @@ func parse(args []string, getenv func(string) string, stderr io.Writer) (config,
 	case pod == "" || c.leaseNamespace == "":
 		return config{}, errors.New("POD_NAME and POD_NAMESPACE must be set")
 	}
+	kubelet.Port = uint16(*port) //nolint:gosec // checked above
 	return c, nil
 }
 
@@ -132,7 +146,29 @@ func run(ctx context.Context, args []string, getenv func(string) string, stderr 
 		Duration: leaseDuration, RenewDeadline: renewDeadline, RetryPeriod: retryPeriod,
 		Log: log,
 	}
-	return election.Lead(ctx, collector.Run)
+	if c.kubelet == nil {
+		return election.Lead(ctx, collector.Run)
+	}
+	c.kubelet.TokenFile, c.kubelet.CAFile = cluster.BearerTokenFile, cluster.CAFile
+	if c.kubelet.InsecureSkipVerify {
+		log.Warn("the certificates of the kubelets are not checked")
+	}
+	// Built here too, so that a bad certificate authority stops the program.
+	if _, err := collect.NewKubeletMeter(*c.kubelet); err != nil {
+		return err
+	}
+	return election.Lead(ctx, func(ctx context.Context) {
+		// Each leadership starts without readings. The ones of a previous
+		// leadership would cover the time when another replica was measuring.
+		meter, err := collect.NewKubeletMeter(*c.kubelet)
+		if err != nil {
+			log.Error("CPU limits will not be measured", "error", err)
+			collector.Meter = nil
+		} else {
+			collector.Meter = meter
+		}
+		collector.Run(ctx)
+	})
 }
 
 func client(cluster *rest.Config, timeout time.Duration) (kubernetes.Interface, error) {

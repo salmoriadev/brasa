@@ -55,7 +55,8 @@ type PodDiscoverer struct {
 // Discover returns one ready pod per service, ordered by service. The pod is
 // drawn at random every time, so the cost is shared by the replicas and a new
 // leader needs no history. When only some namespaces could be listed, it
-// returns both their targets and the error.
+// returns both their targets and the error. Pods that did not opt in, or that
+// declare something invalid, are not counted in Target.Pods.
 func (d *PodDiscoverer) Discover(ctx context.Context) ([]Target, error) {
 	namespaces := d.Namespaces
 	if len(namespaces) == 0 {
@@ -70,7 +71,13 @@ func (d *PodDiscoverer) Discover(ctx context.Context) ([]Target, error) {
 	}
 	targets := make([]Target, 0, len(candidates))
 	for _, pods := range candidates {
-		targets = append(targets, pods[rand.IntN(len(pods))]) //nolint:gosec // fairness, not security
+		target := pods[rand.IntN(len(pods))] //nolint:gosec // fairness, not security
+		all := make([]Pod, 0, len(pods))
+		for _, pod := range pods {
+			all = append(all, pod.Pods...)
+		}
+		target.Pods = all
+		targets = append(targets, target)
 	}
 	slices.SortFunc(targets, func(a, b Target) int { return strings.Compare(a.Service, b.Service) })
 	return targets, errors.Join(errs...)
@@ -111,7 +118,8 @@ func ready(pod *corev1.Pod) bool {
 	})
 }
 
-// targetOf validates what the pod declares. The address always comes from the
+// targetOf validates what the pod declares and returns a target with this pod
+// only. The address always comes from the
 // status of the pod, never from an annotation.
 func targetOf(pod *corev1.Pod) (Target, error) {
 	if pod.Spec.HostNetwork {
@@ -151,6 +159,7 @@ func targetOf(pod *corev1.Pod) (Target, error) {
 		Pod:       pod.Name,
 		Module:    module,
 		BaseURL:   "http://" + net.JoinHostPort(ip.String(), port) + root,
+		Pods:      []Pod{{Namespace: pod.Namespace, Name: pod.Name, NodeIP: pod.Status.HostIP}},
 	}, nil
 }
 

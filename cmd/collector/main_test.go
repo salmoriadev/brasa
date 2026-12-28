@@ -33,10 +33,26 @@ func TestParse(t *testing.T) {
 	}
 }
 
+func TestKubeletIsOffByDefault(t *testing.T) {
+	c, err := parse(nil, inPod, io.Discard)
+	if err != nil || c.kubelet != nil {
+		t.Fatalf("kubelet %+v, %v", c.kubelet, err)
+	}
+	c, err = parse([]string{"-kubelet-metrics"}, inPod, io.Discard)
+	if err != nil || c.kubelet == nil || c.kubelet.InsecureSkipVerify || c.kubelet.Port != 10250 {
+		t.Fatalf("kubelet %+v, %v", c.kubelet, err)
+	}
+	c, err = parse([]string{"-kubelet-metrics", "-kubelet-insecure-tls", "-kubelet-port=10251"}, inPod, io.Discard)
+	if err != nil || c.kubelet == nil || !c.kubelet.InsecureSkipVerify || c.kubelet.Port != 10251 {
+		t.Fatalf("kubelet %+v, %v", c.kubelet, err)
+	}
+}
+
 func TestParseRefusesBadValues(t *testing.T) {
 	for _, args := range []string{
 		"-interval=0s", "-spread=-1s", "-spread=1h", "-concurrency=0", "-concurrency=1000", "-cpu-duration=0s",
 		"-cpu-duration=1500ms", "-cpu-duration=1m", "-namespaces=a,,b", "-namespaces=../x", "-lease=", "-unknown", "extra",
+		"-kubelet-port=0", "-kubelet-port=65536", "-kubelet-insecure-tls",
 	} {
 		if _, err := parse([]string{args}, inPod, io.Discard); err == nil {
 			t.Errorf("%s was accepted", args)

@@ -24,7 +24,7 @@ func newPod(namespace, name, service, ip string) *corev1.Pod {
 			Annotations: map[string]string{AnnotationEnabled: "true"},
 		},
 		Status: corev1.PodStatus{
-			Phase: corev1.PodRunning, PodIP: ip,
+			Phase: corev1.PodRunning, PodIP: ip, HostIP: "192.168.0.1",
 			Conditions: []corev1.PodCondition{{Type: corev1.PodReady, Status: corev1.ConditionTrue}},
 		},
 	}
@@ -49,9 +49,11 @@ func TestDiscoverReadsTheAnnotations(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []Target{
-		{Service: "other/cart", Namespace: "other", Pod: "cart-1", BaseURL: "http://[fd00::7]:6060/debug/pprof"},
+		{Service: "other/cart", Namespace: "other", Pod: "cart-1", BaseURL: "http://[fd00::7]:6060/debug/pprof",
+			Pods: []Pod{{Namespace: "other", Name: "cart-1", NodeIP: "192.168.0.1"}}},
 		{Service: "shop/cart", Namespace: "shop", Pod: "cart-1", Module: "example.com/shop/cart",
-			BaseURL: "http://10.0.0.2:7070/internal/pprof"},
+			BaseURL: "http://10.0.0.2:7070/internal/pprof",
+			Pods:    []Pod{{Namespace: "shop", Name: "cart-1", NodeIP: "192.168.0.1"}}},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("got  %+v\nwant %+v", got, want)
@@ -66,7 +68,9 @@ func TestDiscoverChoosesEveryReadyPodSometimes(t *testing.T) {
 	leaving := newPod("shop", "leaving", "cart", "10.0.0.5")
 	leaving.DeletionTimestamp = &metav1.Time{}
 	leaving.Finalizers = []string{"test/keep"}
-	d := discoverer(newPod("shop", "a", "cart", "10.0.0.1"), newPod("shop", "b", "cart", "10.0.0.2"), pending, unready, leaving)
+	other := newPod("shop", "b", "cart", "10.0.0.2")
+	other.Status.HostIP = "192.168.0.2"
+	d := discoverer(newPod("shop", "a", "cart", "10.0.0.1"), other, pending, unready, leaving)
 
 	seen := map[string]int{}
 	for range 200 {
@@ -75,6 +79,11 @@ func TestDiscoverChoosesEveryReadyPodSometimes(t *testing.T) {
 			t.Fatalf("targets %+v, error %v", targets, err)
 		}
 		seen[targets[0].Pod]++
+		// Whoever is chosen, every ready pod is listed with its own node.
+		want := []Pod{{"shop", "a", "192.168.0.1"}, {"shop", "b", "192.168.0.2"}}
+		if !reflect.DeepEqual(targets[0].Pods, want) {
+			t.Fatalf("pods %+v", targets[0].Pods)
+		}
 	}
 	// Each has a probability of 1/2, so fewer than 50 in 200 does not happen by chance.
 	if len(seen) != 2 || seen["a"] < 50 || seen["b"] < 50 {
