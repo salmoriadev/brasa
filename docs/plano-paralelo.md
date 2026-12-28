@@ -39,7 +39,7 @@ Números deste plano, não os do GitHub. Ao criar cada issue, use os números re
 | 14 | 4 | Analyzer worker and fleet grouping | `cmd/analyzer/`, `internal/fleet/` | 12 | Agrupa nos dois níveis e sobrevive a queda no meio do trabalho |
 | 15 | 4 | CPU throttling rule | `internal/rules/`, `internal/collect/`, `cmd/collector/`, `deploy/helm/`, `examples/quote-limited/` | 13 | Acusa o serviço limitado e não acusa o que tem folga |
 | 16 | 5 | AWS infrastructure and adapters | `deploy/terraform/`, `internal/store/aws/` | 12 | `terraform validate` e testes locais passam. O `apply` é feito depois, com o Arthur |
-| 17 | 6 | Fleet simulator and load tests | `test/load/`, `examples/eval/` | 12, 13 | Gera 1.000 serviços simulados e conta perdas e duplicatas. Cria os 12 serviços com defeito e 5 limpos da avaliação, sem usá-los para calibrar |
+| 17 | 6 | Fleet simulator and load tests | `test/load/`, `examples/eval/`, `internal/analyze/`, `cmd/analyzer/` | 12, 13 | Gera 1.000 serviços simulados e conta perdas e duplicatas. Cria os 12 serviços com defeito e 5 limpos da avaliação, sem usá-los para calibrar |
 | 18 | 6 | Evaluation report | `docs/results/` | 10 a 17 | Tabela de `avaliacao.md` preenchida com números medidos |
 | 19 | 7 | README, demo and publication review | `README.md`, `docs/` | 18 | Demo de 3 minutos e revisão antes de tornar público |
 

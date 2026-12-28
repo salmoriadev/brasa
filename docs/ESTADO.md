@@ -31,13 +31,13 @@ Em 27/12/2026, nos dois serviços de exemplo com defeito corrigível, os dois pa
 ## Próximo passo
 
 1. Arthur revisa o [primeiro PR real](https://github.com/salmoriadev/brasa-examples/pull/1) e decide sobre o merge.
-2. Issue 16 (AWS) e issue 17 (simulador de frota), que ainda precisam da autorização do Arthur.
+2. Issue 17 (simulador de frota e serviços de avaliação), em andamento na branch `issue-17-simulator`.
+3. Issue 16 (AWS), que precisa da autorização do Arthur.
 
 ## Esperando o Arthur
 
 - Tirar do App as permissões Actions, Checks e Code quality, que ele não usa, e limitar a instalação ao `brasa-examples`.
 - Issue 16: conta e orçamento da AWS, e instalar o Terraform.
-- Issue 17: instalar o `k6`.
 
 ## Cuidados para quem assumir
 
