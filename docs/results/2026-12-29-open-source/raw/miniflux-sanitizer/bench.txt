@@ -1,0 +1,10 @@
+goos: linux
+goarch: arm64
+pkg: miniflux.app/v2/internal/reader/sanitizer
+BenchmarkSanitize-2       	     660	   3547891 ns/op
+BenchmarkTruncateHTML/miniflux_github.html_100-2         	  151345	     16001 ns/op
+BenchmarkTruncateHTML/miniflux_github.html_10000-2       	  150259	     16015 ns/op
+BenchmarkTruncateHTML/miniflux_wikipedia.html_100-2      	  163308	     14713 ns/op
+BenchmarkTruncateHTML/miniflux_wikipedia.html_100000-2   	  161336	     14613 ns/op
+PASS
+ok  	miniflux.app/v2/internal/reader/sanitizer	11.951s

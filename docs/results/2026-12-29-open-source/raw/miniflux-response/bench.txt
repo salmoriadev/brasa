@@ -1,0 +1,6 @@
+goos: linux
+goarch: arm64
+pkg: miniflux.app/v2/internal/http/response
+BenchmarkAcceptEncoding-2   	100000000	        43.53 ns/op
+PASS
+ok  	miniflux.app/v2/internal/http/response	4.361s

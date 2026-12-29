@@ -1,0 +1,10 @@
+goos: linux
+goarch: arm64
+pkg: miniflux.app/v2/internal/reader/filter
+BenchmarkParseRules-2               	 2070336	       580.0 ns/op
+BenchmarkIsBlockedEntry-2           	 2810186	       420.6 ns/op
+BenchmarkMatchesEntryRegexRules-2   	 1857182	       651.4 ns/op
+BenchmarkIsDateMatchingPattern-2    	22477118	        54.44 ns/op
+BenchmarkParseDuration-2            	280776890	         4.261 ns/op
+PASS
+ok  	miniflux.app/v2/internal/reader/filter	6.027s

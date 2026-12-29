@@ -1,0 +1,6 @@
+goos: linux
+goarch: arm64
+pkg: miniflux.app/v2/internal/reader/readingtime
+BenchmarkEstimateReadingTime-2   	   99981	     47559 ns/op
+PASS
+ok  	miniflux.app/v2/internal/reader/readingtime	4.763s
