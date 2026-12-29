@@ -26,25 +26,23 @@ func All() []Rule { return []Rule{RegexHot{}, ConcatLoop{}, GCPressure{}} }
 // as the analyzer of the fleet.
 func WithThrottling() []Rule { return append(All(), CPUThrottled{}) }
 
-// DefaultThresholds returns limits calibrated on 2026-12-27 with the four example
-// services, from the profiles in testdata/profiles. Observed shares:
+// DefaultThresholds returns limits calibrated on 2026-12-29 with the four example
+// services, three collections each, in Linux containers with 2 CPUs. The method
+// was written before the collection, in docs/calibracao.md, and the profiles are
+// in docs/results/2026-12-29-calibration. Observed shares of the sampled CPU:
 //
-//	                address-intake  invoice-export  product-search  shipping-quote (healthy)
-//	regex-hot, CPU       22.6%            0               0               0
-//	concat-loop, CPU      0              33.0%            0               0
-//	concat-loop, alloc    0              99.5%            0               0
-//	gc-pressure, CPU     17.4%           31.3%           25.1%            3.0%
+//	              address-intake  invoice-export  product-search  shipping-quote (healthy)
+//	regex-hot      57.2 to 60.2%        0               0               0
+//	concat-loop          0        74.6 to 76.3%         0               0
+//	gc-pressure    26.4 to 28.0%  65.3 to 68.2%   39.6 to 42.4%    7.7 to 8.7%
 //
-// GCShare is 10%: 3.3 times the healthy service and 1.7 times below the lowest
-// real symptom. RegexShare and ConcatShare are 5%, at least 4.5 times below the
-// defects. Nothing was seen between 0 and them, so their margin above healthy
-// code is a judgment: a rare compilation or concatenation is not worth a patch.
-// MinSamples is 200, where a 5% share is still 10 samples; the smallest CPU
-// profile has 678.
+// GCShare is 15%, the geometric mean of the highest healthy share and the lowest
+// real symptom. For the other two nothing was seen between 0 and the defects, so
+// RegexShare and ConcatShare are the smallest share that can be measured: 2%,
+// which is 16 samples of the smallest profile, with 860.
 //
-// This is a small basis: four services written for this purpose, one collection
-// each, on macOS and on a busy machine. System calls and thread signals weigh
-// more there than in a Linux container, so shares will be different in one.
+// This is a small basis: four services written for this purpose. How much healthy
+// code stays below 2% was not seen in them.
 //
 // The limits of cpu-throttled are not calibrated. ThrottledShare is 25%, the
 // default of the CPUThrottlingHigh alert of
@@ -54,9 +52,9 @@ func WithThrottling() []Rule { return append(All(), CPUThrottled{}) }
 func DefaultThresholds() Thresholds {
 	return Thresholds{
 		MinSamples:  200,
-		RegexShare:  0.05,
-		ConcatShare: 0.05,
-		GCShare:     0.10,
+		RegexShare:  0.02,
+		ConcatShare: 0.02,
+		GCShare:     0.15,
 
 		MinPeriods:     100,
 		ThrottledShare: 0.25,
