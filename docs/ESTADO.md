@@ -35,6 +35,8 @@ Issue 34 fechada: limites refeitos com perfis de contêiner Linux, pela conta de
 
 O [controle de chaves curtas](results/2026-12-29-stock-total/) deu alarme falso nas três coletas. A `concat-loop` agora exige acumulação no laço, com o mesmo limite de 2% (decisão 63). Sem alertas nos três perfis após a correção. As 12 coletas originais continuam certas e as notas não mudaram.
 
+O [PR 40](https://github.com/salmoriadev/brasa/pull/40) corrigiu a regressão do PR 39 em somas de várias linhas. A regra voltou a detectar a acumulação com o custo em qualquer uma das três linhas testadas. Os achados de `eval` e `eval2` não mudaram.
+
 ## Próximo passo
 
 1. Arthur revisa o [primeiro PR real](https://github.com/salmoriadev/brasa-examples/pull/1) e decide sobre o merge.

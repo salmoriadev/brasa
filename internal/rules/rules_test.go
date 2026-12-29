@@ -4,6 +4,7 @@ import (
 	"math"
 	"reflect"
 	"slices"
+	"strconv"
 	"testing"
 	"testing/fstest"
 
@@ -535,5 +536,53 @@ var global string`
 				}
 			}
 		})
+	}
+}
+
+func TestConcatLoopMultiline(t *testing.T) {
+	for _, tc := range []struct {
+		name, statement string
+		independentLine int
+	}{
+		{"append", `x = x +
+    item +
+    "\n"`, 0},
+		{"prepend", `x = item +
+    "\n" +
+    x`, 0},
+		{"compound", `x += item +
+    item +
+    "\n"`, 0},
+		{"argument", `x = x + wrap(
+    item + "\n",
+    ) + item`, 5},
+		{"key", `x = x + m[
+    item + "\n"] +
+    item`, 5},
+	} {
+		code := `package main
+func join(x, item string, m map[string]string, wrap func(string) string) {
+ for range 10 {
+  ` + tc.statement + `
+ }
+}`
+		files := fstest.MapFS{"main.go": {Data: []byte(code)}}
+		for line := 4; line <= 6; line++ {
+			frame := "main.join@main.go:" + strconv.Itoa(line)
+			for name, in := range map[string]Input{
+				"cpu":  {CPU: cpu(profiletest.S(200, "runtime.concatstring3", frame))},
+				"heap": {Heap: profiletest.Heap(profiletest.Sample{Count: 200, Bytes: 500, Stack: []string{frame}})},
+			} {
+				t.Run(tc.name+"/"+name+"/"+strconv.Itoa(line), func(t *testing.T) {
+					in.Source = files
+					got := ConcatLoop{}.Evaluate(in, testLimits)
+					if line == tc.independentLine {
+						expect(t, got, StatusClean)
+					} else {
+						expect(t, got, StatusFound, "main.join")
+					}
+				})
+			}
+		}
 	}
 }

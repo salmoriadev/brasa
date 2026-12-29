@@ -62,3 +62,35 @@ A regra reconhece acumulação pela forma da atribuição. Não prova que a chav
 do mapa se repete nem que o texto nunca é zerado entre iterações. Pode perder
 acumulação indireta, por exemplo se um temporário guarda o valor anterior.
 Este controle não mede a frequência desses casos em outros serviços.
+
+## Regressão do PR 39 em somas de várias linhas
+
+O teste `TestConcatLoopMultiline` entrou em `ca211fb` antes da correção.
+Ele atribui o custo a cada linha separadamente em perfis sintéticos de CPU
+(`runtime.concatstring3`) e de alocações. Um dos casos é este.
+
+```go
+x = x +
+    item +
+    "\n"
+```
+
+A regra do PR 39 perdeu o achado quando o custo caiu na primeira ou na
+segunda linha. O mesmo ocorreu com `x` no fim e com `+=`. Ao escolher a menor
+expressão que continha a linha, a regra via uma soma parcial que não estava
+marcada como acumulação.
+
+Em `2aa988d`, a cadeia de somas passou a ocupar um único intervalo de linhas.
+O teste agora detecta a acumulação nas três linhas. Concatenações internas
+em argumentos de função e chaves de mapa continuam separadas. Se duas
+operações ocupam a mesma linha, o perfil pode não distingui-las.
+
+```sh
+go test -race -count=1 ./internal/rules \
+  -run 'TestConcatLoopMultiline|TestIndependentStockKeys|TestDefaultThresholdsOnCalibrationProfiles'
+```
+
+As três coletas de `stock-total` continuaram sem alerta e as 12 da calibração
+mantiveram os resultados esperados. Repetimos a análise de [regressão](#regressão-e-limites)
+com `ae1e48c` (PR 39) e `2aa988d`. A saída JSON foi idêntica byte a byte
+para os 17 serviços de `eval` e os 17 de `eval2`. Nenhuma nota mudou.
