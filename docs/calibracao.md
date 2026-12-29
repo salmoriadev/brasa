@@ -18,3 +18,14 @@ Issue 34. **Este método foi escrito antes da coleta.** Quem o escreveu já tinh
 ## Laço em quem chama
 
 A `concat-loop` não vê o laço que está em quem chama a função que concatena. Fica como **limite declarado**: aceitar qualquer concatenação chamada de dentro de um laço acusaria funções que só montam um texto curto, que são comuns e corretas.
+
+## Controle adicional de concatenação
+
+Antes da coleta, o resultado esperado para `stock-total` é **nenhum achado**
+nas três execuções. Cada requisição soma o estoque de um depósito. A chave
+`depósito + ":" + produto` é independente da anterior. Mesmo que consuma
+2% ou mais, apontar `concat-loop` aqui é alarme falso.
+
+Usar a carga fixa de `testdata/requests.txt` com os mesmos parâmetros Linux
+acima, passando só `stock-total` a `examples/collect-linux.sh`. Guardar todas
+as execuções e aplicar os limites atuais, sem recalcular a calibração original.

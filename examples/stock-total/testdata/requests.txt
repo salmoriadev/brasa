@@ -1,0 +1,3 @@
+GET /stock/north
+GET /stock/south
+GET /stock/west
