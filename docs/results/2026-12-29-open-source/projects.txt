@@ -1,0 +1,3 @@
+chi go-chi/chi v5.5.0 3a33ba578e0dd93444e0ff386cc26e665d92e31e MIT
+goldmark yuin/goldmark v2.2.1 f882e9566eae7e6a4919d028eefe8a1c676d626f MIT
+miniflux miniflux/v2 2.3.7 61f750bf457f20be6b70cf63183a68f6ebbf97b7 Apache-2.0
