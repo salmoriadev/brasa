@@ -1,0 +1,17 @@
+backups: requests=58339 per_second=6481
+calendars: requests=156035 per_second=17336
+customs: requests=60991 per_second=6776
+genes: requests=183129 per_second=20347
+glossary: requests=635233 per_second=70580
+logsearch: requests=55724 per_second=6191
+orgchart: requests=160001 per_second=17777
+plates: requests=177932 per_second=19769
+recipes: requests=187231 per_second=20802
+subtitles: requests=305565 per_second=33950
+subway: requests=52184 per_second=5797
+thumbnails: requests=18844 per_second=2093
+timetable: requests=18786 per_second=2086
+tracks: requests=2382 per_second=264
+vitals: requests=234300 per_second=26032
+weather: requests=40586 per_second=4509
+wildfire: requests=9712 per_second=1078

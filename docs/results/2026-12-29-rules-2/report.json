@@ -1,0 +1,471 @@
+{
+  "same_code": [
+    {
+      "rule": "regex-hot",
+      "code": {
+        "fingerprint": "6c443a49bc7d7da395f8d271671252e0ee02f5daa20f661015e22a89df57b9b2",
+        "module": "github.com/salmoriadev/brasa/examples/eval2",
+        "function": "github.com/salmoriadev/brasa/examples/eval2/customs.shape.check",
+        "file": "customs/customs.go",
+        "line": 36,
+        "state": "open"
+      },
+      "places": 1,
+      "services": [
+        "customs"
+      ],
+      "known_cores": 1.3617460000549904,
+      "unknown_cores": 0,
+      "not_cpu": 0,
+      "occurrences": [
+        {
+          "service": "customs",
+          "fingerprint": "6c443a49bc7d7da395f8d271671252e0ee02f5daa20f661015e22a89df57b9b2",
+          "function": "github.com/salmoriadev/brasa/examples/eval2/customs.shape.check",
+          "resource": "cpu",
+          "share": 0.7330462863293864,
+          "samples": 681,
+          "cores": 1.3617460000549904,
+          "last_seen": "2026-12-29T20:15:18.849884364Z"
+        }
+      ]
+    },
+    {
+      "rule": "regex-hot",
+      "code": {
+        "fingerprint": "45bf3905e603e292130001d378c6c1c8ee1e6f0bf9ba4167e1ea544b02cf4092",
+        "module": "github.com/salmoriadev/brasa/examples/eval2",
+        "function": "github.com/salmoriadev/brasa/examples/eval2/vitals.(*Reading).UnmarshalText",
+        "file": "vitals/vitals.go",
+        "line": 21,
+        "state": "open"
+      },
+      "places": 1,
+      "services": [
+        "vitals"
+      ],
+      "known_cores": 1.0079731199776203,
+      "unknown_cores": 0,
+      "not_cpu": 0,
+      "occurrences": [
+        {
+          "service": "vitals",
+          "fingerprint": "45bf3905e603e292130001d378c6c1c8ee1e6f0bf9ba4167e1ea544b02cf4092",
+          "function": "github.com/salmoriadev/brasa/examples/eval2/vitals.(*Reading).UnmarshalText",
+          "resource": "cpu",
+          "share": 0.5502183406113537,
+          "samples": 504,
+          "cores": 1.0079731199776203,
+          "last_seen": "2026-12-29T20:17:10.054966111Z"
+        }
+      ]
+    },
+    {
+      "rule": "concat-loop",
+      "code": {
+        "fingerprint": "6f8bb2aaca3a350cf96eda47ea756ee4936b6c2bf871fbaeafafa656b73f4c0d",
+        "module": "github.com/salmoriadev/brasa/examples/eval2",
+        "function": "github.com/salmoriadev/brasa/examples/eval2/tracks.Path",
+        "file": "tracks/tracks.go",
+        "line": 44,
+        "state": "open"
+      },
+      "places": 1,
+      "services": [
+        "tracks"
+      ],
+      "known_cores": 0.9899194021481642,
+      "unknown_cores": 0,
+      "not_cpu": 0,
+      "occurrences": [
+        {
+          "service": "tracks",
+          "fingerprint": "6f8bb2aaca3a350cf96eda47ea756ee4936b6c2bf871fbaeafafa656b73f4c0d",
+          "function": "github.com/salmoriadev/brasa/examples/eval2/tracks.Path",
+          "resource": "cpu",
+          "share": 0.6403622250970246,
+          "samples": 495,
+          "cores": 0.9899194021481642,
+          "last_seen": "2026-12-29T20:17:00.761260868Z"
+        }
+      ]
+    },
+    {
+      "rule": "regex-hot",
+      "code": {
+        "fingerprint": "fad972d8339b3c53c406ee2b22781a35edaa16df892e74f952b56a3945ac7a16",
+        "module": "github.com/salmoriadev/brasa/examples/eval2",
+        "function": "github.com/salmoriadev/brasa/examples/eval2/recipes.Scale.1",
+        "file": "recipes/recipes.go",
+        "line": 19,
+        "state": "open"
+      },
+      "places": 1,
+      "services": [
+        "recipes"
+      ],
+      "known_cores": 0.9479616610177666,
+      "unknown_cores": 0,
+      "not_cpu": 0,
+      "occurrences": [
+        {
+          "service": "recipes",
+          "fingerprint": "fad972d8339b3c53c406ee2b22781a35edaa16df892e74f952b56a3945ac7a16",
+          "function": "github.com/salmoriadev/brasa/examples/eval2/recipes.Scale.1",
+          "resource": "cpu",
+          "share": 0.5185995623632386,
+          "samples": 474,
+          "cores": 0.9479616610177666,
+          "last_seen": "2026-12-29T20:16:14.404435303Z"
+        }
+      ]
+    },
+    {
+      "rule": "concat-loop",
+      "code": {
+        "fingerprint": "f42ce1a83d900c72ae240de75e7eb1081032bff2147851a7729a6f20a73a3442",
+        "module": "github.com/salmoriadev/brasa/examples/eval2",
+        "function": "github.com/salmoriadev/brasa/examples/eval2/timetable.Boards",
+        "file": "timetable/timetable.go",
+        "line": 30,
+        "state": "open"
+      },
+      "places": 1,
+      "services": [
+        "timetable"
+      ],
+      "known_cores": 0.9393212485323172,
+      "unknown_cores": 0,
+      "not_cpu": 0,
+      "occurrences": [
+        {
+          "service": "timetable",
+          "fingerprint": "f42ce1a83d900c72ae240de75e7eb1081032bff2147851a7729a6f20a73a3442",
+          "function": "github.com/salmoriadev/brasa/examples/eval2/timetable.Boards",
+          "resource": "cpu",
+          "share": 0.5548996458087367,
+          "samples": 470,
+          "cores": 0.9393212485323172,
+          "last_seen": "2026-12-29T20:16:51.50061357Z"
+        }
+      ]
+    },
+    {
+      "rule": "concat-loop",
+      "code": {
+        "fingerprint": "2f5398eb7a31a473035ec438ef8ee83ca1ab000f37ae81761fc6a5d4bdcd3d0c",
+        "module": "github.com/salmoriadev/brasa/examples/eval2",
+        "function": "github.com/salmoriadev/brasa/examples/eval2/orgchart.(*Person).Outline",
+        "file": "orgchart/orgchart.go",
+        "line": 21,
+        "state": "open"
+      },
+      "places": 1,
+      "services": [
+        "orgchart"
+      ],
+      "known_cores": 0.5777602933785364,
+      "unknown_cores": 0,
+      "not_cpu": 0,
+      "occurrences": [
+        {
+          "service": "orgchart",
+          "fingerprint": "2f5398eb7a31a473035ec438ef8ee83ca1ab000f37ae81761fc6a5d4bdcd3d0c",
+          "function": "github.com/salmoriadev/brasa/examples/eval2/orgchart.(*Person).Outline",
+          "resource": "cpu",
+          "share": 0.3352668213457077,
+          "samples": 289,
+          "cores": 0.5777602933785364,
+          "last_seen": "2026-12-29T20:15:55.841585271Z"
+        }
+      ]
+    },
+    {
+      "rule": "regex-hot",
+      "code": {
+        "fingerprint": "b839392e2b583c7174a44e63550c3008d923f9634ef4801847b27858ee14b797",
+        "module": "github.com/salmoriadev/brasa/examples/eval2",
+        "function": "github.com/salmoriadev/brasa/examples/eval2/subtitles.newShifter",
+        "file": "subtitles/subtitles.go",
+        "line": 25,
+        "state": "open"
+      },
+      "places": 1,
+      "services": [
+        "subtitles"
+      ],
+      "known_cores": 0.3839845873962403,
+      "unknown_cores": 0,
+      "not_cpu": 0,
+      "occurrences": [
+        {
+          "service": "subtitles",
+          "fingerprint": "b839392e2b583c7174a44e63550c3008d923f9634ef4801847b27858ee14b797",
+          "function": "github.com/salmoriadev/brasa/examples/eval2/subtitles.newShifter",
+          "resource": "cpu",
+          "share": 0.20846905537459284,
+          "samples": 192,
+          "cores": 0.3839845873962403,
+          "last_seen": "2026-12-29T20:16:23.687450304Z"
+        }
+      ]
+    },
+    {
+      "rule": "concat-loop",
+      "code": {
+        "fingerprint": "2ce100c14ff0c70fbb364a9ae4134fd8ceb850d322bedbd7a26923e1ccd94bcd",
+        "module": "github.com/salmoriadev/brasa/examples/eval2",
+        "function": "github.com/salmoriadev/brasa/examples/eval2/genes.Opposite",
+        "file": "genes/genes.go",
+        "line": 22,
+        "state": "open"
+      },
+      "places": 1,
+      "services": [
+        "genes"
+      ],
+      "known_cores": 0.21998916170597455,
+      "unknown_cores": 0,
+      "not_cpu": 0,
+      "occurrences": [
+        {
+          "service": "genes",
+          "fingerprint": "2ce100c14ff0c70fbb364a9ae4134fd8ceb850d322bedbd7a26923e1ccd94bcd",
+          "function": "github.com/salmoriadev/brasa/examples/eval2/genes.Opposite",
+          "resource": "cpu",
+          "share": 0.11446409989594172,
+          "samples": 110,
+          "cores": 0.21998916170597455,
+          "last_seen": "2026-12-29T20:15:28.092426755Z"
+        }
+      ]
+    }
+  ],
+  "same_pattern": [
+    {
+      "rule": "regex-hot",
+      "places": 4,
+      "services": [
+        "customs",
+        "recipes",
+        "subtitles",
+        "vitals"
+      ],
+      "known_cores": 3.7016653684466174,
+      "unknown_cores": 0,
+      "not_cpu": 0,
+      "occurrences": [
+        {
+          "service": "customs",
+          "fingerprint": "6c443a49bc7d7da395f8d271671252e0ee02f5daa20f661015e22a89df57b9b2",
+          "function": "github.com/salmoriadev/brasa/examples/eval2/customs.shape.check",
+          "resource": "cpu",
+          "share": 0.7330462863293864,
+          "samples": 681,
+          "cores": 1.3617460000549904,
+          "last_seen": "2026-12-29T20:15:18.849884364Z"
+        },
+        {
+          "service": "vitals",
+          "fingerprint": "45bf3905e603e292130001d378c6c1c8ee1e6f0bf9ba4167e1ea544b02cf4092",
+          "function": "github.com/salmoriadev/brasa/examples/eval2/vitals.(*Reading).UnmarshalText",
+          "resource": "cpu",
+          "share": 0.5502183406113537,
+          "samples": 504,
+          "cores": 1.0079731199776203,
+          "last_seen": "2026-12-29T20:17:10.054966111Z"
+        },
+        {
+          "service": "recipes",
+          "fingerprint": "fad972d8339b3c53c406ee2b22781a35edaa16df892e74f952b56a3945ac7a16",
+          "function": "github.com/salmoriadev/brasa/examples/eval2/recipes.Scale.1",
+          "resource": "cpu",
+          "share": 0.5185995623632386,
+          "samples": 474,
+          "cores": 0.9479616610177666,
+          "last_seen": "2026-12-29T20:16:14.404435303Z"
+        },
+        {
+          "service": "subtitles",
+          "fingerprint": "b839392e2b583c7174a44e63550c3008d923f9634ef4801847b27858ee14b797",
+          "function": "github.com/salmoriadev/brasa/examples/eval2/subtitles.newShifter",
+          "resource": "cpu",
+          "share": 0.20846905537459284,
+          "samples": 192,
+          "cores": 0.3839845873962403,
+          "last_seen": "2026-12-29T20:16:23.687450304Z"
+        }
+      ]
+    },
+    {
+      "rule": "concat-loop",
+      "places": 4,
+      "services": [
+        "genes",
+        "orgchart",
+        "timetable",
+        "tracks"
+      ],
+      "known_cores": 2.7269901057649926,
+      "unknown_cores": 0,
+      "not_cpu": 0,
+      "occurrences": [
+        {
+          "service": "tracks",
+          "fingerprint": "6f8bb2aaca3a350cf96eda47ea756ee4936b6c2bf871fbaeafafa656b73f4c0d",
+          "function": "github.com/salmoriadev/brasa/examples/eval2/tracks.Path",
+          "resource": "cpu",
+          "share": 0.6403622250970246,
+          "samples": 495,
+          "cores": 0.9899194021481642,
+          "last_seen": "2026-12-29T20:17:00.761260868Z"
+        },
+        {
+          "service": "timetable",
+          "fingerprint": "f42ce1a83d900c72ae240de75e7eb1081032bff2147851a7729a6f20a73a3442",
+          "function": "github.com/salmoriadev/brasa/examples/eval2/timetable.Boards",
+          "resource": "cpu",
+          "share": 0.5548996458087367,
+          "samples": 470,
+          "cores": 0.9393212485323172,
+          "last_seen": "2026-12-29T20:16:51.50061357Z"
+        },
+        {
+          "service": "orgchart",
+          "fingerprint": "2f5398eb7a31a473035ec438ef8ee83ca1ab000f37ae81761fc6a5d4bdcd3d0c",
+          "function": "github.com/salmoriadev/brasa/examples/eval2/orgchart.(*Person).Outline",
+          "resource": "cpu",
+          "share": 0.3352668213457077,
+          "samples": 289,
+          "cores": 0.5777602933785364,
+          "last_seen": "2026-12-29T20:15:55.841585271Z"
+        },
+        {
+          "service": "genes",
+          "fingerprint": "2ce100c14ff0c70fbb364a9ae4134fd8ceb850d322bedbd7a26923e1ccd94bcd",
+          "function": "github.com/salmoriadev/brasa/examples/eval2/genes.Opposite",
+          "resource": "cpu",
+          "share": 0.11446409989594172,
+          "samples": 110,
+          "cores": 0.21998916170597455,
+          "last_seen": "2026-12-29T20:15:28.092426755Z"
+        }
+      ]
+    }
+  ],
+  "signals": [
+    {
+      "rule": "gc-pressure",
+      "places": 9,
+      "services": [
+        "backups",
+        "customs",
+        "orgchart",
+        "recipes",
+        "subway",
+        "timetable",
+        "tracks",
+        "vitals",
+        "weather"
+      ],
+      "known_cores": 5.250598993750136,
+      "unknown_cores": 0,
+      "not_cpu": 0,
+      "occurrences": [
+        {
+          "service": "tracks",
+          "fingerprint": "44ec7cf7553c5d83cf411e1e1347447c7ab6d95d197bbb991a903d6838881854",
+          "function": "",
+          "resource": "cpu",
+          "share": 0.5705045278137129,
+          "samples": 441,
+          "cores": 0.8819281946410918,
+          "last_seen": "2026-12-29T20:17:00.761260868Z"
+        },
+        {
+          "service": "timetable",
+          "fingerprint": "c53441cc967adacf7f4340b172c2aa4b3515a5fc5a4f6a9899d54f8016baa353",
+          "function": "",
+          "resource": "cpu",
+          "share": 0.48288075560802834,
+          "samples": 409,
+          "cores": 0.8174093418079101,
+          "last_seen": "2026-12-29T20:16:51.50061357Z"
+        },
+        {
+          "service": "orgchart",
+          "fingerprint": "f268e939c6e3ba4ac3362865b9dd0068c9fa0f15e1b88e692793b7c18c0e573a",
+          "function": "",
+          "resource": "cpu",
+          "share": 0.39791183294663574,
+          "samples": 343,
+          "cores": 0.6857155039060138,
+          "last_seen": "2026-12-29T20:15:55.841585271Z"
+        },
+        {
+          "service": "subway",
+          "fingerprint": "aa947e86f8444fbdfbc52e3dc7caaa82e1a94870284edfdd82a05032eb755ff3",
+          "function": "",
+          "resource": "cpu",
+          "share": 0.3303964757709251,
+          "samples": 300,
+          "cores": 0.5997852462927796,
+          "last_seen": "2026-12-29T20:16:32.953984555Z"
+        },
+        {
+          "service": "customs",
+          "fingerprint": "890bf5a1e18d8d4c4b619e1259910cbccd20f2ba86c6424eaeae36a9c99ef2ab",
+          "function": "",
+          "resource": "cpu",
+          "share": 0.26480086114101187,
+          "samples": 246,
+          "cores": 0.49190824671589967,
+          "last_seen": "2026-12-29T20:15:18.849884364Z"
+        },
+        {
+          "service": "backups",
+          "fingerprint": "c59627349c0b2054619b4d9c4c12c09d6b1945756d3ed8b1441dbea4337aeb99",
+          "function": "",
+          "resource": "cpu",
+          "share": 0.2599784250269687,
+          "samples": 241,
+          "cores": 0.4819672608315128,
+          "last_seen": "2026-12-29T20:15:00.327442015Z"
+        },
+        {
+          "service": "vitals",
+          "fingerprint": "70eb7633a7dc1000b63c6120ad043ebf2d50d70b415bc68e7da1c70c49d9bd7b",
+          "function": "",
+          "resource": "cpu",
+          "share": 0.2609170305676856,
+          "samples": 239,
+          "cores": 0.4779872533227208,
+          "last_seen": "2026-12-29T20:17:10.054966111Z"
+        },
+        {
+          "service": "weather",
+          "fingerprint": "3fd949a5435d1044237472bfc0cc3d741b0bb8cf511350a67e4d7d7b5b3f8833",
+          "function": "",
+          "resource": "cpu",
+          "share": 0.2219873150105708,
+          "samples": 210,
+          "cores": 0.41991388036617233,
+          "last_seen": "2026-12-29T20:17:19.328051957Z"
+        },
+        {
+          "service": "recipes",
+          "fingerprint": "c7e171e50ed1b20c2dd8224114b419a29ef7fa39e79562cce35d6d57a4307364",
+          "function": "",
+          "resource": "cpu",
+          "share": 0.21553610503282275,
+          "samples": 197,
+          "cores": 0.39398406586603374,
+          "last_seen": "2026-12-29T20:16:14.404435303Z"
+        }
+      ]
+    }
+  ],
+  "superseded": 0,
+  "undecided": [],
+  "truncated": false
+}

@@ -1,0 +1,83 @@
+Same code, most wasted cores first. Each one takes one fix.
+
+  1. regex-hot: 1.362 cores in 1 service
+     function     github.com/salmoriadev/brasa/examples/eval2/customs.shape.check
+     module       github.com/salmoriadev/brasa/examples/eval2
+     file         customs/customs.go:36
+     state        open
+     fingerprint  6c443a49bc7d7da395f8d271671252e0ee02f5daa20f661015e22a89df57b9b2
+     - customs: 1.362 cores, 73.3% of its sampled CPU time, last seen 2026-12-29 20:15:18Z
+
+  2. regex-hot: 1.008 cores in 1 service
+     function     github.com/salmoriadev/brasa/examples/eval2/vitals.(*Reading).UnmarshalText
+     module       github.com/salmoriadev/brasa/examples/eval2
+     file         vitals/vitals.go:21
+     state        open
+     fingerprint  45bf3905e603e292130001d378c6c1c8ee1e6f0bf9ba4167e1ea544b02cf4092
+     - vitals: 1.008 cores, 55.0% of its sampled CPU time, last seen 2026-12-29 20:17:10Z
+
+  3. concat-loop: 0.990 cores in 1 service
+     function     github.com/salmoriadev/brasa/examples/eval2/tracks.Path
+     module       github.com/salmoriadev/brasa/examples/eval2
+     file         tracks/tracks.go:44
+     state        open
+     fingerprint  6f8bb2aaca3a350cf96eda47ea756ee4936b6c2bf871fbaeafafa656b73f4c0d
+     - tracks: 0.990 cores, 64.0% of its sampled CPU time, last seen 2026-12-29 20:17:00Z
+
+  4. regex-hot: 0.948 cores in 1 service
+     function     github.com/salmoriadev/brasa/examples/eval2/recipes.Scale.1
+     module       github.com/salmoriadev/brasa/examples/eval2
+     file         recipes/recipes.go:19
+     state        open
+     fingerprint  fad972d8339b3c53c406ee2b22781a35edaa16df892e74f952b56a3945ac7a16
+     - recipes: 0.948 cores, 51.9% of its sampled CPU time, last seen 2026-12-29 20:16:14Z
+
+  5. concat-loop: 0.939 cores in 1 service
+     function     github.com/salmoriadev/brasa/examples/eval2/timetable.Boards
+     module       github.com/salmoriadev/brasa/examples/eval2
+     file         timetable/timetable.go:30
+     state        open
+     fingerprint  f42ce1a83d900c72ae240de75e7eb1081032bff2147851a7729a6f20a73a3442
+     - timetable: 0.939 cores, 55.5% of its sampled CPU time, last seen 2026-12-29 20:16:51Z
+
+  6. concat-loop: 0.578 cores in 1 service
+     function     github.com/salmoriadev/brasa/examples/eval2/orgchart.(*Person).Outline
+     module       github.com/salmoriadev/brasa/examples/eval2
+     file         orgchart/orgchart.go:21
+     state        open
+     fingerprint  2f5398eb7a31a473035ec438ef8ee83ca1ab000f37ae81761fc6a5d4bdcd3d0c
+     - orgchart: 0.578 cores, 33.5% of its sampled CPU time, last seen 2026-12-29 20:15:55Z
+
+  7. regex-hot: 0.384 cores in 1 service
+     function     github.com/salmoriadev/brasa/examples/eval2/subtitles.newShifter
+     module       github.com/salmoriadev/brasa/examples/eval2
+     file         subtitles/subtitles.go:25
+     state        open
+     fingerprint  b839392e2b583c7174a44e63550c3008d923f9634ef4801847b27858ee14b797
+     - subtitles: 0.384 cores, 20.8% of its sampled CPU time, last seen 2026-12-29 20:16:23Z
+
+  8. concat-loop: 0.220 cores in 1 service
+     function     github.com/salmoriadev/brasa/examples/eval2/genes.Opposite
+     module       github.com/salmoriadev/brasa/examples/eval2
+     file         genes/genes.go:22
+     state        open
+     fingerprint  2ce100c14ff0c70fbb364a9ae4134fd8ceb850d322bedbd7a26923e1ccd94bcd
+     - genes: 0.220 cores, 11.4% of its sampled CPU time, last seen 2026-12-29 20:15:28Z
+
+Same pattern, most wasted cores first. Each place takes its own fix.
+  1. regex-hot: 3.702 cores in 4 services and 4 places
+  2. concat-loop: 2.727 cores in 4 services and 4 places
+
+Signals of the whole process. Do not add them to the waste above.
+  gc-pressure: 5.251 cores in 9 services
+     - tracks: 0.882 cores, 57.1% of its sampled CPU time, last seen 2026-12-29 20:17:00Z
+     - timetable: 0.817 cores, 48.3% of its sampled CPU time, last seen 2026-12-29 20:16:51Z
+     - orgchart: 0.686 cores, 39.8% of its sampled CPU time, last seen 2026-12-29 20:15:55Z
+     - subway: 0.600 cores, 33.0% of its sampled CPU time, last seen 2026-12-29 20:16:32Z
+     - customs: 0.492 cores, 26.5% of its sampled CPU time, last seen 2026-12-29 20:15:18Z
+     - backups: 0.482 cores, 26.0% of its sampled CPU time, last seen 2026-12-29 20:15:00Z
+     - vitals: 0.478 cores, 26.1% of its sampled CPU time, last seen 2026-12-29 20:17:10Z
+     - weather: 0.420 cores, 22.2% of its sampled CPU time, last seen 2026-12-29 20:17:19Z
+     - recipes: 0.394 cores, 21.6% of its sampled CPU time, last seen 2026-12-29 20:16:14Z
+
+Cores assume that the pods of a service are alike. An unknown number of pods counts as 1.

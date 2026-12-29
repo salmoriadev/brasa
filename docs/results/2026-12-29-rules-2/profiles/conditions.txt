@@ -1,0 +1,8 @@
+date: 2026-12-29T20:14:52Z
+commit: 99cb4afdda9ee655729ba0270d78179f5db8c7cf
+settings: module=eval2 cpus=2 cpu_seconds=5 warmup_seconds=2 workers=8
+go: go1.27.5, linux/arm64
+image: sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a
+docker host: Ubuntu 24.04.4 LTS, 6.8.0-117-generic, 6 CPUs
+machine: Darwin 27.3.0 arm64, load before: 5.08 5.36 5.45
+power: Now drawing from 'AC Power'  -InternalBattery-0 (id=36634723)	38%; AC attached; not charging present: true 
