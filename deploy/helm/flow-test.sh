@@ -10,7 +10,8 @@ cd "$root"
 moto=motoserver/moto:5.2.7
 ddb=amazon/dynamodb-local:latest
 k3s=rancher/k3s:v1.36.4-k3s1
-docker image inspect "$moto" "$ddb" "$k3s" >/dev/null
+tools=ghcr.io/k3d-io/k3d-tools:$(k3d version | awk '/^k3d version/{sub(/^v/,"",$3);print $3}')
+docker image inspect "$moto" "$ddb" "$k3s" "$tools" >/dev/null
 DOCKER_HOST=$(docker context inspect colima-brasa --format '{{.Endpoints.docker.Host}}')
 export DOCKER_HOST DOCKER_SOCK=/var/run/docker.sock
 work=$(mktemp -d)
@@ -24,7 +25,7 @@ load=""
 cleanup() {
  status=$?
  trap - EXIT INT TERM
- if [ -n "$load" ]; then kill "$load" 2>/dev/null || true; wait "$load" || true; fi
+ if [ -n "$load" ]; then kill "$load" 2>/dev/null || true; wait "$load" 2>/dev/null || true; fi
  if [ "$created" = 1 ]; then
   if [ "$status" != 0 ] && [ -s "$KUBECONFIG" ]; then
    kubectl get pods -A -o wide || true
@@ -42,7 +43,10 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-if docker image inspect "$image" >/dev/null 2>&1 || k3d cluster get "$cluster" >/dev/null 2>&1; then
+if docker image inspect "$image" >/dev/null 2>&1 ||
+ docker network inspect "k3d-$cluster" >/dev/null 2>&1 ||
+ docker volume inspect "k3d-$cluster-images" >/dev/null 2>&1 ||
+ k3d cluster get "$cluster" >/dev/null 2>&1; then
  fail "name already in use: $cluster"
 fi
 echo "== building $cluster"
@@ -81,6 +85,23 @@ kubectl -n shop run address-intake --image="$image" --image-pull-policy=Never \
  --annotations=brasa/module=github.com/salmoriadev/brasa/examples/address-intake \
  --command -- /address-intake -addr :8080 -debug-host 0.0.0.0
 sed s/shipping-quote/address-intake/g deploy/helm/examples/service-networkpolicy.yaml | kubectl apply -f -
+# Neither the emulator pods nor the analyzer need a route off the cluster.
+k apply -f - <<'YAML'
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: local-storage}
+spec:
+  podSelector:
+    matchExpressions:
+      - {key: run, operator: In, values: [moto, dynamo, analyzer]}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchExpressions:
+              - {key: run, operator: In, values: [moto, dynamo]}
+      ports: [{port: 5000}, {port: 8000}]
+YAML
 k wait --for=condition=Ready pod/moto pod/dynamo --timeout=90s
 kubectl -n shop wait --for=condition=Ready pod/address-intake --timeout=90s
 motoIP=$(k get pod moto -o jsonpath='{.status.podIP}')
@@ -140,6 +161,7 @@ for name in analyzer "$collector"; do
   if [ "$(k get pod "$name" -o jsonpath='{.status.containerStatuses[0].restartCount}')" = 1 ]; then break; fi
   sleep 1
  done
+ [ "$(k get pod "$name" -o jsonpath='{.status.containerStatuses[0].lastState.terminated.exitCode}')" = 137 ] || fail "$name was not killed"
  k logs "$name" --previous >>"$work/events"
 done
 wait_log analyzer '"attempt":2'

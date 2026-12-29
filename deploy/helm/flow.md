@@ -50,6 +50,6 @@ export DOCKER_CONTEXT=colima-brasa
 id=$(docker run --rm -d --pull never -p 127.0.0.1::5000 motoserver/moto:5.2.7)
 trap 'docker stop "$id"' EXIT
 export BRASA_MOTO_ENDPOINT="http://$(docker port "$id" 5000)"
-curl -fsS --retry 10 --retry-connrefused "$BRASA_MOTO_ENDPOINT/moto-api/" >/dev/null
+curl -fsS --retry 10 --retry-all-errors "$BRASA_MOTO_ENDPOINT/moto-api/" >/dev/null
 go test -race -tags integration -count=1 ./internal/store/aws
 ```
