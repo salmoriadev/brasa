@@ -1,0 +1,17 @@
+auditlog  syscalls and threads 86.5% | regex-hot auditlog.(*Redactor).line cpu 4.99% (47) | concat-loop auditlog.(*Redactor).line alloc_space 0.80% (189) | gc-pressure  cpu 12.31% (116)
+badges    syscalls and threads 86.3% | concat-loop badges.New alloc_space 0.01% (1) | gc-pressure  cpu 1.74% (16)
+contacts  syscalls and threads 90.8% | regex-hot contacts.(*Book).Closest cpu 0.43% (4) | gc-pressure  cpu 1.50% (14)
+coupons   syscalls and threads 92.3% | regex-hot coupons.format cpu 3.20% (28) | gc-pressure  cpu 5.03% (44)
+labels    syscalls and threads 84.5% | concat-loop labels.join cpu 7.50% (59) | gc-pressure  cpu 23.38% (184)
+masks     syscalls and threads 91.5%
+nearby    syscalls and threads 83.5% | gc-pressure  cpu 8.79% (84)
+postal    syscalls and threads 91.6%
+prices    syscalls and threads 84.8% | gc-pressure  cpu 6.90% (64)
+receipts  syscalls and threads 82.3% | gc-pressure  cpu 21.25% (167)
+routing   syscalls and threads 92.5% | regex-hot routing.matches cpu 4.06% (35) | gc-pressure  cpu 4.75% (41)
+search    syscalls and threads 89.9% | concat-loop search.New alloc_space 0.78% (3) | gc-pressure  cpu 0.31% (3)
+sessions  syscalls and threads 83.9% | gc-pressure  cpu 19.68% (148)
+sitemap   syscalls and threads 84.7% | concat-loop sitemap.Render cpu 6.71% (50) | gc-pressure  cpu 20.81% (155)
+slugs     syscalls and threads 94.3% | concat-loop slugs.fold cpu 0.45% (4) | gc-pressure  cpu 0.78% (7)
+stock     syscalls and threads 73.4% | gc-pressure  cpu 30.61% (277)
+tariffs   syscalls and threads 94.3% | concat-loop tariffs.Table.Total cpu 2.64% (24) | gc-pressure  cpu 0.22% (2)

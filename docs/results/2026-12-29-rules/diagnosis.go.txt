@@ -1,0 +1,49 @@
+// Diagnosis after grading: the share of each rule with almost no threshold.
+package main
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+
+	pprof "github.com/google/pprof/profile"
+	"github.com/salmoriadev/brasa/internal/rules"
+)
+
+func read(p string) *pprof.Profile {
+	f, err := os.Open(p)
+	if err != nil { panic(err) }
+	defer f.Close()
+	v, err := pprof.Parse(f)
+	if err != nil { panic(err) }
+	return v
+}
+
+func main() {
+	const module = "github.com/salmoriadev/brasa/examples/eval"
+	t := rules.DefaultThresholds()
+	t.RegexShare, t.ConcatShare, t.GCShare = 1e-9, 1e-9, 1e-9
+	dirs, _ := filepath.Glob(os.Args[1] + "/*")
+	for _, d := range dirs {
+		s := filepath.Base(d)
+		cpu := read(d + "/cpu.pb.gz")
+		var total, sys int64
+		for _, x := range cpu.Sample {
+			v := x.Value[1]; total += v
+			if len(x.Location) > 0 && len(x.Location[0].Line) > 0 {
+				n := x.Location[0].Line[0].Function.Name
+				if strings.HasPrefix(n, "syscall.") || strings.HasPrefix(n, "internal/runtime/syscall") || n == "runtime.kevent" || strings.HasPrefix(n, "runtime.pthread_") || n == "runtime.usleep" || n == "runtime.madvise" { sys += v }
+			}
+		}
+		fmt.Printf("%-9s syscalls and threads %4.1f%%", s, 100*float64(sys)/float64(total))
+		in := rules.Input{Service: s, Module: module, CPU: cpu, Heap: read(d + "/heap.pb.gz"), Source: os.DirFS("examples/eval")}
+		for _, r := range rules.All() {
+			for _, f := range r.Evaluate(in, t).Findings {
+				name := f.Function[strings.LastIndex(f.Function, "/")+1:]
+				fmt.Printf(" | %s %s %s %.2f%% (%d)", f.Rule, name, f.Resource, 100*f.Share, f.Samples)
+			}
+		}
+		fmt.Println()
+	}
+}

@@ -70,7 +70,8 @@
 | Por que o benchmark do `invoice-export` varia tanto | Investigar o coletor de lixo. Até lá, ganho pequeno nesse serviço é recusado | Etapa 6 |
 | Nome definitivo | Manter Brasa, após checar conflitos | Etapa 3 |
 | Licença | Apache-2.0 | Publicação |
-| Limites das regras em Linux | Recalibrar com perfis de contêiner | Etapa 4 |
+| Limites das regras em Linux. Os atuais acharam 5 de 12 na avaliação feita no macOS | Recalibrar com perfis de contêiner dos serviços de calibração e avaliar com um conjunto novo | Antes de fechar a issue 18 |
+| `concat-loop` não vê o laço que está em quem chama a função (`receipts`) | Seguir a pilha até o chamador, com casos novos de teste, ou declarar como limite | Junto da recalibração |
 | Dois programas do mesmo módulo com `main.handler` têm a mesma impressão digital | Incluir a pasta do pacote principal | Etapa 6 |
 | Um serviço corrigido continua no relatório, com a data em que o achado foi visto, porque uma coleta sem achado não deixa rastro | Guardar a última coleta de cada serviço | Issue 16 |
 | Cinco tentativas toleram uma queda do armazenamento de cerca de 7,5 minutos; depois, mensagens boas vão para as mortas | Mais tentativas e um comando para reenviar as mortas | Issue 16 |

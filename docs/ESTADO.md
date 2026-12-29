@@ -32,7 +32,7 @@ Em 27/12/2026, nos dois serviços de exemplo com defeito corrigível, os dois pa
 ## Próximo passo
 
 1. Arthur revisa o [primeiro PR real](https://github.com/salmoriadev/brasa-examples/pull/1) e decide sobre o merge.
-2. Issue 18, que ainda precisa da autorização do Arthur: rodar a avaliação das regras **uma única vez**, sem mudar regra, limite ou serviço depois de ver o resultado. Quem for mexer nas regras antes disso não abre `examples/eval/ANSWERS.md`.
+2. Recalibrar as regras. A avaliação de 29/12/2026 deu **5 de 12, sem alarme falso**: meta não atingida (`docs/results/2026-12-29-rules/`). Seis das sete perdas foram pelo limite. Plano: perfis em contêiner Linux só dos serviços de calibração, novos limites e um conjunto de avaliação **novo**, porque o `examples/eval` já foi visto. A issue 18 continua aberta.
 3. Medir o peso da coleta com `test/load/overhead/run.sh`, com o Mac na tomada e livre: piloto de 20 pares, fixar o número de pares e só então a medição que vale.
 4. Issue 16 (AWS), que precisa da autorização do Arthur.
 

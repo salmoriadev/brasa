@@ -15,6 +15,13 @@ As metas abaixo são hipóteses. Só o que for medido entra no README, com data,
 | Aguenta escala? | Emissores simulados com perfis reais | 1.000 serviços simulados, sem perda |
 | Sobrevive a falhas? | Matar coletor e analisador durante a carga | Nenhum achado perdido, nenhum PR duplicado |
 
+## Medido até agora
+
+| Pergunta | Resultado | Onde |
+|---|---|---|
+| Acha os problemas certos? | **Meta não atingida:** 5 de 12, nenhum alarme falso em 5 | `results/2026-12-29-rules/` |
+| O benchmark se engana? A trava funciona? É rígida demais? | 0 em 50; 20 de 20 recusados; 7 de 7 bons aprovados | `results/2026-12-27-gate-2/` |
+
 ## Patches ruins obrigatórios
 
 Não compila; quebra teste; piora o tempo; não muda nada; melhora o tempo e piora memória; altera teste; altera benchmark; muda o comportamento em um caso que os testes não cobrem; altera `go.mod`; tenta acessar a rede; entra em laço infinito; consome memória sem parar; encerra o processo com código 0 antes dos testes.
