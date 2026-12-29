@@ -1,0 +1,3 @@
+GET /forecast/20
+GET /forecast/60
+GET /forecast/90

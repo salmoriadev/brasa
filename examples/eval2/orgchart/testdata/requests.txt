@@ -1,0 +1,4 @@
+GET /people/P1/outline
+GET /people/P1.4/outline
+GET /people/P1/outline
+GET /people/P1.9.2/outline

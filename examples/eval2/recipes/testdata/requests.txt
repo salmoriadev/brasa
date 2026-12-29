@@ -1,0 +1,3 @@
+GET /recipes/bread?servings=12
+GET /recipes/pancakes?servings=2
+GET /recipes/beans?servings=30

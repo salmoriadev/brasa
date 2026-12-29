@@ -1,0 +1,3 @@
+GET /runs/park?distance=1
+GET /runs/lake?distance=4
+GET /runs/city?distance=0.5

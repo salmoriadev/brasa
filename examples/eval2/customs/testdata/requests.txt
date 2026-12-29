@@ -1,0 +1,3 @@
+GET /shipments/0/problems
+GET /shipments/2/problems
+GET /shipments/5/problems

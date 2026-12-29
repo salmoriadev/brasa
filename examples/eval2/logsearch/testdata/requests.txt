@@ -1,0 +1,3 @@
+GET /search?q=status%3D5%5Cd%5Cd
+GET /search?q=%2F(login|checkout)+.*ms%3D6%5Cd%5Cd$
+GET /search?q=^10:4[0-5]
