@@ -1,0 +1,19 @@
+building
+auditlog: requests=53724 per_second=5969
+badges: requests=109877 per_second=12208
+contacts: requests=362237 per_second=40247
+coupons: requests=552260 per_second=61361
+labels: requests=30359 per_second=3372
+masks: requests=119954 per_second=13328
+nearby: requests=66247 per_second=7360
+postal: requests=130639 per_second=14514
+prices: requests=149281 per_second=16586
+receipts: requests=31892 per_second=3543
+routing: requests=528181 per_second=58685
+search: requests=113207 per_second=12577
+sessions: requests=31093 per_second=3454
+sitemap: requests=33606 per_second=3734
+slugs: requests=584100 per_second=64899
+stock: requests=20839 per_second=2315
+tariffs: requests=475043 per_second=52782
+profiles written to .tmp/eval-profiles

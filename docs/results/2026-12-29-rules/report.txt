@@ -1,0 +1,39 @@
+Same code, most wasted cores first. Each one takes one fix.
+
+  1. concat-loop: 0.115 cores in 1 service
+     function     github.com/salmoriadev/brasa/examples/eval/labels.join
+     module       github.com/salmoriadev/brasa/examples/eval
+     file         labels/labels.go:24
+     state        open
+     fingerprint  201e9765b143d02ce414ca4812d86c4850d7acdc2cbceecab6b1d31d4d84e6fb
+     - labels: 0.115 cores, 7.5% of its sampled CPU time, last seen 2026-12-29 19:36:19Z
+
+  2. concat-loop: 0.098 cores in 1 service
+     function     github.com/salmoriadev/brasa/examples/eval/sitemap.Render
+     module       github.com/salmoriadev/brasa/examples/eval
+     file         sitemap/sitemap.go:21
+     state        open
+     fingerprint  444d2b12f7486342dc54e3ed21a48c90d1a96d3f2d316319ca8cd2c0b391ae27
+     - sitemap: 0.098 cores, 6.7% of its sampled CPU time, last seen 2026-12-29 19:37:43Z
+
+  3. concat-loop: 1 not CPU time in 1 service
+     function     github.com/salmoriadev/brasa/examples/eval/slugs.fold
+     module       github.com/salmoriadev/brasa/examples/eval
+     file         slugs/slugs.go:32
+     state        open
+     fingerprint  6053bce9cb9fe0e713b3172623c37da0bbd9430643455861216f28bcfe4cac03
+     - slugs: not CPU time, 62.6% of its allocated bytes, last seen 2026-12-29 19:37:53Z
+
+Same pattern, most wasted cores first. Each place takes its own fix.
+  1. concat-loop: 0.213 cores + 1 not CPU time in 3 services and 3 places
+
+Signals of the whole process. Do not add them to the waste above.
+  gc-pressure: 2.048 cores in 6 services
+     - stock: 0.541 cores, 30.6% of its sampled CPU time, last seen 2026-12-29 19:38:02Z
+     - labels: 0.360 cores, 23.4% of its sampled CPU time, last seen 2026-12-29 19:36:19Z
+     - receipts: 0.327 cores, 21.2% of its sampled CPU time, last seen 2026-12-29 19:37:06Z
+     - sitemap: 0.303 cores, 20.8% of its sampled CPU time, last seen 2026-12-29 19:37:43Z
+     - sessions: 0.290 cores, 19.7% of its sampled CPU time, last seen 2026-12-29 19:37:34Z
+     - auditlog: 0.227 cores, 12.3% of its sampled CPU time, last seen 2026-12-29 19:35:41Z
+
+Cores assume that the pods of a service are alike. An unknown number of pods counts as 1.

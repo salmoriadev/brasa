@@ -1,0 +1,222 @@
+{
+  "same_code": [
+    {
+      "rule": "concat-loop",
+      "code": {
+        "fingerprint": "201e9765b143d02ce414ca4812d86c4850d7acdc2cbceecab6b1d31d4d84e6fb",
+        "module": "github.com/salmoriadev/brasa/examples/eval",
+        "function": "github.com/salmoriadev/brasa/examples/eval/labels.join",
+        "file": "labels/labels.go",
+        "line": 24,
+        "state": "open"
+      },
+      "places": 1,
+      "services": [
+        "labels"
+      ],
+      "known_cores": 0.11536028746419649,
+      "unknown_cores": 0,
+      "not_cpu": 0,
+      "occurrences": [
+        {
+          "service": "labels",
+          "fingerprint": "201e9765b143d02ce414ca4812d86c4850d7acdc2cbceecab6b1d31d4d84e6fb",
+          "function": "github.com/salmoriadev/brasa/examples/eval/labels.join",
+          "resource": "cpu",
+          "share": 0.07496823379923762,
+          "samples": 59,
+          "cores": 0.11536028746419649,
+          "last_seen": "2026-12-29T19:36:19Z"
+        }
+      ]
+    },
+    {
+      "rule": "concat-loop",
+      "code": {
+        "fingerprint": "444d2b12f7486342dc54e3ed21a48c90d1a96d3f2d316319ca8cd2c0b391ae27",
+        "module": "github.com/salmoriadev/brasa/examples/eval",
+        "function": "github.com/salmoriadev/brasa/examples/eval/sitemap.Render",
+        "file": "sitemap/sitemap.go",
+        "line": 21,
+        "state": "open"
+      },
+      "places": 1,
+      "services": [
+        "sitemap"
+      ],
+      "known_cores": 0.09787022403399581,
+      "unknown_cores": 0,
+      "not_cpu": 0,
+      "occurrences": [
+        {
+          "service": "sitemap",
+          "fingerprint": "444d2b12f7486342dc54e3ed21a48c90d1a96d3f2d316319ca8cd2c0b391ae27",
+          "function": "github.com/salmoriadev/brasa/examples/eval/sitemap.Render",
+          "resource": "cpu",
+          "share": 0.06711409395973154,
+          "samples": 50,
+          "cores": 0.09787022403399581,
+          "last_seen": "2026-12-29T19:37:43Z"
+        }
+      ]
+    },
+    {
+      "rule": "concat-loop",
+      "code": {
+        "fingerprint": "6053bce9cb9fe0e713b3172623c37da0bbd9430643455861216f28bcfe4cac03",
+        "module": "github.com/salmoriadev/brasa/examples/eval",
+        "function": "github.com/salmoriadev/brasa/examples/eval/slugs.fold",
+        "file": "slugs/slugs.go",
+        "line": 32,
+        "state": "open"
+      },
+      "places": 1,
+      "services": [
+        "slugs"
+      ],
+      "known_cores": 0,
+      "unknown_cores": 0,
+      "not_cpu": 1,
+      "occurrences": [
+        {
+          "service": "slugs",
+          "fingerprint": "6053bce9cb9fe0e713b3172623c37da0bbd9430643455861216f28bcfe4cac03",
+          "function": "github.com/salmoriadev/brasa/examples/eval/slugs.fold",
+          "resource": "alloc_space",
+          "share": 0.6261361510510012,
+          "samples": 3569,
+          "cores": null,
+          "last_seen": "2026-12-29T19:37:53Z"
+        }
+      ]
+    }
+  ],
+  "same_pattern": [
+    {
+      "rule": "concat-loop",
+      "places": 3,
+      "services": [
+        "labels",
+        "sitemap",
+        "slugs"
+      ],
+      "known_cores": 0.2132305114981923,
+      "unknown_cores": 0,
+      "not_cpu": 1,
+      "occurrences": [
+        {
+          "service": "labels",
+          "fingerprint": "201e9765b143d02ce414ca4812d86c4850d7acdc2cbceecab6b1d31d4d84e6fb",
+          "function": "github.com/salmoriadev/brasa/examples/eval/labels.join",
+          "resource": "cpu",
+          "share": 0.07496823379923762,
+          "samples": 59,
+          "cores": 0.11536028746419649,
+          "last_seen": "2026-12-29T19:36:19Z"
+        },
+        {
+          "service": "sitemap",
+          "fingerprint": "444d2b12f7486342dc54e3ed21a48c90d1a96d3f2d316319ca8cd2c0b391ae27",
+          "function": "github.com/salmoriadev/brasa/examples/eval/sitemap.Render",
+          "resource": "cpu",
+          "share": 0.06711409395973154,
+          "samples": 50,
+          "cores": 0.09787022403399581,
+          "last_seen": "2026-12-29T19:37:43Z"
+        },
+        {
+          "service": "slugs",
+          "fingerprint": "6053bce9cb9fe0e713b3172623c37da0bbd9430643455861216f28bcfe4cac03",
+          "function": "github.com/salmoriadev/brasa/examples/eval/slugs.fold",
+          "resource": "alloc_space",
+          "share": 0.6261361510510012,
+          "samples": 3569,
+          "cores": null,
+          "last_seen": "2026-12-29T19:37:53Z"
+        }
+      ]
+    }
+  ],
+  "signals": [
+    {
+      "rule": "gc-pressure",
+      "places": 6,
+      "services": [
+        "auditlog",
+        "labels",
+        "receipts",
+        "sessions",
+        "sitemap",
+        "stock"
+      ],
+      "known_cores": 2.0476971484103506,
+      "unknown_cores": 0,
+      "not_cpu": 0,
+      "occurrences": [
+        {
+          "service": "stock",
+          "fingerprint": "33f8ef84d6d78ee7f9ec9dcb52378828788b2f4440adfc1224013e04a562a152",
+          "function": "",
+          "resource": "cpu",
+          "share": 0.3060773480662983,
+          "samples": 277,
+          "cores": 0.5408290328570854,
+          "last_seen": "2026-12-29T19:38:02Z"
+        },
+        {
+          "service": "labels",
+          "fingerprint": "e0979b8a03a8c6c736b07837a039d5da56c128b60001306d4f9af2b17de1a49a",
+          "function": "",
+          "resource": "cpu",
+          "share": 0.2337992376111817,
+          "samples": 184,
+          "cores": 0.35976767615952804,
+          "last_seen": "2026-12-29T19:36:19Z"
+        },
+        {
+          "service": "receipts",
+          "fingerprint": "1fe3a869a37808e4353bbf9532280309916ef7c7471c4be79beb192f9e050bf5",
+          "function": "",
+          "resource": "cpu",
+          "share": 0.21246819338422393,
+          "samples": 167,
+          "cores": 0.3268099069387675,
+          "last_seen": "2026-12-29T19:37:06Z"
+        },
+        {
+          "service": "sitemap",
+          "fingerprint": "835c7aadd23e10af57cdacb9015afe9ea56183d4a19b31cc94cb4c069c7c5e72",
+          "function": "",
+          "resource": "cpu",
+          "share": 0.2080536912751678,
+          "samples": 155,
+          "cores": 0.303397694505387,
+          "last_seen": "2026-12-29T19:37:43Z"
+        },
+        {
+          "service": "sessions",
+          "fingerprint": "c98de0d51de7f12f9b8fb4ece8e2f8bc7f73cc981caade9e24c463d2ebe189f7",
+          "function": "",
+          "resource": "cpu",
+          "share": 0.19680851063829788,
+          "samples": 148,
+          "cores": 0.28995478579076506,
+          "last_seen": "2026-12-29T19:37:34Z"
+        },
+        {
+          "service": "auditlog",
+          "fingerprint": "040f2df68d11f4936440fc784113d92573e76a327478cddd89bd882c067afc8e",
+          "function": "",
+          "resource": "cpu",
+          "share": 0.12314225053078556,
+          "samples": 116,
+          "cores": 0.22693805215881743,
+          "last_seen": "2026-12-29T19:35:41Z"
+        }
+      ]
+    }
+  ],
+  "superseded": 0,
+  "undecided": [],
+  "truncated": false
+}
