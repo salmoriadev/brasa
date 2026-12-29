@@ -1,8 +1,12 @@
 # Estado
 
 - **Com quem está:** livre
-- **Onda:** 5 concluída. Próxima issue 18, avaliação
+- **Onda:** 5 concluída. Issue 18 em andamento, avaliação
 - **Atualizado em:** 29/12/2026
+
+## Avaliação em projetos abertos
+
+[PR 43, parte da issue 18](results/2026-12-29-open-source/). Os 21 benchmarks em 10 pacotes de Chi, Goldmark e Miniflux rodaram sem falha. Nenhum achado de `regex-hot` ou `concat-loop`. Os dois de `gc-pressure` são inconclusivos e precisam de revisão humana. Nenhum caso de dados insuficientes. Um clone limpo reproduziu os 10 relatórios. A issue 18 continua aberta para as medições com o Mac livre.
 
 ## Pronto na onda 5
 
@@ -43,7 +47,7 @@ O [PR 40](https://github.com/salmoriadev/brasa/pull/40) corrigiu a regressão do
 ## Próximo passo
 
 1. Arthur revisa o [primeiro PR real](https://github.com/salmoriadev/brasa-examples/pull/1) e decide sobre o merge.
-2. As tarefas estão prontas em `docs/prompts-passagem.md`, na ordem recomendada: projetos abertos (18), medições com o Mac livre (18) e README (19).
+2. As tarefas estão prontas em `docs/prompts-passagem.md`, na ordem recomendada: medições com o Mac livre (18) e README (19).
 
 ## Esperando o Arthur
 

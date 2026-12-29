@@ -21,6 +21,7 @@ As metas abaixo são hipóteses. Só o que for medido entra no README, com data,
 |---|---|---|
 | Acha os problemas certos? | Em Linux: **meta atingida**, 11 de 12, nenhum alarme falso em 5 | `results/2026-12-29-rules-2/` |
 | O mesmo, na primeira vez, no macOS | **Meta não atingida:** 5 de 12, nenhum alarme falso em 5 | `results/2026-12-29-rules/` |
+| Funciona fora do laboratório? | Chi, Goldmark e Miniflux, 10 pacotes. Nenhum achado de `regex-hot` ou `concat-loop`, 2 de `gc-pressure` inconclusivos e nenhum caso de dados insuficientes. Benchmark não representa o serviço real. Classificação por IA, pendente de revisão | [Perfis e análise](results/2026-12-29-open-source/) |
 | O benchmark se engana? A trava funciona? É rígida demais? | 0 em 50; 20 de 20 recusados; 7 de 7 bons aprovados | `results/2026-12-27-gate-2/` |
 | Aguenta escala? | Em duas execuções com 1.000 serviços simulados cada, Moto e DynamoDB Local, nenhuma perda ou duplicata. O coletor e os workers param dentro de um só processo, sem SIGKILL | [Resultados](results/2026-12-29-simulated-fleet/) |
 
