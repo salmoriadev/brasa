@@ -36,14 +36,14 @@ internal/github/      criação de PR
 testdata/             perfis e patches de teste
 examples/eval/        serviços que só avaliam as regras
 test/load/            simulador de frota e peso da coleta
-deploy/               Helm e Terraform
+deploy/               Helm
 ```
 
 Crie cada pasta só quando a etapa precisar dela.
 
 ## Interfaces trocáveis
 
-| Interface | Local | AWS |
+| Interface | Local | Protocolo da AWS, em emulador |
 |---|---|---|
 | Perfis | Sistema de arquivos | S3 |
 | Fila | Memória | SQS com DLQ |
@@ -108,6 +108,7 @@ Contêiner reduz o risco, mas não é uma barreira perfeita. Enquanto o alvo for
 | Código sensível enviado à IA | Só o trecho necessário, só de repositórios de exemplo ou abertos |
 | Token do GitHub vaza | GitHub App com acesso mínimo e token curto, só no processo que abre o PR |
 
-## AWS (etapa 5)
+## Sem nuvem paga
 
-EC2 pequena com k3s, S3, SQS, DynamoDB e IAM, tudo em Terraform. GitHub Actions entra por OIDC, sem chave fixa. Acesso à máquina pelo Session Manager, sem SSH aberto. Alerta de gasto criado **antes** do resto. k3s em vez de EKS evita a [taxa por cluster](https://aws.amazon.com/eks/pricing/).
+O fluxo completo roda em um cluster k3d, com emuladores locais de S3 e SQS e o DynamoDB Local (decisão 62). Os adaptadores usam os protocolos da AWS, mas **nada foi provado na AWS**, e isso é dito onde o resultado aparecer.
+

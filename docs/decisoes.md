@@ -65,6 +65,7 @@
 | 59 | `concat-loop` não olha o laço de quem chama a função. É um limite declarado | Acusaria funções corretas que só montam um texto curto. A primeira avaliação perdeu um defeito por isso (`receipts`) |
 | 60 | Limites das regras por uma conta escrita antes da coleta, em `calibracao.md` | Quem calibra já viu a primeira avaliação, e escolher o número à mão seria ajustar às respostas |
 | 61 | `regex-hot` e `concat-loop` em 2%, `gc-pressure` em 15% | Saíram da conta da decisão 60, com 12 coletas em contêiner Linux |
+| 62 | Nada na AWS paga, e sem Terraform. O fluxo completo roda no k3d, com emuladores locais de S3 e SQS e o DynamoDB Local. Substitui a etapa 5 original e a parte de nuvem da decisão 6 | O Arthur não quer gastar com AWS. Terraform que nunca foi aplicado não provaria nada |
 
 ## Em aberto
 

@@ -1,7 +1,7 @@
 # Estado
 
-- **Com quem está:** Claude
-- **Onda:** 5, com as issues 14 e 15 prontas. A 17 também. Falta a 16 (AWS)
+- **Com quem está:** livre, a caminho do Codex
+- **Onda:** 5, com as issues 14 e 15 prontas. A 17 também. Falta a 16, agora sem AWS
 - **Atualizado em:** 29/12/2026
 
 ## Pronto na onda 5
@@ -36,14 +36,12 @@ Issue 34 fechada: limites refeitos com perfis de contêiner Linux, pela conta de
 ## Próximo passo
 
 1. Arthur revisa o [primeiro PR real](https://github.com/salmoriadev/brasa-examples/pull/1) e decide sobre o merge.
-2. Medir o peso da coleta com `test/load/overhead/run.sh`, com o Mac na tomada e livre: piloto de 20 pares, fixar o número de pares e só então a medição que vale.
-3. Issue 16 (AWS), que precisa da autorização do Arthur.
-4. O resto da issue 18: dois ou três projetos abertos em Go, IA contra patch fixo e custo por PR. Depois, a issue 19.
+2. As tarefas estão prontas em `docs/prompts-passagem.md`, na ordem recomendada: alarme falso da `concat-loop`, fluxo completo sem AWS (issue 16), projetos abertos (18), medições com o Mac livre (18) e README (19).
 
 ## Esperando o Arthur
 
 - Tirar do App as permissões Actions, Checks e Code quality, que ele não usa. A instalação já está limitada ao `brasa-examples`.
-- Issue 16: conta e orçamento da AWS, e instalar o Terraform.
+- Deixar o Mac livre e na tomada, por pouco mais de 1 hora, para as medições.
 
 ## Cuidados para quem assumir
 
