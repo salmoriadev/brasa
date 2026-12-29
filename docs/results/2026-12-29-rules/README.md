@@ -45,5 +45,5 @@ Diagnóstico feito **depois** da nota, com os mesmos perfis e quase sem limite (
 
 - São 12 defeitos escritos para este projeto, não uma amostra de serviços reais. Quem os criou podia ler as regras.
 - Com 5 serviços limpos, nenhum alarme falso ainda permite uma taxa real de até cerca de 45% (95% de confiança).
-- É uma coleta por serviço. `auditlog` ficou a uma amostra do limite: outra coleta poderia dar 6 de 12, ou 4.
+- É uma coleta por serviço. `auditlog` ficou a uma amostra do limite: outra coleta poderia dar 6 de 12, o que também não atinge a meta.
 - Baixar os limites agora e refazer a conta com estes serviços daria uma nota inflada. Este conjunto já foi visto: serve para aprender, não para uma nova nota sem viés.
