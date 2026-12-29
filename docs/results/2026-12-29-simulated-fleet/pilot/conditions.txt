@@ -1,0 +1,9 @@
+commit=0b5f525df2d076338737d92b89d4400590cf5687
+simulated_services=40
+Collector and workers stop within one process, without SIGKILL.
+go version go1.27.5 darwin/arm64
+Docker 29.5.2, aarch64, 6 CPUs, 10404986880 bytes
+motoserver/moto:5.2.7 sha256:9d6a02f85c40484818cece7a5f54cb27ca4a5eabcfe395c8da1462dcd4997219
+amazon/dynamodb-local:latest sha256:6ada631ec7aa5fc83446855eb17233e3dad184fec47477e8140c6c569cfe0c86
+elapsed_seconds=13
+exit=0

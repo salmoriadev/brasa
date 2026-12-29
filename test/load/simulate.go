@@ -19,6 +19,7 @@ import (
 	"github.com/salmoriadev/brasa/internal/finding"
 	"github.com/salmoriadev/brasa/internal/fleet"
 	"github.com/salmoriadev/brasa/internal/store"
+	"github.com/salmoriadev/brasa/internal/store/aws"
 	"github.com/salmoriadev/brasa/internal/store/files"
 	"github.com/salmoriadev/brasa/internal/store/memory"
 )
@@ -30,9 +31,10 @@ const maxAttempts = 5
 const maxRecords = 1_000_000
 
 type config struct {
-	root     string // of the repository
-	storage  string // directory of the profiles
-	services int
+	root         string // of the repository
+	storage      string // directory of the profiles
+	moto, dynamo string // disposable endpoints, empty for the original storage
+	services     int
 	// rounds are complete, and each stop of the collector adds one that is cut.
 	rounds         int
 	collectorStops int
@@ -192,6 +194,30 @@ func (p linkedProfiles) Get(ctx context.Context, id store.ProfileID) ([]byte, er
 func padded(service int) string      { return fmt.Sprintf("%05d", service) }
 func serviceName(service int) string { return "simulated-" + padded(service) }
 
+// openStorage changes only the stores under the counter and interruption hooks.
+func (c config) openStorage(ctx context.Context) (analyze.Storage, func() error, error) {
+	if c.moto != "" || c.dynamo != "" {
+		p, q, err := aws.Open(ctx, c.moto)
+		if err != nil {
+			return analyze.Storage{}, nil, err
+		}
+		f, err := aws.OpenFindings(ctx, c.dynamo)
+		if err != nil {
+			return analyze.Storage{}, nil, err
+		}
+		return analyze.Storage{Profiles: p, Queue: q, Findings: f}, func() error { return nil }, nil
+	}
+	q, err := memory.NewQueue(memory.SystemClock{}, maxAttempts)
+	if err != nil {
+		return analyze.Storage{}, nil, err
+	}
+	p, err := files.Open(c.storage)
+	if err != nil {
+		return analyze.Storage{}, nil, err
+	}
+	return analyze.Storage{Profiles: p, Queue: q, Findings: memory.NewFindings(time.Now)}, p.Close, nil
+}
+
 // simulate runs the fleet until every message is settled.
 func simulate(ctx context.Context, c config) (r report, count *counter, err error) {
 	if err := c.check(); err != nil {
@@ -212,24 +238,19 @@ func simulate(ctx context.Context, c config) (r report, count *counter, err erro
 	defer func() { err = errors.Join(err, sources.Close()) }()
 
 	// The real storage, seen through the counter.
-	profiles, err := files.Open(c.storage)
+	storage, closeStorage, err := c.openStorage(ctx)
 	if err != nil {
 		return report{}, nil, err
 	}
-	defer func() { err = errors.Join(err, profiles.Close()) }()
-	realQueue, err := memory.NewQueue(memory.SystemClock{}, maxAttempts)
-	if err != nil {
-		return report{}, nil, err
-	}
-	realFindings := memory.NewFindings(time.Now)
+	defer func() { err = errors.Join(err, closeStorage()) }()
 	fleetServices := &services{
 		models: models, count: c.services, hold: c.hold,
 		total: c.rounds + c.collectorStops, cut: c.collectorStops, done: make(chan struct{}),
 	}
 	count = newCounter(c.services, func(i int) []expected { return fleetServices.model(i).findings })
 	fleetServices.counter = count
-	var queue store.Queue = realQueue
-	var findings store.Findings = realFindings
+	queue := storage.Queue
+	findings := storage.Findings
 	if c.breakQueue != nil {
 		queue = c.breakQueue(queue)
 	}
@@ -268,7 +289,7 @@ func simulate(ctx context.Context, c config) (r report, count *counter, err erro
 			for workCtx.Err() == nil {
 				one, stop := context.WithCancel(workCtx)
 				l := &link{Queue: queue, Findings: findings, stops: plan, stop: stop}
-				s := analyze.Storage{Profiles: linkedProfiles{profiles, l}, Queue: l, Findings: l}
+				s := analyze.Storage{Profiles: linkedProfiles{storage.Profiles, l}, Queue: l, Findings: l}
 				analyze.NewWorker(s, sources, c.concurrency, c.visibility, c.log).Run(one)
 				stop()
 			}
@@ -292,7 +313,7 @@ func simulate(ctx context.Context, c config) (r report, count *counter, err erro
 		collector := &collect.Collector{
 			Discoverer: &discovery{services: fleetServices, round: -1},
 			Fetcher:    collect.NewHTTPFetcher(limits),
-			Sink:       collect.Sink{Profiles: profiles, Queue: queue},
+			Sink:       collect.Sink{Profiles: storage.Profiles, Queue: queue},
 			Schedule:   collect.Schedule{Concurrency: c.collecting},
 			Log:        c.log,
 		}
@@ -314,7 +335,7 @@ func simulate(ctx context.Context, c config) (r report, count *counter, err erro
 	r.CollectorStops = collectors - 1
 
 	for {
-		dead, err := realQueue.DeadLetters(ctx, maxRecords)
+		dead, err := storage.Queue.DeadLetters(ctx, maxRecords)
 		if err != nil {
 			break
 		}
@@ -344,7 +365,7 @@ func simulate(ctx context.Context, c config) (r report, count *counter, err erro
 		}
 	}
 
-	records, truncated, err := fleet.Load(ctx, realFindings, maxRecords)
+	records, truncated, err := fleet.Load(ctx, storage.Findings, maxRecords)
 	if err != nil {
 		return report{}, nil, err
 	}

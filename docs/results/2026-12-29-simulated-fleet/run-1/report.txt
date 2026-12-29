@@ -1,0 +1,33 @@
+Simulated services with Moto and DynamoDB Local. Collector and workers stop within one process, without SIGKILL.
+2026-12-29T21:04:41Z, go1.27.5 darwin/arm64, 14 CPUs
+load -services 1000 -moto-endpoint http://127.0.0.1:32775 -dynamodb-endpoint http://127.0.0.1:32777 -details docs/results/2026-12-29-simulated-fleet/run-1/details.csv -v
+
+simulated services                             1000
+rounds complete / cut in the middle            3 / 1
+collector restarts                             1
+worker restarts, orderly                       2
+worker restarts, cut off after receiving       2
+worker restarts, cut off after recording       2
+
+profiles served, CPU / heap                    3500 / 3499
+messages expected / sent                       3492 / 3492
+messages delivered / delivered again           3495 / 8
+collections recorded / repetitions refused     3495 / 2
+findings in the recorded collections           4366
+findings in the storage, expected / found      1250 / 1250
+left for the next round by a cut               508
+
+LOSSES                                         0
+  not sent / not processed                     0 / 0
+  findings missing / old in the storage        0 / 0
+DUPLICATES                                     0
+  messages / records                           0 / 0
+DEAD LETTERS                                   0
+wrong findings / extra in the storage          0 / 0
+messages with unknown profiles                 0
+
+time collecting / until the last message       1m10.943s / 2m23.45s
+messages sent per second, while collecting     49.2
+collections recorded per second, in total      24.4
+profiles served, MB                            84.7
+largest memory of the whole process, MB        61.1

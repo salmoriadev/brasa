@@ -267,3 +267,15 @@ func TestRun(t *testing.T) {
 		}
 	}
 }
+
+func TestEmulatorFlagsRequireBothEndpoints(t *testing.T) {
+	for _, args := range [][]string{
+		{"-moto-endpoint=http://127.0.0.1:1"},
+		{"-dynamodb-endpoint=http://127.0.0.1:1"},
+		{"-moto-endpoint=", "-dynamodb-endpoint="},
+	} {
+		if err := run(t.Context(), args, io.Discard, io.Discard); err == nil || !strings.Contains(err.Error(), "both -moto-endpoint") {
+			t.Errorf("args %v: %v", args, err)
+		}
+	}
+}

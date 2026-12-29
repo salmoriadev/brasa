@@ -13,7 +13,7 @@ go run ./test/load -services 1000 -details .tmp/details.csv
 It ends with an error if anything is lost, duplicated or wrong. `make check` runs
 a small size of it, with 40 simulated services.
 
-What is real: the profiles in `testdata/profiles`, HTTP, `collect.Collector`,
+In the default mode, what is real: the profiles in `testdata/profiles`, HTTP, `collect.Collector`,
 `collect.HTTPFetcher`, the storage in `internal/store/files` and
 `internal/store/memory`, and the worker of `internal/analyze` with every rule.
 
@@ -23,8 +23,31 @@ What is **simulated**:
   path, and repeats the profiles of four services. They answer at once, unless
   `-cpu-time 5s` makes the CPU profile take as long as a real one.
 - **The discovery.** There is no Kubernetes here.
-- **The queue is in memory, and everything runs in one process.** Stopping a part
-  is not the crash of a process, and this says nothing about SQS.
+- **The default queue is in memory.** The collector and workers stop within
+  one process, without SIGKILL. The default mode does not exercise SQS.
+
+### Local emulators
+
+From the repository root, use a new output directory for each run.
+
+```sh
+DOCKER_CONTEXT=colima-brasa test/load/emulators.sh 40 .tmp/simulated-pilot
+```
+
+The script starts fresh, empty containers from the cached `motoserver/moto:5.2.7`
+and `amazon/dynamodb-local:latest` images. It binds random loopback ports,
+passes both `-moto-endpoint` and `-dynamodb-endpoint` to the simulator and
+removes only those container IDs on exit. Moto holds the simulated services'
+profiles and queue, including dead letters. DynamoDB Local holds the findings.
+The adapters use fake credentials. The collector and workers stop within one
+process, without SIGKILL. The same counter observes both storage modes.
+
+The output directory contains `conditions.txt`, `report.txt`, `details.csv` and
+`events.jsonl`. The report measures the simulator process. Its memory excludes
+the emulators, and its time to the last message excludes setup and the final
+storage read. The script records elapsed seconds including setup and cleanup.
+A send canceled during a collector stop may still reach Moto. Check the cut
+round for deliveries without a confirmed send before comparing totals.
 
 ### How it counts
 
