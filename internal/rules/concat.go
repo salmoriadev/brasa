@@ -9,7 +9,7 @@ import (
 	"github.com/salmoriadev/brasa/internal/profile"
 )
 
-// ConcatLoop reports functions that build strings by concatenation in a loop.
+// ConcatLoop reports functions that accumulate strings by concatenation in a loop.
 type ConcatLoop struct{}
 
 // ID implements Rule.
@@ -65,7 +65,7 @@ func (r ConcatLoop) Evaluate(in Input, limits Thresholds) Outcome {
 				}, true
 			}
 		}
-		for _, f := range collect(v, resource, limits.ConcatShare, classify(inLoop)) {
+		for _, f := range collect(v, resource, limits.ConcatShare, classify(accumulating)) {
 			if !slices.ContainsFunc(found, func(o finding.Finding) bool { return o.Fingerprint == f.Fingerprint }) {
 				found = append(found, f)
 			}

@@ -66,6 +66,7 @@
 | 60 | Limites das regras por uma conta escrita antes da coleta, em `calibracao.md` | Quem calibra já viu a primeira avaliação, e escolher o número à mão seria ajustar às respostas |
 | 61 | `regex-hot` e `concat-loop` em 2%, `gc-pressure` em 15% | Saíram da conta da decisão 60, com 12 coletas em contêiner Linux |
 | 62 | Nada na AWS paga, e sem Terraform. O fluxo completo roda no k3d, com emuladores locais de S3 e SQS e o DynamoDB Local. Substitui a etapa 5 original e a parte de nuvem da decisão 6 | O Arthur não quer gastar com AWS. Terraform que nunca foi aplicado não provaria nada |
+| 63 | `concat-loop` mantém 2% e exige que a atribuição no laço reutilize o texto do destino, inclusive em campo ou valor de mapa | Antes, a regra acusou as três coletas de [chaves independentes](results/2026-12-29-stock-total/). O custo da concatenação por si só não mostra que o texto cresce |
 
 ## Em aberto
 
@@ -74,7 +75,6 @@
 | Por que o benchmark do `invoice-export` varia tanto | Investigar o coletor de lixo. Até lá, ganho pequeno nesse serviço é recusado | Etapa 6 |
 | Nome definitivo | Manter Brasa, após checar conflitos | Etapa 3 |
 | Licença | Apache-2.0 | Publicação |
-| O limite de 2% da `concat-loop` pode acusar código correto que junta textos curtos. A segunda avaliação não teve esse caso | Criar o caso na calibração. Se acusar, exigir que o texto cresça no laço | Antes da publicação |
 | Dois programas do mesmo módulo com `main.handler` têm a mesma impressão digital | Incluir a pasta do pacote principal | Etapa 6 |
 | Um serviço corrigido continua no relatório, com a data em que o achado foi visto, porque uma coleta sem achado não deixa rastro | Guardar a última coleta de cada serviço | Issue 16 |
 | Cinco tentativas toleram uma queda do armazenamento de cerca de 7,5 minutos; depois, mensagens boas vão para as mortas | Mais tentativas e um comando para reenviar as mortas | Issue 16 |

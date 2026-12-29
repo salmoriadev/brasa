@@ -21,8 +21,8 @@ type verdict int
 const (
 	// notFound means the function is not in the source.
 	notFound verdict = iota
-	outsideLoop
-	inLoop
+	independent
+	accumulating
 )
 
 // sourceTree reads the packages of a service on demand.
@@ -42,7 +42,7 @@ type declaration struct {
 // site is a string concatenation that is not a constant.
 type site struct {
 	first, last int64 // lines
-	loop        bool
+	grows       bool
 	// literal is true inside a function literal, which runs as a frame of its
 	// own in the profile.
 	literal bool
@@ -79,19 +79,19 @@ func (t *sourceTree) check(f profile.Frame, concatenated bool) (verdict, string)
 	}
 
 	var onLine []site
-	anyLoop := false
+	anyGrowth := false
 	for _, d := range declarations {
 		for _, s := range d.sites {
 			if s.literal != f.Closure() {
 				continue
 			}
-			anyLoop = anyLoop || s.loop && s.certain
+			anyGrowth = anyGrowth || s.grows && s.certain
 			if s.first <= f.Line && f.Line <= s.last && (s.certain || concatenated) {
 				onLine = append(onLine, s)
 			}
 		}
 	}
-	result := outsideLoop
+	result := independent
 	switch {
 	case len(onLine) > 0:
 		// A concatenation may be an argument inside a larger one that spans
@@ -101,14 +101,14 @@ func (t *sourceTree) check(f profile.Frame, concatenated bool) (verdict, string)
 			smallest = min(smallest, s.last-s.first)
 		}
 		for _, s := range onLine {
-			if s.loop && s.last-s.first == smallest {
-				result = inLoop
+			if s.grows && s.last-s.first == smallest {
+				result = accumulating
 			}
 		}
-	case concatenated && anyLoop:
+	case concatenated && anyGrowth:
 		// The line does not match, so the source is not exactly the one that
-		// was compiled, but the function does concatenate in a loop.
-		result = inLoop
+		// was compiled, but the function does accumulate text in a loop.
+		result = accumulating
 	}
 	return result, declarations[0].file
 }
@@ -159,7 +159,10 @@ func (t *sourceTree) load(dir string, isMain bool) map[string][]declaration {
 
 	// Imports are not loaded, so there will be errors. What is known about the
 	// types of this package is enough to tell most strings from numbers.
-	info := &types.Info{Types: map[ast.Expr]types.TypeAndValue{}}
+	info := &types.Info{
+		Types: map[ast.Expr]types.TypeAndValue{},
+		Uses:  map[*ast.Ident]types.Object{},
+	}
 	conf := types.Config{Importer: noImporter{}, Error: func(error) {}, FakeImportC: true}
 	_, _ = conf.Check(dir, fset, files, info)
 
@@ -233,10 +236,12 @@ func symbolOf(d *ast.FuncDecl) string {
 
 // walker records concatenations, keeping track of the enclosing loop.
 type walker struct {
-	fset          *token.FileSet
-	info          *types.Info
-	loop, literal bool
-	sites         *[]site
+	fset    *token.FileSet
+	info    *types.Info
+	loop    token.Pos // start of repeated declarations, or NoPos outside loops
+	literal bool
+	growth  ast.Expr // outer + of a self-assignment
+	sites   *[]site
 }
 
 // Visit implements ast.Visitor.
@@ -245,12 +250,12 @@ func (w walker) Visit(n ast.Node) ast.Visitor {
 	case *ast.FuncLit:
 		// A literal created in a loop may run later, once or never. Only a
 		// loop inside it counts.
-		w.loop, w.literal = false, true
+		w.loop, w.literal, w.growth = token.NoPos, true, nil
 	case *ast.ForStmt:
 		if n.Init != nil {
 			ast.Walk(w, n.Init) // runs once
 		}
-		w.loop = true
+		w.loop = n.Body.Pos()
 		if n.Cond != nil {
 			ast.Walk(w, n.Cond)
 		}
@@ -261,24 +266,93 @@ func (w walker) Visit(n ast.Node) ast.Visitor {
 		return nil
 	case *ast.RangeStmt:
 		ast.Walk(w, n.X) // runs once
-		w.loop = true
+		w.loop = n.Pos()
 		ast.Walk(w, n.Body)
 		return nil
 	case *ast.BinaryExpr:
 		if n.Op == token.ADD {
-			w.record(n, n, n.X, n.Y)
+			w.record(n, n, n.X, n.Y, n == w.growth)
 		}
 	case *ast.AssignStmt:
 		if n.Tok == token.ADD_ASSIGN {
-			w.record(n, nil, n.Lhs[0], n.Rhs[0])
+			w.record(n, nil, n.Lhs[0], n.Rhs[0], w.persists(n.Lhs[0]))
+		} else if n.Tok == token.ASSIGN && len(n.Lhs) == len(n.Rhs) {
+			for i, lhs := range n.Lhs {
+				ast.Walk(w, lhs)
+				rhs := ast.Unparen(n.Rhs[i])
+				w.growth = nil
+				if w.persists(lhs) && addsTo(rhs, lhs) {
+					w.growth = rhs
+				}
+				ast.Walk(w, rhs)
+			}
+			return nil
 		}
 	}
 	return w
 }
 
+// A local declared anew on every iteration cannot carry text to the next.
+// For a field or map entry, check the container, not the key.
+func (w walker) persists(e ast.Expr) bool {
+	if !w.loop.IsValid() {
+		return false
+	}
+	switch x := ast.Unparen(e).(type) {
+	case *ast.Ident:
+		obj := w.info.Uses[x]
+		// A package variable can be declared after the function.
+		return obj != nil && (obj.Pos() < w.loop || obj.Pkg() != nil && obj.Parent() == obj.Pkg().Scope())
+	case *ast.SelectorExpr:
+		return w.persists(x.X)
+	case *ast.IndexExpr:
+		return w.persists(x.X)
+	case *ast.StarExpr:
+		return w.persists(x.X)
+	}
+	return false
+}
+
+// Follow only + operands. Reading x in a call or slice is not appending to x.
+func addsTo(e, target ast.Expr) bool {
+	sum, ok := ast.Unparen(e).(*ast.BinaryExpr)
+	if !ok || sum.Op != token.ADD {
+		return false
+	}
+	return samePlace(sum.X, target) || samePlace(sum.Y, target) ||
+		addsTo(sum.X, target) || addsTo(sum.Y, target)
+}
+
+// Compare the entire path, including receivers and keys. Two calls with the
+// same spelling need not return the same key.
+func samePlace(a, b ast.Expr) bool {
+	b = ast.Unparen(b)
+	switch x := ast.Unparen(a).(type) {
+	case *ast.Ident:
+		y, ok := b.(*ast.Ident)
+		return ok && x.Name == y.Name
+	case *ast.BinaryExpr:
+		y, ok := b.(*ast.BinaryExpr)
+		return ok && x.Op == y.Op && samePlace(x.X, y.X) && samePlace(x.Y, y.Y)
+	case *ast.BasicLit:
+		y, ok := b.(*ast.BasicLit)
+		return ok && x.Value == y.Value
+	case *ast.SelectorExpr:
+		y, ok := b.(*ast.SelectorExpr)
+		return ok && x.Sel.Name == y.Sel.Name && samePlace(x.X, y.X)
+	case *ast.IndexExpr:
+		y, ok := b.(*ast.IndexExpr)
+		return ok && samePlace(x.X, y.X) && samePlace(x.Index, y.Index)
+	case *ast.StarExpr:
+		y, ok := b.(*ast.StarExpr)
+		return ok && samePlace(x.X, y.X)
+	}
+	return false
+}
+
 // record adds a site unless the operands are numbers or the result, when it is
 // an expression, is a constant.
-func (w walker) record(n ast.Node, result ast.Expr, x, y ast.Expr) {
+func (w walker) record(n ast.Node, result ast.Expr, x, y ast.Expr, grows bool) {
 	if result != nil && w.info.Types[result].Value != nil {
 		return
 	}
@@ -294,7 +368,7 @@ func (w walker) record(n ast.Node, result ast.Expr, x, y ast.Expr) {
 	*w.sites = append(*w.sites, site{
 		first:   int64(w.fset.Position(n.Pos()).Line),
 		last:    int64(w.fset.Position(n.End()).Line),
-		loop:    w.loop,
+		grows:   grows,
 		literal: w.literal,
 		certain: certain,
 	})
