@@ -1,7 +1,7 @@
 # Estado
 
 - **Com quem está:** livre
-- **Onda:** 5, com as issues 14 e 15 prontas. A 17 também. Falta a 16, agora sem AWS
+- **Onda:** 5 concluída. Próxima issue 18, avaliação
 - **Atualizado em:** 29/12/2026
 
 ## Pronto na onda 5
@@ -10,9 +10,10 @@
 |---|---|---|
 | 14 | 31 | Fechada. Analisador e relatório da frota, testados com armazenamento em memória e arquivos |
 | 15 | 32 | Fechada. No k3d com carga, acusou os dois serviços limitados (76,4% e 99,7% dos períodos), não acusou o que tem folga (0,0%) e respondeu "dados insuficientes" para o sem limite. É uma execução, que prova o funcionamento e não calibra a regra |
+| 16 | 41 | Fechada. [Fluxo local no k3d](results/2026-12-29-flow/), com Moto e DynamoDB Local. Em cada uma das duas execuções sob carga, 3 coletas enviadas e gravadas, 1 reentrega, nenhuma perda ou duplicata observada |
 | 17 | 33 | Fechada. Simulador de frota, 17 serviços de avaliação e script do `k6`. Com 1.000 serviços simulados, duas execuções, com o coletor e os workers parados no meio: nenhuma perda, duplicata ou mensagem morta. Fila em memória e tudo em um processo, então não prova a queda de um processo nem o SQS |
 
-O analisador já usa `cpu-throttled`. O coletor e ele ainda não trocam mensagens: a fila de verdade vem na issue 16.
+O coletor e o analisador trocam mensagens no cluster local. Para repetir, use `DOCKER_CONTEXT=colima-brasa deploy/helm/flow-test.sh`. O teste começa a contar no envio e não cobre falha dos emuladores nem AWS.
 
 ## Pronto na onda 4
 
@@ -40,7 +41,7 @@ O [PR 40](https://github.com/salmoriadev/brasa/pull/40) corrigiu a regressão do
 ## Próximo passo
 
 1. Arthur revisa o [primeiro PR real](https://github.com/salmoriadev/brasa-examples/pull/1) e decide sobre o merge.
-2. As tarefas estão prontas em `docs/prompts-passagem.md`, na ordem recomendada: fluxo completo sem AWS (issue 16), projetos abertos (18), medições com o Mac livre (18) e README (19).
+2. As tarefas estão prontas em `docs/prompts-passagem.md`, na ordem recomendada: projetos abertos (18), medições com o Mac livre (18) e README (19).
 
 ## Esperando o Arthur
 
