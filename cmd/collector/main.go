@@ -41,6 +41,7 @@ func main() {
 }
 
 type config struct {
+	moto           string
 	schedule       collect.Schedule
 	limits         collect.FetchLimits
 	namespaces     []string
@@ -62,6 +63,7 @@ func parse(args []string, getenv func(string) string, stderr io.Writer) (config,
 	flags.IntVar(&c.schedule.Concurrency, "concurrency", c.schedule.Concurrency, "services collected at the same time")
 	flags.DurationVar(&c.limits.CPUDuration, "cpu-duration", c.limits.CPUDuration, "length of a CPU profile, in whole seconds")
 	flags.StringVar(&c.leaseName, "lease", "brasa-collector", "name of the Lease used to elect the leader")
+	flags.StringVar(&c.moto, "moto-endpoint", "", "local S3 and SQS emulator (http://IP:port)")
 	flags.StringVar(&c.testStorage, "test-storage", "", "`directory` for the profiles, for tests only: the messages stay in this process and are lost with it")
 	kubelet := collect.DefaultKubeletOptions()
 	measure := flags.Bool("kubelet-metrics", false, "measure how much the CPU limits hold back the services, which needs \"get\" on \"nodes/metrics\"")
@@ -85,6 +87,8 @@ func parse(args []string, getenv func(string) string, stderr io.Writer) (config,
 
 	invalidName := func(name string) bool { return len(validation.IsDNS1123Label(name)) > 0 }
 	switch {
+	case c.testStorage != "" && c.moto != "":
+		return config{}, errors.New("-moto-endpoint cannot be combined with -test-storage")
 	case flags.NArg() > 0:
 		return config{}, fmt.Errorf("unexpected argument %q", flags.Arg(0))
 	case c.schedule.Interval < time.Second:
@@ -115,7 +119,7 @@ func run(ctx context.Context, args []string, getenv func(string) string, stderr 
 	if err != nil {
 		return err
 	}
-	sink, err := newSink(c.testStorage)
+	sink, err := newSink(ctx, c)
 	if err != nil {
 		return err
 	}

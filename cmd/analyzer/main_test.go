@@ -170,6 +170,8 @@ func TestParseRefusesBadValues(t *testing.T) {
 		{"extra"},
 		{"-unknown"},
 		{"-profiles="},
+		{"-profiles=a", "-moto-endpoint=http://127.0.0.1:5000"},
+		{"-test-storage=a", "-dynamodb-endpoint=x"},
 		{"-profiles=a", "-test-storage=b"},
 		{"-profiles=a", "-concurrency=3"},
 		{"-profiles=a", "-format=xml"},
@@ -210,5 +212,13 @@ func TestTestStorageStartsAndStops(t *testing.T) {
 	}
 	if !strings.Contains(log.String(), "only this process can send to it") || !strings.Contains(log.String(), "stopped") {
 		t.Errorf("log %s", log.String())
+	}
+}
+
+func TestWorkerNeedsBothEndpoints(t *testing.T) {
+	for _, flag := range []string{"-moto-endpoint", "-dynamodb-endpoint"} {
+		if err := run(t.Context(), []string{flag + "=http://127.0.0.1:1"}, io.Discard, io.Discard); !errors.Is(err, errNoStorage) {
+			t.Errorf("%s: %v", flag, err)
+		}
 	}
 }

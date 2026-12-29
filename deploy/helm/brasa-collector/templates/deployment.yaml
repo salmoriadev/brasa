@@ -47,7 +47,10 @@ spec:
             {{- end }}
             {{- end }}
             {{- if .Values.testStorage }}
+            {{- if .Values.motoEndpoint }}{{ fail "choose one storage mode" }}{{ end }}
             - -test-storage=/data
+            {{- else if .Values.motoEndpoint }}
+            - {{ printf "-moto-endpoint=%s" .Values.motoEndpoint | quote }}
             {{- end }}
             {{- with .Values.namespaces }}
             - -namespaces={{ join "," . }}

@@ -36,6 +36,9 @@ throttling:
 # messages stay in the memory of the pod, where nothing else can read them.
 testStorage: false
 
+# Explicit local S3/SQS server. Allow its port in networkPolicy.extraEgress.
+motoEndpoint: ""
+
 # The worst profile found that the limits of the fetcher accept took 325 MB to
 # parse, and one is parsed at a time. goMemLimit makes the garbage of one be
 # collected before the next: keep it below the memory limit.

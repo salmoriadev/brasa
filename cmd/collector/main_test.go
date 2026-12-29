@@ -68,7 +68,7 @@ func TestTestStorage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	sink, err := newSink(c.testStorage)
+	sink, err := newSink(t.Context(), c)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -87,5 +87,11 @@ func TestTestStorage(t *testing.T) {
 func TestRunStopsWithoutStorage(t *testing.T) {
 	if err := run(t.Context(), nil, inPod, io.Discard); !errors.Is(err, errNoStorage) {
 		t.Errorf("error %v", err)
+	}
+}
+
+func TestRefuseMixedStorage(t *testing.T) {
+	if _, err := parse([]string{"-test-storage=a", "-moto-endpoint=http://127.0.0.1:5000"}, inPod, io.Discard); err == nil {
+		t.Fatal("accepted two storage modes")
 	}
 }

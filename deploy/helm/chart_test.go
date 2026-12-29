@@ -231,3 +231,11 @@ func TestExamplePolicyMatchesTheCollector(t *testing.T) {
 		t.Error("any namespace could reach the profiling port")
 	}
 }
+
+func TestEmulatorEndpoint(t *testing.T) {
+	const endpoint = "http://10.42.0.4:5000"
+	pod := find[*appsv1.Deployment](render(t, "--set", "motoEndpoint="+endpoint))[0].Spec.Template.Spec
+	if len(pod.Volumes) != 0 || !slices.Contains(pod.Containers[0].Args, "-moto-endpoint="+endpoint) {
+		t.Fatalf("emulator storage: %+v", pod)
+	}
+}
