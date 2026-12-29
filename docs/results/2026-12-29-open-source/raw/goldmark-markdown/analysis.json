@@ -1,0 +1,37 @@
+{
+  "service": "goldmark-markdown",
+  "module": "github.com/yuin/goldmark/v2",
+  "thresholds": {
+    "min_samples": 200,
+    "regex_share": 0.02,
+    "concat_share": 0.02,
+    "gc_share": 0.15,
+    "min_periods": 100,
+    "throttled_share": 0.25
+  },
+  "rules": [
+    {
+      "rule": "regex-hot",
+      "status": "clean"
+    },
+    {
+      "rule": "concat-loop",
+      "status": "clean"
+    },
+    {
+      "rule": "gc-pressure",
+      "status": "found",
+      "detail": "garbage collector used 29.0% of the sampled CPU"
+    }
+  ],
+  "findings": [
+    {
+      "rule": "gc-pressure",
+      "service": "goldmark-markdown",
+      "fingerprint": "686b244ecb68ef49a6210aa2b1cf66480d82a030e3b5755c729807520e983f68",
+      "resource": "cpu",
+      "share": 0.28952991452991456,
+      "samples": 271
+    }
+  ]
+}

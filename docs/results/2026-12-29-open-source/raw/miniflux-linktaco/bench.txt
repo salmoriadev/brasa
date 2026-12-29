@@ -1,0 +1,7 @@
+goos: linux
+goarch: arm64
+pkg: miniflux.app/v2/internal/integration/linktaco
+BenchmarkCreateBookmark-2   	  235305	     10358 ns/op
+BenchmarkTagProcessing-2    	 7393735	       326.6 ns/op
+PASS
+ok  	miniflux.app/v2/internal/integration/linktaco	5.301s

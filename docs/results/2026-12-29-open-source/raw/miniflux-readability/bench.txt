@@ -1,0 +1,8 @@
+goos: linux
+goarch: arm64
+pkg: miniflux.app/v2/internal/reader/readability
+BenchmarkExtractContent-2                       	     369	   4877702 ns/op
+BenchmarkGetWeight-2                            	  461668	      3860 ns/op
+BenchmarkTransformMisusedDivsIntoParagraphs-2   	  389990	      4586 ns/op
+PASS
+ok  	miniflux.app/v2/internal/reader/readability	5.970s

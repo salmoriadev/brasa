@@ -1,0 +1,6 @@
+goos: linux
+goarch: arm64
+pkg: miniflux.app/v2/internal/reader/parser
+BenchmarkParse-2   	     884	   5342536 ns/op
+PASS
+ok  	miniflux.app/v2/internal/reader/parser	4.744s

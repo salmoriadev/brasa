@@ -1,0 +1,16 @@
+goos: linux
+goarch: arm64
+pkg: github.com/go-chi/chi/v5/middleware
+BenchmarkWalkXFF/n=1-2             	73146316	         8.056 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWalkXFF/n=10-2            	 8764540	        68.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWalkXFF/n=100-2           	  934611	       627.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWalkXFF/n=1000-2          	   95418	      6241 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWalkXFF/n=10000-2         	    9878	     62244 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWalkXFF_RightmostStop/n=1-2         	83215720	         7.272 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWalkXFF_RightmostStop/n=10-2        	72652171	         7.734 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWalkXFF_RightmostStop/n=100-2       	76788970	         7.834 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWalkXFF_RightmostStop/n=1000-2      	77245368	         7.849 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWalkXFF_RightmostStop/n=10000-2     	79046592	         7.875 ns/op	       0 B/op	       0 allocs/op
+BenchmarkThrottle-2                          	 4493520	       133.8 ns/op	     208 B/op	       4 allocs/op
+PASS
+ok  	github.com/go-chi/chi/v5/middleware	6.599s

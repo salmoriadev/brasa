@@ -1,0 +1,37 @@
+{
+  "service": "chi-mux",
+  "module": "github.com/go-chi/chi/v5",
+  "thresholds": {
+    "min_samples": 200,
+    "regex_share": 0.02,
+    "concat_share": 0.02,
+    "gc_share": 0.15,
+    "min_periods": 100,
+    "throttled_share": 0.25
+  },
+  "rules": [
+    {
+      "rule": "regex-hot",
+      "status": "clean"
+    },
+    {
+      "rule": "concat-loop",
+      "status": "clean"
+    },
+    {
+      "rule": "gc-pressure",
+      "status": "found",
+      "detail": "garbage collector used 22.2% of the sampled CPU"
+    }
+  ],
+  "findings": [
+    {
+      "rule": "gc-pressure",
+      "service": "chi-mux",
+      "fingerprint": "85cf75da2ad7188c9add21db3933f619d951c4e9a10682be9d7098f5880005f1",
+      "resource": "cpu",
+      "share": 0.2219020172910663,
+      "samples": 154
+    }
+  ]
+}

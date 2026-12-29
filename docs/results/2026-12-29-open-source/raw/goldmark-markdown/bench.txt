@@ -1,0 +1,13 @@
+----------------------------------------
+Benchmarking testdata/commonmark-spec.md
+----------------------------------------
+goos: linux
+goarch: arm64
+pkg: banchmark
+BenchmarkMarkdown/gomarkdown-2         	     271	   4444088 ns/op
+BenchmarkMarkdown/Lute-2               	     262	   4506967 ns/op
+BenchmarkMarkdown/golang-commonmark-2  	     511	   2259727 ns/op
+BenchmarkMarkdown/goldmark/v2-2        	     727	   1516880 ns/op
+BenchmarkMarkdown/goldmark/v1-2        	     540	   2218829 ns/op
+PASS
+ok  	banchmark	7.427s

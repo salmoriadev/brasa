@@ -1,0 +1,28 @@
+{
+  "service": "miniflux-parser",
+  "module": "miniflux.app/v2",
+  "thresholds": {
+    "min_samples": 200,
+    "regex_share": 0.02,
+    "concat_share": 0.02,
+    "gc_share": 0.15,
+    "min_periods": 100,
+    "throttled_share": 0.25
+  },
+  "rules": [
+    {
+      "rule": "regex-hot",
+      "status": "clean"
+    },
+    {
+      "rule": "concat-loop",
+      "status": "clean"
+    },
+    {
+      "rule": "gc-pressure",
+      "status": "clean",
+      "detail": "garbage collector used 9.1% of the sampled CPU"
+    }
+  ],
+  "findings": []
+}
