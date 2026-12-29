@@ -1,8 +1,9 @@
 # Estado
 
-- **Com quem está:** livre, a caminho do Codex
+- **Com quem está:** livre
 - **Onda:** 5, com as issues 14 e 15 prontas. A 17 também. Falta a 16, agora sem AWS
 - **Atualizado em:** 29/12/2026
+- **Passagem:** o Codex assumiu, conferiu as worktrees e rodou `make check` local na `main` (`fc9d98a`) com sucesso. Não havia PR aberto. Nenhuma issue foi iniciada.
 
 ## Pronto na onda 5
 
