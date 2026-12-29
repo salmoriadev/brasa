@@ -1,22 +1,31 @@
 package main
 
 import (
+	"context"
 	"errors"
 
 	"github.com/salmoriadev/brasa/internal/collect"
+	"github.com/salmoriadev/brasa/internal/store/aws"
 	"github.com/salmoriadev/brasa/internal/store/files"
 	"github.com/salmoriadev/brasa/internal/store/memory"
 )
 
-var errNoStorage = errors.New("no storage: S3 and SQS are not implemented yet, only -test-storage is")
+var errNoStorage = errors.New("set -moto-endpoint or -test-storage")
 
 // newSink returns the storage of the collector. The one for tests keeps the
 // messages in this process, so no analyzer can read them.
-func newSink(testDirectory string) (collect.Sink, error) {
-	if testDirectory == "" {
-		return collect.Sink{}, errNoStorage
+func newSink(ctx context.Context, c config) (collect.Sink, error) {
+	if c.testStorage == "" {
+		if c.moto == "" {
+			return collect.Sink{}, errNoStorage
+		}
+		profiles, queue, err := aws.Open(ctx, c.moto)
+		if err != nil {
+			return collect.Sink{}, err
+		}
+		return collect.Sink{Profiles: profiles, Queue: queue}, nil
 	}
-	profiles, err := files.Open(testDirectory)
+	profiles, err := files.Open(c.testStorage)
 	if err != nil {
 		return collect.Sink{}, err
 	}

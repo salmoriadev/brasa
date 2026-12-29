@@ -1,10 +1,12 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"time"
 
 	"github.com/salmoriadev/brasa/internal/analyze"
+	"github.com/salmoriadev/brasa/internal/store/aws"
 	"github.com/salmoriadev/brasa/internal/store/files"
 	"github.com/salmoriadev/brasa/internal/store/memory"
 )
@@ -12,18 +14,29 @@ import (
 // maxAttempts is how many times a message is delivered before it is given up.
 const maxAttempts = 5
 
-var errNoStorage = errors.New("no storage: S3, SQS and DynamoDB are not connected yet, use -profiles or -test-storage")
+var errNoStorage = errors.New("set -moto-endpoint and -dynamodb-endpoint, or use -profiles or -test-storage")
 
 // newStorage returns the storage of the worker.
 //
 // In the one for tests, only the profiles are on disk. The queue and the findings
 // are in the memory of this process: the messages of a collector never get here,
 // not even one that uses the same directory, and the findings are lost at the end.
-func newStorage(testDirectory string) (analyze.Storage, error) {
-	if testDirectory == "" {
-		return analyze.Storage{}, errNoStorage
+func newStorage(ctx context.Context, c config) (analyze.Storage, error) {
+	if c.testStorage == "" {
+		if c.moto == "" || c.dynamo == "" {
+			return analyze.Storage{}, errNoStorage
+		}
+		findings, err := aws.OpenFindings(ctx, c.dynamo)
+		if err != nil {
+			return analyze.Storage{}, err
+		}
+		profiles, queue, err := aws.Open(ctx, c.moto)
+		if err != nil {
+			return analyze.Storage{}, err
+		}
+		return analyze.Storage{Profiles: profiles, Queue: queue, Findings: findings}, nil
 	}
-	profiles, err := files.Open(testDirectory)
+	profiles, err := files.Open(c.testStorage)
 	if err != nil {
 		return analyze.Storage{}, err
 	}

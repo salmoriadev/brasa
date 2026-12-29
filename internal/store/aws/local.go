@@ -4,6 +4,7 @@ package aws
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/netip"
 	"net/url"
@@ -14,6 +15,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/dynamodb"
 	"github.com/aws/aws-sdk-go-v2/service/dynamodb/types"
 
+	"github.com/salmoriadev/brasa/internal/store"
 	"github.com/salmoriadev/brasa/internal/store/dynamo"
 )
 
@@ -63,4 +65,17 @@ func OpenFindings(ctx context.Context, endpoint string) (*dynamo.Findings, error
 		return nil, err
 	}
 	return dynamo.NewFindings(client, table, time.Now), nil
+}
+
+// Open connects both ends of the pipeline to the same Moto resources.
+func Open(ctx context.Context, endpoint string) (store.Profiles, store.Queue, error) {
+	p, err := OpenProfiles(ctx, endpoint, "brasa-profiles")
+	if err != nil {
+		return nil, nil, fmt.Errorf("open S3: %w", err)
+	}
+	q, err := OpenQueue(ctx, endpoint, "brasa", 5)
+	if err != nil {
+		return nil, nil, fmt.Errorf("open SQS: %w", err)
+	}
+	return p, q, nil
 }

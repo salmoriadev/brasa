@@ -34,6 +34,8 @@ func main() {
 }
 
 type config struct {
+	moto        string
+	dynamo      string
 	profiles    string
 	format      string
 	testStorage string
@@ -49,6 +51,8 @@ func parse(args []string, stderr io.Writer) (config, error) {
 	flags.SetOutput(stderr)
 	flags.StringVar(&c.profiles, "profiles", "", "analyze a `directory` with one subdirectory per service, print the report and stop")
 	flags.StringVar(&c.format, "format", "text", "`format` of the report: text or json, only with -profiles")
+	flags.StringVar(&c.moto, "moto-endpoint", "", "local S3 and SQS emulator (http://IP:port)")
+	flags.StringVar(&c.dynamo, "dynamodb-endpoint", "", "DynamoDB Local (http://IP:port)")
 	flags.StringVar(&c.testStorage, "test-storage", "", "run the worker with the profiles of a `directory`, for tests only: the queue is in this process and starts empty, and a collector cannot send to it")
 	flags.IntVar(&c.concurrency, "concurrency", 2, "messages processed at the same time by the worker")
 	flags.DurationVar(&c.visibility, "visibility", time.Minute, "time a message stays hidden if the worker stops without warning")
@@ -73,6 +77,8 @@ func parse(args []string, stderr io.Writer) (config, error) {
 	given := map[string]bool{}
 	flags.Visit(func(f *flag.Flag) { given[f.Name] = true })
 	switch {
+	case (given["moto-endpoint"] || given["dynamodb-endpoint"]) && (given["profiles"] || given["test-storage"]):
+		return config{}, errors.New("emulator endpoints cannot be combined with -profiles or -test-storage")
 	case flags.NArg() > 0:
 		return config{}, fmt.Errorf("unexpected argument %q", flags.Arg(0))
 	case given["profiles"] && (given["test-storage"] || given["concurrency"] || given["visibility"]):
@@ -107,12 +113,14 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) (err erro
 		return printFleet(ctx, a, c, stdout)
 	}
 
-	s, err := newStorage(c.testStorage)
+	s, err := newStorage(ctx, c)
 	if err != nil {
 		return err
 	}
 	log := slog.New(slog.NewJSONHandler(stderr, nil))
-	log.Warn("test storage: the queue is empty and only this process can send to it")
+	if c.testStorage != "" {
+		log.Warn("test storage: the queue is empty and only this process can send to it")
+	}
 	analyze.NewWorker(s, sources, c.concurrency, c.visibility, log).Run(ctx)
 	log.Info("stopped")
 	return nil
