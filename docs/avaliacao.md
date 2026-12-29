@@ -19,7 +19,8 @@ As metas abaixo são hipóteses. Só o que for medido entra no README, com data,
 
 | Pergunta | Resultado | Onde |
 |---|---|---|
-| Acha os problemas certos? | **Meta não atingida:** 5 de 12, nenhum alarme falso em 5 | `results/2026-12-29-rules/` |
+| Acha os problemas certos? | Em Linux: **meta atingida**, 11 de 12, nenhum alarme falso em 5 | `results/2026-12-29-rules-2/` |
+| O mesmo, na primeira vez, no macOS | **Meta não atingida:** 5 de 12, nenhum alarme falso em 5 | `results/2026-12-29-rules/` |
 | O benchmark se engana? A trava funciona? É rígida demais? | 0 em 50; 20 de 20 recusados; 7 de 7 bons aprovados | `results/2026-12-27-gate-2/` |
 
 ## Patches ruins obrigatórios

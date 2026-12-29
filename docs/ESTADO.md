@@ -31,15 +31,14 @@ Em 27/12/2026, nos dois serviços de exemplo com defeito corrigível, os dois pa
 
 ## Calibração
 
-Issue 34 fechada: limites refeitos com perfis de contêiner Linux, pela conta de `docs/calibracao.md`. `regex-hot` e `concat-loop` foram de 5% para 2%, e `gc-pressure` de 10% para 15%. Isso ainda não tem nota: falta a issue 35. Dados em `docs/results/2026-12-29-calibration/`.
+Issue 34 fechada: limites refeitos com perfis de contêiner Linux, pela conta de `docs/calibracao.md`. `regex-hot` e `concat-loop` foram de 5% para 2%, e `gc-pressure` de 10% para 15%. A segunda avaliação (issue 35, fechada), com 17 serviços novos, em Linux, deu **11 de 12, sem alarme falso**: meta atingida. A primeira, no macOS, deu 5 de 12. Os limites antigos dariam a mesma nota na segunda; leia as ressalvas em `docs/results/2026-12-29-rules-2/`. Dados em `docs/results/2026-12-29-calibration/`.
 
 ## Próximo passo
 
 1. Arthur revisa o [primeiro PR real](https://github.com/salmoriadev/brasa-examples/pull/1) e decide sobre o merge.
-2. **Issue 35, parte A:** criar o conjunto de avaliação novo. Use uma conversa **nova**, com o prompt "Criar os serviços da segunda avaliação" de `docs/prompts-passagem.md`. Quem cria não pode ler as regras.
-3. **Issue 35, parte B:** depois do merge da A, a coordenadora coleta em Linux e avalia uma única vez, com a saída em commit **antes** de abrir o `ANSWERS.md` novo. Publica a nota ao lado da primeira, que foi 5 de 12. Nenhuma regra ou limite muda entre a A e a B.
-4. Medir o peso da coleta com `test/load/overhead/run.sh`, com o Mac na tomada e livre: piloto de 20 pares, fixar o número de pares e só então a medição que vale.
-5. Issue 16 (AWS), que precisa da autorização do Arthur.
+2. Medir o peso da coleta com `test/load/overhead/run.sh`, com o Mac na tomada e livre: piloto de 20 pares, fixar o número de pares e só então a medição que vale.
+3. Issue 16 (AWS), que precisa da autorização do Arthur.
+4. O resto da issue 18: dois ou três projetos abertos em Go, IA contra patch fixo e custo por PR. Depois, a issue 19.
 
 ## Esperando o Arthur
 

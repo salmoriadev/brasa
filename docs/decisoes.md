@@ -73,7 +73,7 @@
 | Por que o benchmark do `invoice-export` varia tanto | Investigar o coletor de lixo. Até lá, ganho pequeno nesse serviço é recusado | Etapa 6 |
 | Nome definitivo | Manter Brasa, após checar conflitos | Etapa 3 |
 | Licença | Apache-2.0 | Publicação |
-| O limite de 2% da `concat-loop` pode acusar código correto que junta textos curtos | Deixar a segunda avaliação responder. Se acusar, exigir que o texto cresça no laço | Issue 35 |
+| O limite de 2% da `concat-loop` pode acusar código correto que junta textos curtos. A segunda avaliação não teve esse caso | Criar o caso na calibração. Se acusar, exigir que o texto cresça no laço | Antes da publicação |
 | Dois programas do mesmo módulo com `main.handler` têm a mesma impressão digital | Incluir a pasta do pacote principal | Etapa 6 |
 | Um serviço corrigido continua no relatório, com a data em que o achado foi visto, porque uma coleta sem achado não deixa rastro | Guardar a última coleta de cada serviço | Issue 16 |
 | Cinco tentativas toleram uma queda do armazenamento de cerca de 7,5 minutos; depois, mensagens boas vão para as mortas | Mais tentativas e um comando para reenviar as mortas | Issue 16 |
