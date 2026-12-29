@@ -21,13 +21,14 @@ O Mercado Livre descreveu esse problema em público, e o Brasa parte dele. As fo
 | ID | Desperdício | Sinal | Gera patch? |
 |---|---|---|---|
 | `regex-hot` | Regex compilada em caminho quente | `regexp.Compile` ou `MustCompile` na pilha, fora de inicialização, acima do limite de CPU | Sim |
-| `concat-loop` | Concatenação de strings em laço | `runtime.concatstring*` em CPU ou alocação, com o laço confirmado no código-fonte | Sim |
+| `concat-loop` | Concatenação de strings em laço | `runtime.concatstring*` em CPU ou alocação, com acumulação confirmada no código-fonte | Sim |
 | `gc-pressure` | Coletor de lixo pesado | Parcela de CPU em funções do coletor acima do limite | Não, só relata |
 | `cpu-throttled` | CPU limitada pelo cgroup | Períodos limitados sobre o total, acima do limite | Não, só relata |
 
 - Os limites ficam em configuração. Calibre com serviços limpos e com defeito, e registre o valor escolhido.
 - Desde o Go 1.25, `GOMAXPROCS` considera o limite de CPU do cgroup quando o `go.mod` declara 1.25 ou mais. O defeito plantado de `cpu-throttled` precisa levar isso em conta.
 - `concat-loop` precisa do código-fonte do serviço. Sem ele, o resultado também é "dados insuficientes".
+- Para `concat-loop`, a atribuição no laço deve usar o texto anterior do destino (`x += y`, `x = x + y` ou `x = y + x`), inclusive em campo ou valor de mapa. Montar uma chave independente a cada volta não basta.
 - Perfil com poucas amostras resulta em "dados insuficientes", nunca em achado.
 
 ## Agrupamento

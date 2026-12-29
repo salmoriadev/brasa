@@ -3,7 +3,6 @@
 - **Com quem está:** livre
 - **Onda:** 5, com as issues 14 e 15 prontas. A 17 também. Falta a 16, agora sem AWS
 - **Atualizado em:** 29/12/2026
-- **Passagem:** o Codex assumiu, conferiu as worktrees e rodou `make check` local na `main` (`fc9d98a`) com sucesso. Não havia PR aberto. Nenhuma issue foi iniciada.
 
 ## Pronto na onda 5
 
@@ -34,10 +33,12 @@ Em 27/12/2026, nos dois serviços de exemplo com defeito corrigível, os dois pa
 
 Issue 34 fechada: limites refeitos com perfis de contêiner Linux, pela conta de `docs/calibracao.md`. `regex-hot` e `concat-loop` foram de 5% para 2%, e `gc-pressure` de 10% para 15%. A segunda avaliação (issue 35, fechada), com 17 serviços novos, em Linux, deu **11 de 12, sem alarme falso**: meta atingida. A primeira, no macOS, deu 5 de 12. Os limites antigos dariam a mesma nota na segunda; leia as ressalvas em `docs/results/2026-12-29-rules-2/`. Dados em `docs/results/2026-12-29-calibration/`.
 
+O [controle de chaves curtas](results/2026-12-29-stock-total/) deu alarme falso nas três coletas. A `concat-loop` agora exige acumulação no laço, com o mesmo limite de 2% (decisão 63). Sem alertas nos três perfis após a correção. As 12 coletas originais continuam certas e as notas não mudaram.
+
 ## Próximo passo
 
 1. Arthur revisa o [primeiro PR real](https://github.com/salmoriadev/brasa-examples/pull/1) e decide sobre o merge.
-2. As tarefas estão prontas em `docs/prompts-passagem.md`, na ordem recomendada: alarme falso da `concat-loop`, fluxo completo sem AWS (issue 16), projetos abertos (18), medições com o Mac livre (18) e README (19).
+2. As tarefas estão prontas em `docs/prompts-passagem.md`, na ordem recomendada: fluxo completo sem AWS (issue 16), projetos abertos (18), medições com o Mac livre (18) e README (19).
 
 ## Esperando o Arthur
 

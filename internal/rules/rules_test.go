@@ -268,7 +268,7 @@ func literalInLoop(a string) {
 
 func foreign(d dep.T) {
 	for range 3 {
-		use(d.A + d.B)
+		d.A = d.A + d.B
 	}
 }
 
@@ -367,14 +367,14 @@ func forInit(a string) {
 func literal(a string) func() {
 	return func() {
 		for range 3 {
-			use(a + first(func() bool {
+			a = a + first(func() bool {
 				_ = 1
 				return true
 			},
 				func() string {
 					t := a + "y"
 					return t
-				}))
+				})
 		}
 	}
 }
@@ -483,5 +483,57 @@ func TestRulesArePure(t *testing.T) {
 				t.Fatalf("%s changed: %+v, then %+v", r.ID(), first, again)
 			}
 		}
+	}
+}
+
+func TestConcatLoopAccumulation(t *testing.T) {
+	for _, tc := range []struct {
+		statement string
+		grows     bool
+	}{
+		{"x += y", true},
+		{"x = (x) + y + y", true},
+		{"x = y + x", true},
+		{"a.text += y", true},
+		{"a.text = a.text + y", true},
+		{"a.text = y + a.text", true},
+		{"m[k] += y", true},
+		{"m[k+y] = m[k+y] + x", true},
+		{"global += y", true},
+		{"m[k] = m[k] + y", true},
+		{"m[k] = y + m[k]", true},
+		{"x, y = y, k + x", false},
+		{"x, y = y, y + y", true},
+		{"x = k + y", false},
+		{"_ = m[k + y]", false},
+		{"a.text = b.text + y", false},
+		{"m[k] = m[y] + y", false},
+		{"x := k; x += y", false},
+		{"x = x[:1] + y", false},
+	} {
+		t.Run(tc.statement, func(t *testing.T) {
+			code := `package main
+type row struct{ text string }
+func join(x,y,k string,a,b row,m map[string]string) {
+ for range 10 {
+  ` + tc.statement + `
+ }
+}
+var global string`
+			files := fstest.MapFS{"main.go": {Data: []byte(code)}}
+			const frame = "main.join@main.go:5"
+			for _, in := range []Input{
+				{CPU: cpu(profiletest.S(200, "runtime.concatstring2", frame))},
+				{Heap: profiletest.Heap(profiletest.Sample{Count: 200, Bytes: 500, Stack: []string{frame}})},
+			} {
+				in.Source = files
+				got := ConcatLoop{}.Evaluate(in, testLimits)
+				if tc.grows {
+					expect(t, got, StatusFound, "main.join")
+				} else {
+					expect(t, got, StatusClean)
+				}
+			}
+		})
 	}
 }
