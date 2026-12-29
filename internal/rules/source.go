@@ -240,7 +240,6 @@ type walker struct {
 	info    *types.Info
 	loop    token.Pos // start of repeated declarations, or NoPos outside loops
 	literal bool
-	growth  ast.Expr // outer + of a self-assignment
 	sites   *[]site
 }
 
@@ -250,7 +249,7 @@ func (w walker) Visit(n ast.Node) ast.Visitor {
 	case *ast.FuncLit:
 		// A literal created in a loop may run later, once or never. Only a
 		// loop inside it counts.
-		w.loop, w.literal, w.growth = token.NoPos, true, nil
+		w.loop, w.literal = token.NoPos, true
 	case *ast.ForStmt:
 		if n.Init != nil {
 			ast.Walk(w, n.Init) // runs once
@@ -271,25 +270,43 @@ func (w walker) Visit(n ast.Node) ast.Visitor {
 		return nil
 	case *ast.BinaryExpr:
 		if n.Op == token.ADD {
-			w.record(n, n, n.X, n.Y, n == w.growth)
+			w.record(n, n, n.X, n.Y, false)
 		}
 	case *ast.AssignStmt:
 		if n.Tok == token.ADD_ASSIGN {
-			w.record(n, nil, n.Lhs[0], n.Rhs[0], w.persists(n.Lhs[0]))
+			lhs, rhs := n.Lhs[0], n.Rhs[0]
+			w.record(n, nil, lhs, rhs, w.persists(lhs))
+			ast.Walk(w, lhs)
+			w.walkOperands(rhs)
+			return nil
 		} else if n.Tok == token.ASSIGN && len(n.Lhs) == len(n.Rhs) {
 			for i, lhs := range n.Lhs {
 				ast.Walk(w, lhs)
 				rhs := ast.Unparen(n.Rhs[i])
-				w.growth = nil
-				if w.persists(lhs) && addsTo(rhs, lhs) {
-					w.growth = rhs
+				if sum, ok := rhs.(*ast.BinaryExpr); ok && w.persists(lhs) && addsTo(sum, lhs) {
+					w.record(sum, sum, sum.X, sum.Y, true)
+					w.walkOperands(sum)
+				} else {
+					ast.Walk(w, rhs)
 				}
-				ast.Walk(w, rhs)
 			}
 			return nil
 		}
 	}
 	return w
+}
+
+// A chain of additions has one site spanning all its lines. Recording its
+// partial sums would hide that site when check selects the smallest span.
+// Resume normal traversal at each operand so arguments and keys keep their
+// own independent sites.
+func (w walker) walkOperands(e ast.Expr) {
+	if sum, ok := ast.Unparen(e).(*ast.BinaryExpr); ok && sum.Op == token.ADD {
+		w.walkOperands(sum.X)
+		w.walkOperands(sum.Y)
+		return
+	}
+	ast.Walk(w, e)
 }
 
 // A local declared anew on every iteration cannot carry text to the next.
