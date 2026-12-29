@@ -64,6 +64,7 @@
 | 58 | Os 17 serviços de avaliação ficam em um só módulo Go, um pacote por serviço | O `make check` roda cinco passos por módulo. Só o serviço escolhido roda, então os outros não aparecem no perfil dele |
 | 59 | `concat-loop` não olha o laço de quem chama a função. É um limite declarado | Acusaria funções corretas que só montam um texto curto. A primeira avaliação perdeu um defeito por isso (`receipts`) |
 | 60 | Limites das regras por uma conta escrita antes da coleta, em `calibracao.md` | Quem calibra já viu a primeira avaliação, e escolher o número à mão seria ajustar às respostas |
+| 61 | `regex-hot` e `concat-loop` em 2%, `gc-pressure` em 15% | Saíram da conta da decisão 60, com 12 coletas em contêiner Linux |
 
 ## Em aberto
 
@@ -72,7 +73,7 @@
 | Por que o benchmark do `invoice-export` varia tanto | Investigar o coletor de lixo. Até lá, ganho pequeno nesse serviço é recusado | Etapa 6 |
 | Nome definitivo | Manter Brasa, após checar conflitos | Etapa 3 |
 | Licença | Apache-2.0 | Publicação |
-| Limites das regras em Linux. Os atuais acharam 5 de 12 na avaliação feita no macOS | Recalibrar com perfis de contêiner dos serviços de calibração e avaliar com um conjunto novo | Antes de fechar a issue 18 |
+| O limite de 2% da `concat-loop` pode acusar código correto que junta textos curtos | Deixar a segunda avaliação responder. Se acusar, exigir que o texto cresça no laço | Issue 35 |
 | Dois programas do mesmo módulo com `main.handler` têm a mesma impressão digital | Incluir a pasta do pacote principal | Etapa 6 |
 | Um serviço corrigido continua no relatório, com a data em que o achado foi visto, porque uma coleta sem achado não deixa rastro | Guardar a última coleta de cada serviço | Issue 16 |
 | Cinco tentativas toleram uma queda do armazenamento de cerca de 7,5 minutos; depois, mensagens boas vão para as mortas | Mais tentativas e um comando para reenviar as mortas | Issue 16 |

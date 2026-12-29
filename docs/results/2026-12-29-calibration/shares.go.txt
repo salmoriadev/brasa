@@ -1,0 +1,42 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+
+	pprof "github.com/google/pprof/profile"
+	"github.com/salmoriadev/brasa/internal/rules"
+)
+
+func read(p string) *pprof.Profile {
+	f, err := os.Open(p)
+	if err != nil { panic(err) }
+	defer f.Close()
+	v, err := pprof.Parse(f)
+	if err != nil { panic(err) }
+	return v
+}
+
+func main() {
+	t := rules.DefaultThresholds()
+	t.RegexShare, t.ConcatShare, t.GCShare = 1e-9, 1e-9, 1e-9
+	dirs, _ := filepath.Glob(os.Args[1] + "/*/run-*")
+	for _, d := range dirs {
+		s := filepath.Base(filepath.Dir(d))
+		cpu := read(d + "/cpu.pb.gz")
+		var n int64
+		for _, x := range cpu.Sample { n += x.Value[0] }
+		fmt.Printf("%-15s %s samples=%4d", s, filepath.Base(d), n)
+		in := rules.Input{Service: s, Module: "github.com/salmoriadev/brasa/examples/" + s, CPU: cpu, Heap: read(d + "/heap.pb.gz"), Source: os.DirFS("examples/" + s)}
+		for _, r := range rules.All() {
+			o := r.Evaluate(in, t)
+			if o.Status == rules.StatusInsufficientData { fmt.Printf(" | %s INSUFFICIENT %s", o.Rule, o.Detail) }
+			for _, f := range o.Findings {
+				fmt.Printf(" | %s %s %s %.2f%% (%d)", f.Rule, f.Function[strings.LastIndex(f.Function, "/")+1:], f.Resource, 100*f.Share, f.Samples)
+			}
+		}
+		fmt.Println()
+	}
+}

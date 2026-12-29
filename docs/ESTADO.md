@@ -29,11 +29,15 @@ O primeiro PR real tem o patch do `gemini-3.6-flash` para o `address-intake`. No
 
 Em 27/12/2026, nos dois serviços de exemplo com defeito corrigível, os dois patches fixos e os dois do `gemini-3.6-flash` passaram na trava. Foi uma execução de cada, com o Mac na bateria: prova que o caminho funciona e não serve como resultado publicado. O modelo padrão, `gemini-3.8-flash`, respondeu 503 nas duas execuções tentadas.
 
+## Calibração
+
+Issue 34 fechada: limites refeitos com perfis de contêiner Linux, pela conta de `docs/calibracao.md`. `regex-hot` e `concat-loop` foram de 5% para 2%, e `gc-pressure` de 10% para 15%. Isso ainda não tem nota: falta a issue 35. Dados em `docs/results/2026-12-29-calibration/`.
+
 ## Próximo passo
 
 1. Arthur revisa o [primeiro PR real](https://github.com/salmoriadev/brasa-examples/pull/1) e decide sobre o merge.
-2. **Em andamento: issue 34**, recalibrar as regras em Linux, na branch `issue-34-linux-calibration`. O método está em `docs/calibracao.md` e não muda depois da coleta. A lista do que falta está no PR.
-3. Issue 35: conjunto de avaliação novo, escrito por uma sessão que não lê `internal/rules`, e uma única avaliação em Linux. Depende da 34. O `examples/eval` já foi visto (nota 5 de 12, em `docs/results/2026-12-29-rules/`) e não dá outra nota. Quem for avaliar não abre o `ANSWERS.md` novo antes de a saída estar em commit.
+2. **Issue 35, parte A:** criar o conjunto de avaliação novo. Use uma conversa **nova**, com o prompt "Criar os serviços da segunda avaliação" de `docs/prompts-passagem.md`. Quem cria não pode ler as regras.
+3. **Issue 35, parte B:** depois do merge da A, a coordenadora coleta em Linux e avalia uma única vez, com a saída em commit **antes** de abrir o `ANSWERS.md` novo. Publica a nota ao lado da primeira, que foi 5 de 12. Nenhuma regra ou limite muda entre a A e a B.
 4. Medir o peso da coleta com `test/load/overhead/run.sh`, com o Mac na tomada e livre: piloto de 20 pares, fixar o número de pares e só então a medição que vale.
 5. Issue 16 (AWS), que precisa da autorização do Arthur.
 

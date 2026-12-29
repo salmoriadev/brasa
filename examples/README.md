@@ -52,6 +52,9 @@ examples/collect-profiles.sh invoice-export   # only one
 go tool pprof -top testdata/profiles/invoice-export/cpu.pb.gz
 ```
 
+`examples/collect-linux.sh <new directory>` does the same in Linux containers, one
+service at a time. The limits of the rules come from that one. It needs Docker.
+
 The script builds the services, lets the system choose free ports, applies load
 with `examples/load`, writes `testdata/profiles/<service>/` and stops what it
 started. It needs Go, `curl` and `gzip`. The requests of each service are in its
