@@ -1,0 +1,3 @@
+GET /pictures/0/small
+GET /pictures/1/small
+GET /pictures/3/small

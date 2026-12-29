@@ -1,0 +1,3 @@
+GET /stations/coast/highest/temperature
+GET /stations/valley/highest/wind
+GET /stations/mountain/highest/pressure

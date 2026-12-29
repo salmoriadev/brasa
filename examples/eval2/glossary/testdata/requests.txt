@@ -1,0 +1,3 @@
+GET /terms?word=crane
+GET /terms?word=harbor
+GET /terms?word=Term+39

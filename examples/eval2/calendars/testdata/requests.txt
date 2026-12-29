@@ -1,0 +1,4 @@
+GET /calendars/team
+GET /calendars/school
+GET /calendars/holidays
+GET /calendars/team
