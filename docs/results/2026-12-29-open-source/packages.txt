@@ -1,0 +1,10 @@
+chi mux . 500ms Mux|TreeGet
+chi middleware middleware 500ms WalkXFF|WalkXFF_RightmostStop|Throttle
+goldmark markdown _benchmark/go 1s Markdown
+miniflux response internal/http/response 4s AcceptEncoding
+miniflux linktaco internal/integration/linktaco 2s CreateBookmark|TagProcessing
+miniflux filter internal/reader/filter 1s ParseRules|IsBlockedEntry|MatchesEntryRegexRules|IsDateMatchingPattern|ParseDuration
+miniflux parser internal/reader/parser 4s Parse
+miniflux readability internal/reader/readability 1500ms ExtractContent|GetWeight|TransformMisusedDivsIntoParagraphs
+miniflux readingtime internal/reader/readingtime 4s EstimateReadingTime
+miniflux sanitizer internal/reader/sanitizer 2s Sanitize|TruncateHTML
