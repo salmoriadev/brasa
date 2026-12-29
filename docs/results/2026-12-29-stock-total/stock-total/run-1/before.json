@@ -1,0 +1,45 @@
+{
+  "service": "stock-total",
+  "module": "github.com/salmoriadev/brasa/examples/stock-total",
+  "thresholds": {
+    "min_samples": 200,
+    "regex_share": 0.02,
+    "concat_share": 0.02,
+    "gc_share": 0.15,
+    "min_periods": 100,
+    "throttled_share": 0.25
+  },
+  "rules": [
+    {
+      "rule": "regex-hot",
+      "status": "clean"
+    },
+    {
+      "rule": "concat-loop",
+      "status": "found"
+    },
+    {
+      "rule": "gc-pressure",
+      "status": "clean",
+      "detail": "garbage collector used 1.0% of the sampled CPU"
+    }
+  ],
+  "findings": [
+    {
+      "rule": "concat-loop",
+      "service": "stock-total",
+      "module": "github.com/salmoriadev/brasa/examples/stock-total",
+      "function": "main.inventory.total",
+      "file": "handler.go",
+      "line": 17,
+      "stack": [
+        "runtime.concatstrings",
+        "main.inventory.total"
+      ],
+      "fingerprint": "cddc3e368e3f3bdcc02e22e93726d7b670408f3d758ac4e4821fd803ffef2a3c",
+      "resource": "cpu",
+      "share": 0.4135737009544008,
+      "samples": 390
+    }
+  ]
+}
