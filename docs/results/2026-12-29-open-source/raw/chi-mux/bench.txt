@@ -1,0 +1,15 @@
+goos: linux
+goarch: arm64
+pkg: github.com/go-chi/chi/v5
+BenchmarkMux/route:/-2         	 4085277	       135.9 ns/op	     368 B/op	       2 allocs/op
+BenchmarkMux/route:/hi-2       	 4726308	       124.6 ns/op	     368 B/op	       2 allocs/op
+BenchmarkMux/route:/hi-post-2  	 2105013	       277.5 ns/op	     450 B/op	       2 allocs/op
+BenchmarkMux/route:/sup/123/and/this-2         	 2064735	       288.6 ns/op	     704 B/op	       4 allocs/op
+BenchmarkMux/route:/sup/123/foo/this-2         	 1738095	       342.4 ns/op	     704 B/op	       4 allocs/op
+BenchmarkMux/route:/sharing/z/aBc-2            	 1442630	       413.5 ns/op	     728 B/op	       5 allocs/op
+BenchmarkMux/route:/sharing/z/aBc/twitter-2    	 1000000	       565.7 ns/op	     776 B/op	       7 allocs/op
+BenchmarkMux/route:/sharing/z/aBc/direct-2     	  776372	       770.2 ns/op	     840 B/op	       9 allocs/op
+BenchmarkMux/route:/sharing/z/aBc/direct/download-2         	  700652	       862.7 ns/op	     896 B/op	      10 allocs/op
+BenchmarkTreeGet-2                                          	 9603696	        61.32 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	github.com/go-chi/chi/v5	5.896s
