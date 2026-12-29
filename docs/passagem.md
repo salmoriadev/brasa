@@ -41,7 +41,7 @@ Não refaça o que já está na `main` nem troque decisão registrada por prefer
 | Paralelo | Sessões por issue, até 4 | Uma issue por vez. Mais de uma só se o Arthur pedir, cada uma em sua worktree |
 | Autorizações | O pedido do Arthur na sessão | Também: autorização dada a uma ferramenta não passa para a outra |
 
-A parada no fim da onda 3 e a regra da máquina livre valem para os dois.
+A regra da máquina livre vale para os dois.
 
 ## Ao parar
 

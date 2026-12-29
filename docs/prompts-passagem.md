@@ -11,11 +11,11 @@ Leia AGENTS.md, CLAUDE.md, docs/passagem.md, docs/ESTADO.md e os outros arquivos
 
 Antes de alterar qualquer coisa, me diga em poucas linhas o que está pronto, o que está pela metade e o que vai fazer primeiro. Depois continue sem esperar resposta, a não ser que haja risco de perder trabalho.
 
-Termine primeiro o que está aberto e siga o plano, uma issue por vez. Não recomece nem reescreva o que já está na main. Se docs/ESTADO.md disser que a onda 3 terminou, pare e me pergunte antes da onda 4.
+Termine primeiro o que está aberto e siga o plano, uma issue por vez. Não recomece nem reescreva o que já está na main. As ondas 0 a 4 terminaram; a ordem do que falta está em "Próximo passo" de docs/ESTADO.md.
 
-Autorizo, só no repositório salmoriadev/brasa: criar o que faltar da onda 0 (repositório privado, issues, etiquetas e marcos), criar branches e PRs, dar push e fazer o merge dos PRs das ondas 1 e 2 depois de revisados e com make check passando.
+Autorizo, só no repositório salmoriadev/brasa: criar issues, branches e PRs, dar push, fechar as issues 34 e 35 e fazer o merge dos PRs delas depois de revisados e com make check passando. Depois delas, pare e me pergunte.
 
-Não autorizo sem me perguntar: instalar programas, tornar o repositório público, usar API paga, mexer na AWS ou em outro repositório, apagar branch ou worktree que você não criou, nem push forçado.
+Não autorizo sem me perguntar: começar outra issue, fazer merge em brasa-examples, instalar programas, tornar o repositório público, usar API paga, mexer na AWS ou em outro repositório, apagar branch ou worktree que você não criou, nem push forçado.
 
 Commits, issues e PRs só no meu nome, sem trailer nem rodapé de nenhuma IA. Nada pessoal no repositório, nas issues ou nos PRs. Faça commit e push a cada parte pronta, porque seu limite também pode acabar sem aviso.
 ```
@@ -29,11 +29,11 @@ Leia CLAUDE.md, docs/passagem.md, docs/ESTADO.md e os outros arquivos de docs/. 
 
 Antes de alterar qualquer coisa, me diga em poucas linhas o que está pronto, o que está pela metade e o que vai fazer primeiro. Depois continue sem esperar resposta, a não ser que haja risco de perder trabalho.
 
-Termine primeiro o que está aberto e siga o plano, com sessões em paralelo, uma por issue. Não retome as sessões antigas do Claude: elas não sabem o que o Codex fez. Se docs/ESTADO.md disser que a onda 3 terminou, pare e me pergunte antes da onda 4.
+Termine primeiro o que está aberto e siga o plano, com sessões em paralelo, uma por issue. Não retome as sessões antigas do Claude: elas não sabem o que o Codex fez. As ondas 0 a 4 terminaram; a ordem do que falta está em "Próximo passo" de docs/ESTADO.md.
 
-Autorizo, só no repositório salmoriadev/brasa: criar o que faltar da onda 0 (repositório privado, issues, etiquetas e marcos), criar branches e PRs, dar push, iniciar as sessões das ondas 1 e 2 e fazer o merge dos PRs dessas ondas depois de revisados e com make check passando.
+Autorizo, só no repositório salmoriadev/brasa: criar issues, branches e PRs, dar push, fechar as issues 34 e 35 e fazer o merge dos PRs delas depois de revisados e com make check passando. Depois delas, pare e me pergunte.
 
-Não autorizo sem me perguntar: instalar programas, tornar o repositório público, usar API paga, mexer na AWS ou em outro repositório, apagar branch ou worktree que você não criou, nem push forçado.
+Não autorizo sem me perguntar: começar outra issue, fazer merge em brasa-examples, instalar programas, tornar o repositório público, usar API paga, mexer na AWS ou em outro repositório, apagar branch ou worktree que você não criou, nem push forçado.
 
 Commits, issues e PRs só no meu nome, sem trailer nem rodapé de nenhuma IA. Nada pessoal no repositório, nas issues ou nos PRs. Faça commit e push a cada parte pronta, porque o limite pode acabar sem aviso.
 ```

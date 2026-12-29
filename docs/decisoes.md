@@ -62,6 +62,8 @@
 | 56 | `cpu-throttled` acusa a partir de 25% dos períodos, com pelo menos 100 períodos | 25% é o padrão do alerta `CPUThrottlingHigh`, do kubernetes-mixin. Não foi calibrado aqui |
 | 57 | Mensagem que falha volta com espera crescente e vai para as mortas depois de 5 tentativas | A fila não tem como recusar uma mensagem, e uma estragada não pode travar as outras |
 | 58 | Os 17 serviços de avaliação ficam em um só módulo Go, um pacote por serviço | O `make check` roda cinco passos por módulo. Só o serviço escolhido roda, então os outros não aparecem no perfil dele |
+| 59 | `concat-loop` não olha o laço de quem chama a função. É um limite declarado | Acusaria funções corretas que só montam um texto curto. A primeira avaliação perdeu um defeito por isso (`receipts`) |
+| 60 | Limites das regras por uma conta escrita antes da coleta, em `calibracao.md` | Quem calibra já viu a primeira avaliação, e escolher o número à mão seria ajustar às respostas |
 
 ## Em aberto
 
@@ -71,7 +73,6 @@
 | Nome definitivo | Manter Brasa, após checar conflitos | Etapa 3 |
 | Licença | Apache-2.0 | Publicação |
 | Limites das regras em Linux. Os atuais acharam 5 de 12 na avaliação feita no macOS | Recalibrar com perfis de contêiner dos serviços de calibração e avaliar com um conjunto novo | Antes de fechar a issue 18 |
-| `concat-loop` não vê o laço que está em quem chama a função (`receipts`) | Seguir a pilha até o chamador, com casos novos de teste, ou declarar como limite | Junto da recalibração |
 | Dois programas do mesmo módulo com `main.handler` têm a mesma impressão digital | Incluir a pasta do pacote principal | Etapa 6 |
 | Um serviço corrigido continua no relatório, com a data em que o achado foi visto, porque uma coleta sem achado não deixa rastro | Guardar a última coleta de cada serviço | Issue 16 |
 | Cinco tentativas toleram uma queda do armazenamento de cerca de 7,5 minutos; depois, mensagens boas vão para as mortas | Mais tentativas e um comando para reenviar as mortas | Issue 16 |

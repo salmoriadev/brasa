@@ -2,7 +2,7 @@
 
 - **Com quem está:** Claude
 - **Onda:** 5, com as issues 14 e 15 prontas. A 17 também. Falta a 16 (AWS)
-- **Atualizado em:** 28/12/2026
+- **Atualizado em:** 29/12/2026
 
 ## Pronto na onda 5
 
@@ -32,9 +32,10 @@ Em 27/12/2026, nos dois serviços de exemplo com defeito corrigível, os dois pa
 ## Próximo passo
 
 1. Arthur revisa o [primeiro PR real](https://github.com/salmoriadev/brasa-examples/pull/1) e decide sobre o merge.
-2. Recalibrar as regras. A avaliação de 29/12/2026 deu **5 de 12, sem alarme falso**: meta não atingida (`docs/results/2026-12-29-rules/`). Seis das sete perdas foram pelo limite. Plano: perfis em contêiner Linux só dos serviços de calibração, novos limites e um conjunto de avaliação **novo**, porque o `examples/eval` já foi visto. A issue 18 continua aberta.
-3. Medir o peso da coleta com `test/load/overhead/run.sh`, com o Mac na tomada e livre: piloto de 20 pares, fixar o número de pares e só então a medição que vale.
-4. Issue 16 (AWS), que precisa da autorização do Arthur.
+2. **Em andamento: issue 34**, recalibrar as regras em Linux, na branch `issue-34-linux-calibration`. O método está em `docs/calibracao.md` e não muda depois da coleta. A lista do que falta está no PR.
+3. Issue 35: conjunto de avaliação novo, escrito por uma sessão que não lê `internal/rules`, e uma única avaliação em Linux. Depende da 34. O `examples/eval` já foi visto (nota 5 de 12, em `docs/results/2026-12-29-rules/`) e não dá outra nota. Quem for avaliar não abre o `ANSWERS.md` novo antes de a saída estar em commit.
+4. Medir o peso da coleta com `test/load/overhead/run.sh`, com o Mac na tomada e livre: piloto de 20 pares, fixar o número de pares e só então a medição que vale.
+5. Issue 16 (AWS), que precisa da autorização do Arthur.
 
 ## Esperando o Arthur
 
@@ -43,6 +44,7 @@ Em 27/12/2026, nos dois serviços de exemplo com defeito corrigível, os dois pa
 
 ## Cuidados para quem assumir
 
+- Só o Arthur faz merge de PR no `brasa-examples`.
 - Docker: use só o perfil `brasa` do Colima (`colima start brasa --activate=false`) com `DOCKER_CONTEXT=colima-brasa`. O perfil `default` é de outro projeto: ligá-lo sobe contêineres que não são do Brasa.
 - O GitHub App já existe, e a chave dele está em `~/.config/brasa/github-app.pem`, fora do repositório. O `brasa-examples` é privado e não tem o texto que revela os defeitos: não o copie para lá.
 - A chave do Gemini está no Keychain, com o nome `brasa-gemini`. Passe em `GEMINI_API_KEY` só para o comando que a usa.
