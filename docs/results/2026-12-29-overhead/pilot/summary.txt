@@ -1,0 +1,10 @@
+pairs                          20
+requests in the smallest slot  2750
+failed / not sent              0 / 0
+median p99 without collection  1.555 ms
+median p99 with collection     2.050 ms
+change of the p99              +27.9%, 95% interval from +19.2% to +35.1%
+deviation between pairs        14.6%
+pairs needed with it           429
+limit                          +2%
+verdict                        above the limit

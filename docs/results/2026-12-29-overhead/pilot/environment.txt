@@ -1,0 +1,7 @@
+date: 2026-12-29T21:55:34Z
+commit: ba4e2c0
+command: PAIRS=20 RATE=500 SERVICE=invoice-export PROCS=2 test/load/overhead/run.sh
+system: Darwin 27.3.0 arm64, 14 CPUs
+versions: go1.27.5, k6 v2.4.0 (commit/devel, go1.27.4, darwin/arm64)
+load before: averages: 2.65 4.42 4.29
+power: Now drawing from 'AC Power'
