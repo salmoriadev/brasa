@@ -8,6 +8,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 
@@ -38,5 +39,16 @@ func TestProfiles(t *testing.T) {
 				t.Fatal(err)
 			}
 		}}
+	})
+}
+
+func TestQueue(t *testing.T) {
+	e := endpoint(t)
+	storetest.TestQueue(t, func(t *testing.T) storetest.QueueEnv {
+		q, err := OpenQueue(t.Context(), e, "brasa-"+rand.Text(), 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return storetest.QueueEnv{Queue: q, MaxAttempts: 2, Visibility: time.Second, Advance: func(d time.Duration) { time.Sleep(d + 100*time.Millisecond) }}
 	})
 }

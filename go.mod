@@ -8,6 +8,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/credentials v1.22.3
 	github.com/aws/aws-sdk-go-v2/service/dynamodb v1.76.3
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.119.3
+	github.com/aws/aws-sdk-go-v2/service/sqs v1.55.3
 	github.com/google/pprof v0.0.0-20261226191747-6a9d7e0fa8d5
 	golang.org/x/perf v0.0.0-20261209194708-331cfee220ce
 	k8s.io/api v0.38.0
