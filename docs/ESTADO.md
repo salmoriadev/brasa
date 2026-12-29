@@ -15,6 +15,8 @@
 
 O coletor e o analisador trocam mensagens no cluster local. Para repetir, use `DOCKER_CONTEXT=colima-brasa deploy/helm/flow-test.sh`. O teste começa a contar no envio e não cobre falha dos emuladores nem AWS.
 
+[Frota com emuladores](results/2026-12-29-simulated-fleet/), PR 42. Duas execuções com 1.000 serviços simulados cada, Moto e DynamoDB Local novos. Em ambas, 1.250 ocorrências esperadas e encontradas, 8 reentregas, nenhuma perda, duplicata ou mensagem morta. O coletor e os workers param dentro de um só processo, sem SIGKILL. Na passagem interrompida de cada execução, 3 envios cancelados pelo cliente chegaram à fila.
+
 ## Pronto na onda 4
 
 | Issue | PR | Situação |
