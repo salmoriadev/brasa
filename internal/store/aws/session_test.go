@@ -4,9 +4,13 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"os/user"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -20,7 +24,25 @@ func labTarget(t *testing.T) cloudlab.Target {
 	t.Helper()
 	var id [8]byte
 	rand.Read(id[:])
-	return cloudlab.Target{Live: true, Run: hex.EncodeToString(id[:]), Account: "123456789012", Region: cloudlab.Region}
+	run := hex.EncodeToString(id[:])
+	u, err := user.Current()
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(u.HomeDir, ".brasa", "runs", run)
+	for _, file := range []string{path, path + ".lock"} {
+		if _, err := os.Lstat(file); !errors.Is(err, os.ErrNotExist) {
+			t.Fatal("test ledger already present or inaccessible")
+		}
+	}
+	t.Cleanup(func() {
+		for _, file := range []string{path, path + ".lock"} {
+			if err := os.Remove(file); err != nil && !errors.Is(err, os.ErrNotExist) {
+				t.Error(err)
+			}
+		}
+	})
+	return cloudlab.Target{Live: true, Run: run, Account: "123456789012", Region: cloudlab.Region}
 }
 
 func TestConnectGuards(t *testing.T) {
