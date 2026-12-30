@@ -85,11 +85,18 @@ func (m *Meter) withLedger(fn func(*ledger) (bool, error)) error {
 	if err != nil {
 		return err
 	}
-	tmp := m.path + ".new"
-	if err := os.WriteFile(tmp, data, 0600); err != nil {
+	tmp, err := os.CreateTemp(filepath.Dir(m.path), ".ledger-*")
+	if err != nil {
 		return err
 	}
-	return os.Rename(tmp, m.path)
+	_, writeErr := tmp.Write(data)
+	if err = errors.Join(writeErr, tmp.Close()); err == nil {
+		err = os.Rename(tmp.Name(), m.path)
+	}
+	if err != nil {
+		_ = os.Remove(tmp.Name())
+	}
+	return err
 }
 
 func (m *Meter) reserve(u cloudlab.Usage) (time.Time, error) {

@@ -24,8 +24,11 @@ func (m *Meter) Wrap(next aws.HTTPClient) aws.HTTPClient { return client{m, next
 
 func (c client) Do(req *http.Request) (*http.Response, error) {
 	ctx := req.Context()
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	u := cloudlab.Usage{Service: middleware.GetServiceID(ctx), Operation: middleware.GetOperationName(ctx), Cleanup: c.m.cleanup, SentBytes: req.ContentLength}
-	if u.Operation == "" || u.SentBytes < 0 || u.SentBytes == 0 && req.Body != nil && req.Body != http.NoBody {
+	if u.Operation == "" || u.SentBytes < 0 || u.SentBytes > c.m.limits.Bytes || u.SentBytes == 0 && req.Body != nil && req.Body != http.NoBody {
 		return nil, errors.New("lab requires SDK metadata and known payload length")
 	}
 	if u.Service == "DynamoDB" {
@@ -52,7 +55,7 @@ func (c client) Do(req *http.Request) (*http.Response, error) {
 	ctx, cancel := context.WithDeadline(ctx, deadline)
 	defer cancel()
 	if err := ctx.Err(); err != nil {
-		return nil, err
+		return nil, errors.Join(err, c.m.settle(u, false, 0, 0))
 	}
 	start := time.Now()
 	resp, err := c.next.Do(req.WithContext(ctx))
@@ -68,17 +71,29 @@ func (c client) Do(req *http.Request) (*http.Response, error) {
 		}
 		resp.Body = io.NopCloser(bytes.NewReader(data))
 	}
-	if saveErr := c.m.withLedger(func(l *ledger) (bool, error) {
-		row := l.row(u)
-		row.ReceivedBytes -= u.ReceivedBytes - n
-		row.RoundTrips++
-		row.RTT += rtt
-		return true, nil
-	}); saveErr != nil {
-		return nil, saveErr
+	if saveErr := c.m.settle(u, true, n, rtt); saveErr != nil {
+		return nil, errors.Join(err, saveErr)
 	}
 	if err != nil {
 		return nil, err
 	}
 	return resp, nil
+}
+
+func (m *Meter) settle(u cloudlab.Usage, sent bool, received int64, rtt time.Duration) error {
+	return m.withLedger(func(l *ledger) (bool, error) {
+		row := l.row(u)
+		if row.Attempts <= row.RoundTrips || row.ReceivedBytes < u.ReceivedBytes || row.SentBytes < u.SentBytes {
+			return false, errors.New("missing lab reservation")
+		}
+		row.ReceivedBytes -= u.ReceivedBytes - received
+		if sent {
+			row.RoundTrips++
+			row.RTT += rtt
+		} else {
+			row.Attempts--
+			row.SentBytes -= u.SentBytes
+		}
+		return true, nil
+	})
 }
