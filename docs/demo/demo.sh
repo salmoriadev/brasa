@@ -24,7 +24,13 @@ mkdir "$work/gate"
 go build -o "$work/" ./cmd/brasa ./cmd/analyzer
 start=$SECONDS
 
-title() { printf '\n== %s\n\n' "$*"; }
+color='' reset=''
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+	"$work/brasa" help
+	color=$'\e[1;38;5;208m' reset=$'\e[0m'
+fi
+
+title() { printf '\n%s== %s%s\n\n' "$color" "$*" "$reset"; }
 
 title "1/4  Rank the waste of 17 example services, from recorded profiles"
 modules=()

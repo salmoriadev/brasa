@@ -6,6 +6,8 @@ waste across them and tests a fix before proposing it in a pull request.
 **AI proposes, measurement decides.** A pull request opens only when the tests
 pass and a benchmark proves the gain. A person always decides the merge.
 
+![The brasa banner, its four commands, and the analysis of one service: a regular expression compiled on every call takes 22.6% of the CPU](docs/images/analyze.png)
+
 > Portfolio project. It ran on one laptop, with example services written for it.
 > Nothing ran on AWS or in production, and some goals were missed. See
 > [Results](#results) and [Limits](#limits).
@@ -44,6 +46,17 @@ It took 86 seconds on an Apple M3 Max with the Go image already downloaded. It:
    it allocates more memory.
 
 Steps 3 and 4 run the tests and benchmarks on your machine. Nothing is published.
+
+The patch written by AI, accepted:
+
+![Accepted: every step passed, and the benchmark takes 81.55% less time](docs/images/accepted.png)
+
+The faster patch that wastes memory, rejected:
+
+![Rejected: 38.89% less time, but 180.20% more memory](docs/images/rejected.png)
+
+The images show the output of one run of the demo, on 2026-12-29, on an Apple M3 Max.
+Colors appear only in a terminal, and `NO_COLOR=1` turns them off.
 
 To analyze only one service:
 

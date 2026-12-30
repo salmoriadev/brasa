@@ -41,17 +41,22 @@ func commands() []command {
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
-	code := run(ctx, os.Args[1:], os.Stdout, os.Stderr)
+	stdout, stderr := forPerson(os.Stdout, os.Getenv), forPerson(os.Stderr, os.Getenv)
+	code := run(ctx, os.Args[1:], stdout, stderr)
+	flush(stdout)
+	flush(stderr)
 	stop()
 	os.Exit(code)
 }
 
 func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
+		writeBanner(stderr)
 		usage(stderr)
 		return exitUsage
 	}
 	if args[0] == "help" || args[0] == "-h" || args[0] == "--help" {
+		writeBanner(stdout)
 		usage(stdout)
 		return exitOK
 	}
