@@ -100,7 +100,9 @@ order, the patch must:
 3. pass every test that passed before, with the race detector;
 4. be at least 5% faster in a benchmark that already existed, with p < 0.05 in 10
    interleaved samples of each version;
-5. not make memory or another benchmark of the package significantly worse.
+5. pass the regression checks on memory and time. With a clear target gain,
+   the gate [adjusts for multiple comparisons](docs/results/2026-12-30-noise-rule/)
+   outside the target. Small slowdowns can pass. Review uncertain timings in the PR.
 
 It also changes the patched lines to see if the tests notice. That is a warning in
 the pull request, not a decision. The AI has no credentials and no vote.

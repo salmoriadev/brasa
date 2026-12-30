@@ -51,13 +51,15 @@ O patch só vira PR se passar em **tudo**, nesta ordem:
 3. **Testes** passam com `-race`, antes e depois do patch. Se já falhavam antes, o resultado é "repositório sem base confiável". Todo teste que passava antes precisa aparecer e passar depois: código de saída 0 sozinho não basta.
 4. **Benchmark já existente** cobre a função. Sem ele, a recusa é "sem benchmark". A IA não escreve o benchmark que vai julgá-la.
 5. **Ganho:** pelo menos 10 repetições de cada versão, intercaladas, com p < 0,05 no `benchstat` e melhora mínima de 5% no tempo.
-6. **Sem troca ruim:** nenhuma piora significativa (p < 0,05) em `B/op` ou `allocs/op`, nem no tempo dos outros benchmarks do pacote. Com muitos benchmarks, essa regra recusa patch bom por acaso. O custo é aceito e medido em `avaliacao.md`.
+6. **Sem troca ruim:** nenhuma piora significativa (p < 0,05) em memória ou no tempo dos alvos. Fora do alvo, uma mediana de tempo pelo menos 5% maior sempre bloqueia. Piora significativa também bloqueia, com o ajuste abaixo.
 
 **Força dos testes:** gere mutações só nas linhas alteradas e veja se os testes as detectam. No começo o resultado apenas aparece no PR, como aviso. Vira bloqueio quando for confiável. Avalie o [Gremlins](https://github.com/go-gremlins/gremlins) antes de escrever algo próprio.
 
-Dúvida é recusa. Motivos de recusa têm código fixo, para virarem estatística. Não repita o benchmark até passar: no máximo uma nova medição, só por ruído alto, e ela fica registrada. O limite de ruído é fixado antes de medir, e a nova medição substitui a primeira inteira, sem juntar nem escolher amostras.
+Dúvida sobre o ganho no alvo é recusa. Motivos de recusa têm código fixo, para virarem estatística. Não repita o benchmark até passar: no máximo uma nova medição, só por ruído alto, e ela fica registrada. O limite de ruído é fixado antes de medir, e a nova medição substitui a primeira inteira, sem juntar nem escolher amostras.
 
-**Ganho claro:** um benchmark acima do limite de ruído (5%) só é aceito se **todas** as amostras do patch forem mais rápidas que **todas** as da versão original **e** o ganho for pelo menos 5 vezes o ruído da versão mais barulhenta. Só a recusa por ruído é dispensada: significância, ganho mínimo e "sem troca ruim" continuam valendo.
+**Ganho claro:** um benchmark acima do limite de ruído aplicável (por padrão, 5%) só é aceito se **todas** as amostras do patch forem mais rápidas que **todas** as da versão original **e** o ganho for pelo menos 5 vezes o ruído da versão mais barulhenta. Só a recusa por ruído é dispensada: significância, ganho mínimo e "sem troca ruim" continuam valendo.
+
+Com ganho claro, significativo e de pelo menos 5% em um alvo, só nos tempos fora do alvo o limite de ruído sobe para 10% e o p exigido para vetar piora cai para 0,05 dividido pela quantidade desses tempos. O resultado e o PR destacam os que passam de 5% de ruído ou não mostram melhora pelo critério aplicado. [Pioras pequenas podem passar](results/2026-12-30-noise-rule/).
 
 ## O PR
 
