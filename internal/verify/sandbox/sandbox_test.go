@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 	"testing/iotest"
+	"time"
 
 	"github.com/salmoriadev/brasa/internal/verify"
 )
@@ -107,6 +108,43 @@ func TestNewRefusesUnsafeConfig(t *testing.T) {
 		if _, err := New(cfg); err == nil {
 			t.Errorf("%s: accepted", name)
 		}
+	}
+}
+
+func TestLateOOM(t *testing.T) {
+	t.Parallel()
+	killed, oom := state{ExitCode: 137}, state{ExitCode: 137, OOMKilled: true}
+	failure := errors.New("no daemon")
+	tests := map[string]struct {
+		first state
+		late  []state // what each new look finds, the last one repeated
+		err   error
+		grace time.Duration
+		want  state
+		looks bool
+	}{
+		"known at once":    {first: oom, grace: time.Minute, want: oom},
+		"arrives late":     {first: killed, late: []state{killed, oom}, grace: time.Minute, want: oom, looks: true},
+		"killed by itself": {first: killed, late: []state{killed}, grace: 120 * time.Millisecond, want: killed, looks: true},
+		"other exit code":  {first: state{ExitCode: 1}, grace: time.Minute, want: state{ExitCode: 1}},
+		"success":          {grace: time.Minute},
+		"daemon goes away": {first: killed, err: failure, grace: time.Minute, looks: true},
+	}
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			looks := 0
+			got, err := lateOOM(tt.first, func() (state, error) {
+				looks++
+				if tt.err != nil {
+					return state{}, tt.err
+				}
+				return tt.late[min(looks, len(tt.late))-1], nil
+			}, tt.grace)
+			if got != tt.want || !errors.Is(err, tt.err) || (looks > 0) != tt.looks {
+				t.Errorf("got %+v, %v after %d looks", got, err, looks)
+			}
+		})
 	}
 }
 

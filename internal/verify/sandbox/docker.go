@@ -160,7 +160,11 @@ func (d *Docker) run(ctx context.Context, s spec) (_ verify.Execution, err error
 		return verify.Execution{}, err
 	}
 
-	st, err := inspect(control, name)
+	look := func() (state, error) { return inspect(control, name) }
+	st, err := look()
+	if err == nil && !timedOut {
+		st, err = lateOOM(st, look, oomGrace)
+	}
 	if err != nil {
 		return verify.Execution{}, err
 	}
@@ -225,6 +229,25 @@ func attach(ctx context.Context, name string, timeout time.Duration, stdout, std
 		case <-time.After(50 * time.Millisecond):
 		}
 	}
+}
+
+// The daemon learns that the memory ran out from an event of its own, which can
+// arrive after the one that says the container ended.
+const oomGrace = 2 * time.Second
+
+// lateOOM looks again at a container that was killed without a known reason,
+// until the daemon says that the memory ran out or the grace period ends. Exit
+// code 137 alone never counts as out of memory.
+func lateOOM(st state, look func() (state, error), grace time.Duration) (state, error) {
+	const killed = 128 + int(syscall.SIGKILL)
+	for end := time.Now().Add(grace); st.ExitCode == killed && !st.OOMKilled && time.Now().Before(end); {
+		time.Sleep(50 * time.Millisecond)
+		var err error
+		if st, err = look(); err != nil {
+			return state{}, err
+		}
+	}
+	return st, nil
 }
 
 func inspect(ctx context.Context, name string) (state, error) {
