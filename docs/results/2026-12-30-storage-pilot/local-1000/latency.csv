@@ -1,0 +1,4 @@
+service,attempts_with_timing,mean_ms_until_headers_or_error
+DynamoDB,17307,0.984001143467961
+S3,14048,37.06110997900057
+SQS,10621,41.11832878975614
