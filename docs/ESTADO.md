@@ -1,7 +1,7 @@
 # Estado
 
 - **Com quem está:** livre
-- **Onda:** 6. Issue 18 concluída, avaliação. Issue 19 em revisão: README, demonstração e revisão para publicar
+- **Onda:** 6. Issue 18 concluída, avaliação. Issue 19 concluída: README, demonstração e revisão para publicar
 - **Atualizado em:** 29/12/2026
 
 ## Medições com o Mac livre
@@ -54,7 +54,7 @@ O [PR 40](https://github.com/salmoriadev/brasa/pull/40) corrigiu a regressão do
 ## Próximo passo
 
 1. Arthur revisa o [primeiro PR real](https://github.com/salmoriadev/brasa-examples/pull/1) e decide sobre o merge.
-2. Arthur revisa o PR da issue 19. O que falta antes de publicar está em [`revisao-publicacao.md`](revisao-publicacao.md).
+2. Arthur decide sobre a publicação. O que falta antes está em [`revisao-publicacao.md`](revisao-publicacao.md).
 
 ## Esperando o Arthur
 
