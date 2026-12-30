@@ -24,7 +24,10 @@ parser.add_argument("--aws", action="store_true")
 parser.add_argument("--account")
 parser.add_argument("--region")
 parser.add_argument("--run")
+parser.add_argument("--timeout", type=int, default=2700, help="work deadline in seconds, at most 2700")
 args = parser.parse_args()
+if not 1 <= args.timeout <= 2700:
+    parser.error("invalid work timeout")
 if args.aws:
     if not (args.account and args.account.isascii() and args.account.isdigit()
             and len(args.account) == 12 and args.region == "us-east-1"
@@ -54,16 +57,20 @@ def interrupted(signum, frame):
     raise SystemExit(128 + signum)
 
 def execute(cmd, seconds, log=None, authenticated=False):
+    if seconds <= 0:
+        raise SystemExit("work deadline reached")
     with subprocess.Popen(cmd, stdout=log, env=session if authenticated else env,
                           start_new_session=True) as proc:
         try:
             result = proc.wait(timeout=seconds)
-        except BaseException:
+        except BaseException as failure:
             try:
                 os.killpg(proc.pid,signal.SIGKILL)
             except ProcessLookupError:
                 pass
             proc.wait()
+            if isinstance(failure,subprocess.TimeoutExpired):
+                raise SystemExit("command deadline reached") from None
             raise
         if result:
             raise SystemExit(result)
@@ -102,13 +109,13 @@ with tempfile.TemporaryDirectory() as tmp:
                          "motoserver/moto:5.2.7","amazon/dynamodb-local:latest"],15,f)
         start = time.monotonic()
         with (out/"setup.txt").open("x") as f:
-            execute([lab,"check",*flags],90,f,True)
+            execute([lab,"check",*flags],min(args.timeout,90),f,True)
             started = True
-            execute([lab,"create",*flags],300,f,True)
+            execute([lab,"create",*flags],min(300, max(0,args.timeout-(time.monotonic()-start))),f,True)
         with (out/"report.txt").open("x") as f:
             execute([load,*flags,"-services",args.services,"-details",out/"details.csv",
                      *([] if args.aws else ["-kill-processes"])],
-                     max(1,2700-(time.monotonic()-start)),f,True)
+                     max(0,args.timeout-(time.monotonic()-start)),f,True)
         print((out/"report.txt").read_text(),flush=True)
     finally:
         for sig in (signal.SIGTERM,signal.SIGINT,signal.SIGHUP):
