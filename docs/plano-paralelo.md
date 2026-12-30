@@ -79,4 +79,4 @@ Se um contrato estiver errado, a sessão para e avisa. Não cria versão própri
 
 ## CI
 
-O CI de repositório privado está bloqueado por cobrança na conta do GitHub (visto em 27/12/2026). Enquanto isso, vale o `make check` local, com a saída no PR. CI que não rodou nunca é descrito como verde.
+O CI roda desde que o repositório ficou público, em 29/12/2026. Antes, estava bloqueado por cobrança, e valia o `make check` local. CI que não rodou nunca é descrito como verde.

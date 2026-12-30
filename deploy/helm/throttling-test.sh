@@ -92,7 +92,8 @@ deploy() { # deploy <service> <node> <replicas> <container settings, as JSON>
 # One pod of quote-limited gets no load: the other one must be the one reported.
 deploy quote-limited agent-0 2 '{"env": [], "limits": {"cpu": "500m"}}'
 deploy quote-roomy server-0 1 '{"env": [], "limits": {"cpu": "2"}}'
-deploy quote-threads server-0 1 '{"env": [{"name": "GOMAXPROCS", "value": "6"}], "limits": {"cpu": "2"}}'
+# A busy machine with 4 CPUs cannot use 2 of them here, so the limit is 1.
+deploy quote-threads server-0 1 '{"env": [{"name": "GOMAXPROCS", "value": "6"}], "limits": {"cpu": "1"}}'
 deploy quote-unlimited agent-0 1 '{"env": [], "limits": {}}'
 for service in limited roomy threads unlimited; do kubectl -n shop rollout status "deployment/quote-$service" --timeout=120s; done
 
