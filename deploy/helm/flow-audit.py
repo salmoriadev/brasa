@@ -80,5 +80,6 @@ for event in sent:
         data = s3.get_object(Bucket="brasa-profiles", Key=key)["Body"].read()
         if hashlib.sha256(data).hexdigest() != key:
             sys.exit(f"bad {kind} profile for {event['id']}")
-if any(e.get("level") == "ERROR" or e["msg"] == "fetch failed" for e in events):
-    sys.exit("collection or analysis errors in logs")
+errors = [e for e in events if e.get("level") == "ERROR" or e["msg"] == "fetch failed"]
+if errors:
+    sys.exit(f"collection or analysis errors in logs: {errors}")
