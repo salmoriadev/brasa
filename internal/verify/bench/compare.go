@@ -372,7 +372,7 @@ func (s *session) sampleCandidate(ctx context.Context) (output, error) {
 
 func (s *session) judge(comparisons []verify.Comparison) verify.BenchmarkReport {
 	report := verify.BenchmarkReport{Comparisons: comparisons}
-	if found := noisy(comparisons, s.req.Config.MaxNoise, s.req.Config.ClearGain); len(found) > 0 {
+	if found := verify.Noisy(comparisons, s.req.Config.MaxNoise, s.req.Config.ClearGain); len(found) > 0 {
 		report.Reason = verify.ReasonNoisy
 		report.Detail = fmt.Sprintf("spread above %.1f%%: %s", 100*s.req.Config.MaxNoise, strings.Join(found, ", "))
 		return report

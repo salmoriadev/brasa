@@ -24,11 +24,24 @@ func samplesOf(pairs int, factor float64, extra string) string {
 	return b.String() + extra
 }
 
+// even writes pairs without any difference between them.
+func even(pairs int, factor float64) string {
+	var b strings.Builder
+	b.WriteString("metric_name,timestamp,metric_value,name,extra_tags\n")
+	for pair := range pairs {
+		fmt.Fprintf(&b, "http_req_duration,1,100,load,pair=%d&side=without\n", pair)
+		fmt.Fprintf(&b, "http_req_duration,1,%f,load,pair=%d&side=with\n", 100*factor, pair)
+		b.WriteString("http_req_duration,1,5000,collect,\nhttp_req_duration,1,2,collect,\n")
+	}
+	return b.String()
+}
+
 func TestVerdict(t *testing.T) {
 	for name, tt := range map[string]struct{ csv, want string }{
 		"no change":     {samplesOf(20, 1, ""), "below the limit"},
 		"5% slower":     {samplesOf(20, 1.05, ""), "above the limit"},
 		"near":          {samplesOf(20, 1.019, ""), "undecided"},
+		"2.01% slower":  {even(20, 1.0201), "above the limit"},
 		"few pairs":     {samplesOf(3, 1, ""), "none: fewer than 20 pairs"},
 		"failed":        {samplesOf(20, 1, "http_req_failed,1,1,load,\n"), "invalid"},
 		"not all sent":  {samplesOf(20, 1, "dropped_iterations,1,3,,\n"), "invalid"},

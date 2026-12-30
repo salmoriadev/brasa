@@ -39,6 +39,34 @@ func small() *pprof.Profile {
 	return profiletest.CPU(profiletest.S(3, "main.work@main.go:7", "main.main@main.go:3"))
 }
 
+// sharedStack has samples that use the same location, with many inlined calls.
+func sharedStack(samples, depth int) *pprof.Profile {
+	p := small()
+	loc, line := p.Sample[0].Location[0], p.Sample[0].Location[0].Line[0]
+	loc.Line = nil
+	for range depth {
+		loc.Line = append(loc.Line, line)
+	}
+	p.Sample[0].Location = []*pprof.Location{loc}
+	for range samples - 1 {
+		p.Sample = append(p.Sample, &pprof.Sample{Location: p.Sample[0].Location, Value: p.Sample[0].Value})
+	}
+	return p
+}
+
+func TestFrameLimitIsInclusive(t *testing.T) {
+	limits := DefaultLimits()
+	limits.Frames = 1000
+	if _, err := Read(bytes.NewReader(encode(t, sharedStack(10, 100))), limits); err != nil {
+		t.Errorf("at the limit: %v", err)
+	}
+	// About 200 bytes that would need more than 1 GB.
+	data := encode(t, sharedStack(2000, 2000))
+	if _, err := Read(bytes.NewReader(data), DefaultLimits()); !errors.Is(err, ErrTooLarge) {
+		t.Errorf("%d bytes: error = %v", len(data), err)
+	}
+}
+
 func TestReadAcceptsCompressedAndPlain(t *testing.T) {
 	var plain bytes.Buffer
 	if err := small().WriteUncompressed(&plain); err != nil {
@@ -71,7 +99,7 @@ func TestReadRefuses(t *testing.T) {
 	if err := small().WriteUncompressed(&plain); err != nil {
 		t.Fatal(err)
 	}
-	limits := Limits{FileBytes: 1 << 20, DecodedBytes: 1 << 20, Records: 1000}
+	limits := Limits{FileBytes: 1 << 20, DecodedBytes: 1 << 20, Records: 1000, Frames: 1000}
 	tests := map[string]struct {
 		data []byte
 		want error
@@ -85,6 +113,7 @@ func TestReadRefuses(t *testing.T) {
 		"file too large":      {make([]byte, 1<<20+1), ErrTooLarge},
 		"decompression bomb":  {compress(t, make([]byte, 64<<20)), ErrTooLarge},
 		"too many records":    {compress(t, bytes.Repeat([]byte{0x12, 0}, 1001)), ErrTooLarge},
+		"shared deep stack":   {encode(t, sharedStack(11, 100)), ErrTooLarge},
 		"field length beyond": {[]byte{0x12, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01}, ErrMalformed},
 	}
 	for name, tt := range tests {

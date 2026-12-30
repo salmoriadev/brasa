@@ -338,6 +338,7 @@ func TestSubtestsWithChangingNames(t *testing.T) {
 		}
 		return Execution{Stdout: events(append(entries, "pass T", "pass")...)}
 	}
+	skipped := Execution{Stdout: events("run T", "run T/fixed", "skip T/fixed", "pass T", "pass")}
 	tests := []struct {
 		name                   string
 		first, patched, second Execution
@@ -347,6 +348,7 @@ func TestSubtestsWithChangingNames(t *testing.T) {
 		{"stable name is missing", run("fixed", "r1"), run("r2", "r4"), run("fixed", "r3"), ReasonTestsMissing},
 		{"fewer subtests", run("r1", "r2"), run("r3"), run("r4", "r5"), ReasonTestsMissing},
 		{"no subtests", run("r1"), run(), run("r2"), ReasonTestsMissing},
+		{"skipped in the second run is not a new name", run("fixed"), run(), skipped, ReasonTestsMissing},
 		{"original varies in number", run("r1", "r2", "r3"), run("r4", "r5"), run("r6", "r7"), ReasonAccepted},
 		{"second run fails", run("r1"), run("r2"), Execution{ExitCode: 1, Stdout: events("run T", "fail T")}, ReasonBaselineUnreliable},
 	}

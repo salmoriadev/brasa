@@ -147,6 +147,7 @@ func (s samples) summary() (string, error) {
 		return "", fmt.Errorf("%d profiles were collected, want %d", s.collections, want)
 	}
 	low, high := interval(changes)
+	most := math.Log1p(limit) // the changes are logarithms
 	deviation := deviation(changes)
 	verdict := "undecided: the interval includes the limit"
 	switch {
@@ -154,9 +155,9 @@ func (s samples) summary() (string, error) {
 		verdict = "invalid: there were failed requests or requests that were not sent"
 	case len(changes) < fewestPairs:
 		verdict = fmt.Sprintf("none: fewer than %d pairs only show that the script works", fewestPairs)
-	case high < limit:
+	case high < most:
 		verdict = "below the limit"
-	case low > limit:
+	case low > most:
 		verdict = "above the limit"
 	}
 	return fmt.Sprintf(`pairs                          %d
