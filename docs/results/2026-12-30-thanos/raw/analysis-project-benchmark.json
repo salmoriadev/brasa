@@ -1,0 +1,54 @@
+{
+  "service": "thanos",
+  "module": "github.com/thanos-io/thanos",
+  "thresholds": {
+    "min_samples": 200,
+    "regex_share": 0.02,
+    "concat_share": 0.02,
+    "gc_share": 0.15,
+    "min_periods": 100,
+    "throttled_share": 0.25
+  },
+  "rules": [
+    {
+      "rule": "regex-hot",
+      "status": "found",
+      "detail": "1 call path(s) compile regular expressions while running"
+    },
+    {
+      "rule": "concat-loop",
+      "status": "clean"
+    },
+    {
+      "rule": "gc-pressure",
+      "status": "found",
+      "detail": "garbage collector used 27.5% of the sampled CPU"
+    }
+  ],
+  "findings": [
+    {
+      "rule": "gc-pressure",
+      "service": "thanos",
+      "fingerprint": "47005a3b6ee5d7c27ff772ee5641387ee80b014d3fb85c2c1230c4e75a24690e",
+      "resource": "cpu",
+      "share": 0.27535521803037727,
+      "samples": 562
+    },
+    {
+      "rule": "regex-hot",
+      "service": "thanos",
+      "module": "github.com/thanos-io/thanos",
+      "function": "github.com/thanos-io/thanos/pkg/receive/otlptranslator.BuildCompliantName",
+      "file": "pkg/receive/otlptranslator/normalize_name.go",
+      "line": 91,
+      "stack": [
+        "regexp.MustCompile",
+        "github.com/thanos-io/thanos/pkg/receive/otlptranslator.BuildCompliantName"
+      ],
+      "fingerprint": "f9b3426f1582664498b9b189e1d2b6946d20c99714dbdf1b1f2a32cd1301b7f2",
+      "resource": "cpu",
+      "share": 0.06222439980401764,
+      "samples": 127
+    }
+  ]
+}

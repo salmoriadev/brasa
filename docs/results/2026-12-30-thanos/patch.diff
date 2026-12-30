@@ -1,0 +1,56 @@
+diff --git a/pkg/receive/otlptranslator/normalize_name.go b/pkg/receive/otlptranslator/normalize_name.go
+index 4e45791..f56ecc6 100644
+--- a/pkg/receive/otlptranslator/normalize_name.go
++++ b/pkg/receive/otlptranslator/normalize_name.go
+@@ -70,6 +70,9 @@ var perUnitMap = map[string]string{
+ 	"y":  "year",
+ }
+ 
++// buildCompliantNamePattern is compiled once. It is safe for concurrent use.
++var buildCompliantNamePattern = regexp.MustCompile(`[^a-zA-Z0-9:_]`)
++
+ // BuildCompliantName builds a Prometheus-compliant metric name for the specified metric.
+ //
+ // Metric name is prefixed with specified namespace and underscore (if any).
+@@ -88,7 +91,7 @@ func BuildCompliantName(metric pmetric.Metric, namespace string, addMetricSuffix
+ 	var metricName string
+ 	if !allowUTF8 {
+ 		// Regexp for metric name characters that should be replaced with _.
+-		invalidMetricCharRE := regexp.MustCompile(`[^a-zA-Z0-9:_]`)
++		invalidMetricCharRE := buildCompliantNamePattern
+ 
+ 		// Simple case (no full normalization, no units, etc.).
+ 		metricName = strings.Join(strings.FieldsFunc(metric.Name(), func(r rune) bool {
+@@ -111,12 +114,15 @@ func BuildCompliantName(metric pmetric.Metric, namespace string, addMetricSuffix
+ 	return metricName
+ }
+ 
++// normalizeNamePattern is compiled once. It is safe for concurrent use.
++var normalizeNamePattern = regexp.MustCompile(`[^a-zA-Z0-9:]`)
++
+ // Build a normalized name for the specified metric.
+ func normalizeName(metric pmetric.Metric, namespace string, allowUTF8 bool) string {
+ 	var nameTokens []string
+ 	var separators []string
+ 	if !allowUTF8 {
+-		nonTokenMetricCharRE := regexp.MustCompile(`[^a-zA-Z0-9:]`)
++		nonTokenMetricCharRE := normalizeNamePattern
+ 		// Split metric name into "tokens" (of supported metric name runes).
+ 		// Note that this has the side effect of replacing multiple consecutive underscores with a single underscore.
+ 		// This is part of the OTel to Prometheus specification: https://github.com/open-telemetry/opentelemetry-specification/blob/v1.38.0/specification/compatibility/prometheus_and_openmetrics.md#otlp-metric-points-to-prometheus.
+@@ -274,11 +280,14 @@ func removeSuffix(tokens []string, suffix string) []string {
+ 	return tokens
+ }
+ 
++// cleanUpUnitPattern is compiled once. It is safe for concurrent use.
++var cleanUpUnitPattern = regexp.MustCompile(`__+`)
++
+ // cleanUpUnit cleans up unit so it matches model.LabelNameRE.
+ func cleanUpUnit(unit string) string {
+ 	// Multiple consecutive underscores are replaced with a single underscore.
+ 	// This is part of the OTel to Prometheus specification: https://github.com/open-telemetry/opentelemetry-specification/blob/v1.38.0/specification/compatibility/prometheus_and_openmetrics.md#otlp-metric-points-to-prometheus.
+-	multipleUnderscoresRE := regexp.MustCompile(`__+`)
++	multipleUnderscoresRE := cleanUpUnitPattern
+ 	return strings.TrimPrefix(multipleUnderscoresRE.ReplaceAllString(
+ 		strutil.SanitizeLabelName(unit),
+ 		"_",
