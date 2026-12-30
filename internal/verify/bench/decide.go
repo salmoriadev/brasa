@@ -99,12 +99,12 @@ func direction(base, candidate []float64) int {
 
 // decide applies the acceptance rules to a measurement that is not noisy. See
 // the package documentation for the precedence.
-func decide(comparisons []verify.Comparison, minGain float64) (verify.Reason, string) {
+func decide(comparisons []verify.Comparison, minGain float64, policy offTargetPolicy) (verify.Reason, string) {
 	var slower, regressions, gains, small []string
 	for _, c := range comparisons {
 		time := c.Metric == verify.MetricTime
 		switch {
-		case worse(c):
+		case policy.blocks(c):
 			regressions = append(regressions, describe(c))
 			if time && c.Target {
 				slower = append(slower, describe(c))

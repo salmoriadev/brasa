@@ -32,9 +32,10 @@ func TestNoiseRule(t *testing.T) {
 						cs := make([]verify.Comparison, n)
 						for i := range cs {
 							factor := 100
-							if i == 0 {
+							switch i {
+							case 0:
 								factor -= gain
-							} else if i == 1 {
+							case 1:
 								factor += loss
 							}
 							deviation := float64(noise) / 100
@@ -65,9 +66,10 @@ func TestNoiseRule(t *testing.T) {
 }
 
 func experiment(cs []verify.Comparison, cfg verify.BenchmarkConfig, rule int) verify.Reason {
-	target := cs[0]
-	clear := better(target) && -target.Delta >= cfg.MinGain && slices.Max(target.Candidate) < slices.Min(target.Base) && len(verify.Noisy(cs[:1], 0, cfg.ClearGain)) == 0
-	relaxed := rule == 1 || rule == 2 && clear
+	if rule == 2 {
+		return Judge(cs, cfg).Reason
+	}
+	relaxed := rule == 1
 	limit := cfg.MaxNoise
 	if relaxed {
 		limit *= 2
@@ -75,17 +77,15 @@ func experiment(cs []verify.Comparison, cfg verify.BenchmarkConfig, rule int) ve
 	if len(verify.Noisy(cs[:1], cfg.MaxNoise, cfg.ClearGain)) > 0 || len(verify.Noisy(cs[1:], limit, cfg.ClearGain)) > 0 {
 		return verify.ReasonNoisy
 	}
-	if rule != 0 {
+	if relaxed {
 		cs = slices.Clone(cs)
 		for i := 1; i < len(cs); i++ {
 			if cs[i].Delta >= cfg.MinGain {
 				return verify.ReasonWorseTradeOff
 			}
-			if relaxed {
-				cs[i].Significant = cs[i].P < cfg.Alpha/float64(len(cs)-1)
-			}
+			cs[i].Significant = cs[i].P < cfg.Alpha/float64(len(cs)-1)
 		}
 	}
-	reason, _ := decide(cs, cfg.MinGain)
+	reason, _ := decide(cs, cfg.MinGain, offTargetPolicy{})
 	return reason
 }

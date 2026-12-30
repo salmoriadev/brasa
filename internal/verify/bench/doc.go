@@ -36,12 +36,12 @@
 // # Noise
 //
 // The spread of a sample is its interquartile range over its median. When the
-// spread of ns/op of any benchmark, in either version, is above MaxNoise, the
+// spread of ns/op in either version exceeds the applicable limit, the
 // whole measurement is redone once. The second one replaces the first, which
 // is kept in Discarded. Nothing else causes a new measurement, and samples are
 // never merged or picked.
 //
-// A benchmark above MaxNoise is excused when its gain is clear: every patched
+// A benchmark above its limit is excused when its gain is clear: every patched
 // sample is faster than every original one, and the gain is at least ClearGain
 // times the larger spread. Noise that small cannot explain such a gain. Only the
 // refusal by noise is excused: every rule of the decision still applies. A clear
@@ -51,9 +51,15 @@
 //
 // Samples are compared with the two-sided Mann-Whitney U test of benchmath, the
 // one benchstat uses. A difference is significant when p < Alpha. When all the
-// values of both versions are equal there is no test, and p is 1. There is no
-// correction for the number of benchmarks: it would hide regressions, and the
-// cost is that packages with many benchmarks lose good patches by chance.
+// values of both versions are equal there is no test, and p is 1. The default spread limit is MaxNoise.
+//
+// A significant, clear target gain of at least MinGain doubles that limit
+// for off-target times and divides their regression alpha by their count
+// (Bonferroni). Raw p-values and significance flags stay unchanged. A median
+// slowdown of at least MinGain outside the targets always blocks, even
+// without significance. Memory and target times keep their original tests.
+// Uncertain lists off-target times above MaxNoise or without evidence of
+// improvement at the applicable alpha. Small regressions can pass.
 //
 // The first line that applies gives the reason:
 //
@@ -63,9 +69,9 @@
 //     one has a smaller significant gain.
 //  4. verify.ReasonNoGain: no target has a significant gain in ns/op.
 //  5. verify.ReasonWorseTradeOff: a target gains enough, but some other metric
-//     or benchmark of the package is significantly worse, by any amount.
+//     or benchmark violates the regression rules above.
 //  6. verify.ReasonAccepted.
 //
 // So verify.ReasonWorseTradeOff always means that there was a real gain. The
-// detail lists every regression in all cases.
+// detail lists the blocking regressions.
 package bench

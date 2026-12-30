@@ -12,6 +12,7 @@ import (
 
 	"github.com/salmoriadev/brasa/internal/finding"
 	"github.com/salmoriadev/brasa/internal/verify"
+	"github.com/salmoriadev/brasa/internal/verify/bench"
 	"github.com/salmoriadev/brasa/internal/verify/scope/diff"
 )
 
@@ -101,23 +102,21 @@ func proven(r verify.Result) error {
 // ones.
 func provenGain(comparisons []verify.Comparison) error {
 	limits := verify.DefaultBenchmarkConfig()
-	gain := false
+	// Repeating an off-target time would dilute the regression test.
+	times := make(map[string]bool)
 	for _, c := range comparisons {
+		if c.Metric == verify.MetricTime {
+			if times[c.Benchmark] {
+				return fmt.Errorf("duplicate timing for %.100q", c.Benchmark)
+			}
+			times[c.Benchmark] = true
+		}
 		if err := consistent(c, limits); err != nil {
 			return fmt.Errorf("benchmark %.100q, %.20q: %w", c.Benchmark, c.Metric, err)
 		}
-		if c.Significant && c.Delta > 0 {
-			return fmt.Errorf("benchmark %.100q got worse in %.20q", c.Benchmark, c.Metric)
-		}
-		if c.Target && c.Metric == verify.MetricTime && c.Significant && -c.Delta >= limits.MinGain {
-			gain = true
-		}
 	}
-	if !gain {
-		return errors.New("no benchmark of the function has a proven gain in time")
-	}
-	if found := verify.Noisy(comparisons, limits.MaxNoise, limits.ClearGain); len(found) > 0 {
-		return fmt.Errorf("too much noise in %.200q", found[0])
+	if report := bench.Judge(comparisons, limits); report.Reason != verify.ReasonAccepted {
+		return fmt.Errorf("%s: %.200s", report.Reason, report.Detail)
 	}
 	return nil
 }
