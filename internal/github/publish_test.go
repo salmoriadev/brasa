@@ -320,6 +320,17 @@ func TestNotAccepted(t *testing.T) {
 		"NaN p-value":        func(r *verify.Result) { each(r, func(c *verify.Comparison) { c.P = math.NaN() }) },
 		"not significant":    func(r *verify.Result) { each(r, func(c *verify.Comparison) { c.P = 0.2 }) },
 		"small gain":         func(r *verify.Result) { each(r, func(c *verify.Comparison) { scale(c, 0.97) }) },
+		"noisy, from a gate with a weaker limit": func(r *verify.Result) {
+			each(r, func(c *verify.Comparison) { spreadOut(c); scale(c, 0.5) })
+		},
+		"noise in another benchmark": func(r *verify.Result) {
+			c := r.Benchmark.Comparisons[0]
+			c.Benchmark, c.Metric, c.Target = "BenchmarkOther", verify.MetricTime, false
+			spreadOut(&c)
+			scale(&c, 1)
+			c.P, c.Significant = 1, false
+			r.Benchmark.Comparisons = append(r.Benchmark.Comparisons, c)
+		},
 		"another metric worse": func(r *verify.Result) {
 			c := r.Benchmark.Comparisons[0]
 			c.Metric = verify.MetricAllocs
@@ -358,6 +369,15 @@ func each(r *verify.Result, change func(*verify.Comparison)) {
 	for i := range r.Benchmark.Comparisons {
 		change(&r.Benchmark.Comparisons[i])
 	}
+}
+
+// spreadOut gives the base samples a spread of about half of their median.
+func spreadOut(c *verify.Comparison) {
+	c.Base = nil
+	for i := range 10 {
+		c.Base = append(c.Base, float64(50+10*i))
+	}
+	c.BaseMedian = median(c.Base)
 }
 
 // scale makes the candidate a multiple of the base, with a consistent summary.

@@ -31,7 +31,7 @@ func DefaultFetchLimits() FetchLimits {
 	return FetchLimits{
 		CPUDuration: 5 * time.Second,
 		Grace:       10 * time.Second,
-		Profile:     profile.Limits{FileBytes: 2 << 20, DecodedBytes: 16 << 20, Records: 1 << 18},
+		Profile:     profile.Limits{FileBytes: 2 << 20, DecodedBytes: 16 << 20, Records: 1 << 18, Frames: 1 << 20},
 	}
 }
 

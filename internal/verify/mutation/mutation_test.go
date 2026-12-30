@@ -223,8 +223,31 @@ func TestLimitsOfTime(t *testing.T) {
 		for _, cmd := range runner.commands {
 			limits = append(limits, cmd.Timeout)
 		}
-		if want := []time.Duration{12500 * time.Millisecond, 30 * time.Second, 10 * time.Second, 10 * time.Second}; !slices.Equal(limits, want) {
+		if want := []time.Duration{12500 * time.Millisecond, 25 * time.Second, 10 * time.Second, 10 * time.Second}; !slices.Equal(limits, want) {
 			t.Errorf("limits = %v, want %v", limits, want)
+		}
+	})
+}
+
+func TestBaselineStaysInTheTotalTime(t *testing.T) {
+	ws := workspace(t, map[string]string{"p/p.go": source})
+	synctest.Test(t, func(t *testing.T) {
+		runner := &scripted{t: t}
+		runner.run = func(int) (verify.Execution, error) {
+			limit := runner.commands[len(runner.commands)-1].Timeout
+			time.Sleep(min(limit, 30*time.Second))
+			return verify.Execution{Duration: limit, TimedOut: limit < 30*time.Second}, nil
+		}
+		start := time.Now()
+		report, err := New(runner, Config{TotalTimeout: 5 * time.Second}).Test(t.Context(), ws, sourceLines)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if report.Available || !strings.Contains(report.Detail, "total time of 5s") {
+			t.Errorf("report = %+v", report)
+		}
+		if took := time.Since(start); took > 5*time.Second {
+			t.Errorf("took %s", took)
 		}
 	})
 }

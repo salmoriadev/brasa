@@ -30,12 +30,15 @@ type Limits struct {
 	// functions, strings and so on. A two-byte record becomes a much larger
 	// struct in memory, so limiting bytes alone is not enough.
 	Records int
+	// Frames is the sum of the stack depths of all samples. A location is stored
+	// once and used by many samples, so a tiny file can have huge stacks.
+	Frames int
 }
 
 // DefaultLimits are meant to be far above a normal Go profile and low enough
 // for a small worker.
 func DefaultLimits() Limits {
-	return Limits{FileBytes: 16 << 20, DecodedBytes: 64 << 20, Records: 1 << 20}
+	return Limits{FileBytes: 16 << 20, DecodedBytes: 64 << 20, Records: 1 << 20, Frames: 1 << 20}
 }
 
 // ReadFile reads the pprof file at path.
@@ -93,7 +96,24 @@ func read(r io.Reader, limits Limits) (*pprof.Profile, error) {
 	if err := p.CheckValid(); err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrMalformed, err)
 	}
+	if err := checkFrames(p, limits.Frames); err != nil {
+		return nil, err
+	}
 	return p, nil
+}
+
+// checkFrames adds up the stacks as stackOf expands them.
+func checkFrames(p *pprof.Profile, limit int) error {
+	frames := 0
+	for _, s := range p.Sample {
+		for _, loc := range s.Location {
+			// One location at a time, so that the sum cannot overflow.
+			if frames += max(len(loc.Line), 1); frames > limit {
+				return fmt.Errorf("%w: more than %d stack frames", ErrTooLarge, limit)
+			}
+		}
+	}
+	return nil
 }
 
 func readAtMost(r io.Reader, limit int64) ([]byte, error) {

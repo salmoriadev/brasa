@@ -178,7 +178,8 @@ func excuse(missing []testID, first, second, patched testRun) error {
 	var stable []testID
 	unstable := map[testID]bool{}
 	for _, id := range missing {
-		if second.outcome[id] == "pass" {
+		// A skip also proves that the name is stable.
+		if _, present := second.outcome[id]; present {
 			stable = append(stable, id)
 		} else {
 			unstable[id.top()] = true
