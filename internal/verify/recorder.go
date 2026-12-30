@@ -17,6 +17,10 @@ const cacheName = "gocache"
 // cacheEnv points the go command to the build cache of the workspace.
 const cacheEnv = "GOCACHE=" + OutMount + "/" + cacheName
 
+// tmpEnv keeps the temporary files of a compilation on the disk. The temporary
+// area of the sandbox is memory, and a large module does not fit in it.
+const tmpEnv = "GOTMPDIR=" + OutMount
+
 // Recorder is a Sandbox that remembers the commands it ran, for Step.Commands,
 // and keeps the build cache of a workspace between its compilations. The
 // pipeline, the comparator and the mutation tester must share one Recorder.
@@ -43,7 +47,7 @@ func (r *Recorder) Run(ctx context.Context, ws Workspace, cmd Command) (Executio
 	r.mu.Unlock()
 	hasCache := slices.ContainsFunc(cmd.Env, func(kv string) bool { return strings.HasPrefix(kv, "GOCACHE=") })
 	if cmd.WritableOut && !hasCache {
-		cmd.Env = append(slices.Clone(cmd.Env), cacheEnv)
+		cmd.Env = append(slices.Clone(cmd.Env), cacheEnv, tmpEnv)
 	}
 	return r.Sandbox.Run(ctx, ws, cmd)
 }
