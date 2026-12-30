@@ -48,6 +48,7 @@ type verifyOptions struct {
 	workDir          string
 	cpuSet           string
 	memoryMB         int64
+	tags             string
 	config           verify.PipelineConfig
 	aa               int
 	format, output   string
@@ -61,7 +62,7 @@ func runVerify(ctx context.Context, args []string, stdout, stderr io.Writer) err
 // newPipeline connects the real parts of the gate. All of them must run commands
 // through the same recorder.
 func newPipeline(o verifyOptions) (*verify.Pipeline, error) {
-	docker, err := sandbox.New(sandbox.Config{WorkDir: o.workDir, CPUSet: o.cpuSet, MemoryMB: o.memoryMB, TmpMB: o.memoryMB / 2, NamePrefix: o.containersPrefix})
+	docker, err := sandbox.New(sandbox.Config{WorkDir: o.workDir, CPUSet: o.cpuSet, Tags: o.tags, MemoryMB: o.memoryMB, TmpMB: o.memoryMB / 2, NamePrefix: o.containersPrefix})
 	if err != nil {
 		return nil, err
 	}
@@ -189,6 +190,7 @@ func gateFlags(fs *flag.FlagSet, o *verifyOptions) *string {
 	fs.StringVar(&o.source.ModuleDir, "module", ".", "module `directory`, relative to the root of the repository")
 	fs.StringVar(&o.workDir, "workdir", "", "`directory` for temporary files, visible to the Docker daemon at the same path")
 	fs.StringVar(&o.cpuSet, "cpuset", "0-1", "`CPUs` of the containers")
+	fs.StringVar(&o.tags, "tags", "", "build `tags` of the module, separated by commas")
 	fs.Int64Var(&o.memoryMB, "memory", 2048, "memory limit of the containers, in `MB`; half of it can hold temporary files")
 	fs.IntVar(&o.config.Benchmark.Count, "count", o.config.Benchmark.Count, "benchmark `samples` of each version, at least 10")
 	fs.StringVar(&o.config.Benchmark.BenchTime, "benchtime", o.config.Benchmark.BenchTime, "`time` or iterations (as in 100x) of each sample")
@@ -436,6 +438,9 @@ func header(w io.Writer, f finding.Finding, env verify.Environment) {
 	if env.GoVersion != "" {
 		_, _ = fmt.Fprintf(w, "machine  %s %s/%s, %s, CPUs %s, %d MB\n",
 			oneLine(env.GoVersion), oneLine(env.OS), oneLine(env.Arch), oneLine(env.CPU), oneLine(env.CPUSet), env.MemoryMB)
+	}
+	if env.Tags != "" {
+		_, _ = fmt.Fprintf(w, "tags     %s\n", oneLine(env.Tags))
 	}
 }
 
