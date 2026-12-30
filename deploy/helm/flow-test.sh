@@ -3,7 +3,11 @@
 # Uses cached images only. See flow.md for prerequisites and measurement scope.
 set -euo pipefail
 fail() { echo "FAIL: $*" >&2; exit 1; }
-[ "${DOCKER_CONTEXT:-}" = colima-brasa ] || fail "use DOCKER_CONTEXT=colima-brasa"
+# GitHub's machines are disposable, so the default Docker is safe there.
+case "${CI:-}:${DOCKER_CONTEXT:-}" in
+ *:colima-brasa | true:default) ;;
+ *) fail "use DOCKER_CONTEXT=colima-brasa" ;;
+esac
 for tool in docker k3d kubectl helm go; do command -v "$tool" >/dev/null || fail "missing $tool"; done
 root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 cd "$root"
@@ -12,7 +16,7 @@ ddb=amazon/dynamodb-local:latest
 k3s=rancher/k3s:v1.36.4-k3s1
 tools=ghcr.io/k3d-io/k3d-tools:$(k3d version | awk '/^k3d version/{sub(/^v/,"",$3);print $3}')
 docker image inspect "$moto" "$ddb" "$k3s" "$tools" >/dev/null
-DOCKER_HOST=$(docker context inspect colima-brasa --format '{{.Endpoints.docker.Host}}')
+DOCKER_HOST=$(docker context inspect "$DOCKER_CONTEXT" --format '{{.Endpoints.docker.Host}}')
 export DOCKER_HOST DOCKER_SOCK=/var/run/docker.sock
 work=$(mktemp -d)
 export KUBECONFIG="$work/kubeconfig"
