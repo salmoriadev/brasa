@@ -57,8 +57,11 @@ func (g *fakeGate) Derive(_ context.Context, ws verify.Workspace, _ verify.Patch
 
 func (g *fakeGate) Cleanup(verify.Workspace) error { return nil }
 
-func (g *fakeGate) Run(context.Context, verify.Workspace, verify.Command) (verify.Execution, error) {
-	return verify.Execution{Stdout: []byte(`{"Action":"run","Package":"p","Test":"T"}` + "\n" + `{"Action":"pass","Package":"p","Test":"T"}` + "\n")}, nil
+func (g *fakeGate) Run(_ context.Context, _ verify.Workspace, cmd verify.Command) (verify.Execution, error) {
+	if cmd.Args[1] == "list" {
+		return verify.Execution{Stdout: []byte(`{"ImportPath":"p","Dir":"/src","Match":["./..."]}`)}, nil
+	}
+	return verify.Execution{Stdout: []byte(`{"Action":"run","Package":"p","Test":"T"}` + "\n" + `{"Action":"pass","Package":"p","Test":"T"}` + "\n" + `{"Action":"pass","Package":"p"}` + "\n")}, nil
 }
 
 func (g *fakeGate) Check(verify.Patch, fs.FS) verify.ScopeDecision { return g.scope }
@@ -387,5 +390,15 @@ func TestVerifyExitCodes(t *testing.T) {
 	args := append([]string{"verify"}, in.args("-cpuset", "all")...)
 	if code := run(t.Context(), args, &stdout, &stderr); code != exitError {
 		t.Errorf("sandbox that cannot start: exit code %d", code)
+	}
+}
+
+func TestPackageReport(t *testing.T) {
+	pkgs := &verify.TestPackages{Tested: []string{"svc/labels"}, Excluded: []string{"svc/storage"}, ExcludedCount: 1}
+	text := summarize(verify.Result{Packages: pkgs})
+	for _, want := range []string{"Tested (1)", "svc/labels", "Excluded (1)", "svc/storage"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("missing %s in %s", want, text)
+		}
 	}
 }

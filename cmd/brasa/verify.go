@@ -194,7 +194,7 @@ func gateFlags(fs *flag.FlagSet, o *verifyOptions) *string {
 	fs.Int64Var(&o.memoryMB, "memory", 2048, "memory limit of the containers, in `MB`; half of it can hold temporary files")
 	fs.IntVar(&o.config.Benchmark.Count, "count", o.config.Benchmark.Count, "benchmark `samples` of each version, at least 10")
 	fs.StringVar(&o.config.Benchmark.BenchTime, "benchtime", o.config.Benchmark.BenchTime, "`time` or iterations (as in 100x) of each sample")
-	fs.DurationVar(&o.config.TestTimeout, "test-timeout", 10*time.Minute, "limit for one execution of all the tests")
+	fs.DurationVar(&o.config.TestTimeout, "test-timeout", 10*time.Minute, "limit for one run of the selected tests")
 	fs.StringVar(&o.format, "format", "text", "output format, `text or json`")
 	fs.StringVar(&o.output, "output", "", "write the output to this `file`, and the text summary to the standard output")
 	return fs.String("finding", "", "JSON `file` with the finding to fix")
@@ -396,6 +396,21 @@ func summarize(res verify.Result) string {
 			_, _ = fmt.Fprintf(w, "%s\t%.1fs\t%s\n", s.Name, s.Duration.Seconds(), state)
 		}
 	})
+	if p := res.Packages; p != nil {
+		b.WriteString("\nRace test selection (including packages without test files)\n")
+		write := func(label string, names []string) {
+			fmt.Fprintf(&b, "%s (%d)", label, len(names))
+			for _, name := range names[:min(len(names), 10)] {
+				fmt.Fprintf(&b, " %.200s", oneLine(name))
+			}
+			if more := len(names) - 10; more > 0 {
+				fmt.Fprintf(&b, " and %d more", more)
+			}
+			b.WriteString("\n")
+		}
+		write("Tested", p.Tested)
+		write("Excluded", p.Excluded)
+	}
 	if res.Benchmark != nil {
 		comparisons(&b, res.Benchmark.Comparisons)
 		if res.Benchmark.Discarded != nil {
@@ -404,7 +419,7 @@ func summarize(res verify.Result) string {
 	}
 	if m := res.Mutation; m != nil {
 		if m.Available {
-			_, _ = fmt.Fprintf(&b, "\nMutation (a warning, not a decision): the tests detected %d of %d changes to the patched lines. %s\n", m.Killed, m.Total, oneLine(m.Detail))
+			_, _ = fmt.Fprintf(&b, "\nMutation (changed package only, warning): the tests detected %d of %d changes to the patched lines. %s\n", m.Killed, m.Total, oneLine(m.Detail))
 			for _, s := range m.Survivors {
 				_, _ = fmt.Fprintf(&b, "  not detected: %s:%d %s\n", oneLine(s.File), s.Line, oneLine(s.Description))
 			}

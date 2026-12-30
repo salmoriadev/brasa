@@ -218,6 +218,7 @@ func body(p Publication) (string, error) {
 
 	section("Tests")
 	b.WriteString("The module builds, passes `go vet`, and its tests ran with the race detector before and after the patch.\n\n")
+	writeTestPackages(&b, r.Packages)
 	lines = nil
 	for _, s := range r.Steps {
 		if s.Name != verify.StepBaseline && s.Name != verify.StepTest {
