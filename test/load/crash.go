@@ -105,7 +105,7 @@ func (in childInput) killAtCheckpoint(ctx context.Context, count *counter) error
 		return errors.Join(killErr, ctx.Err())
 	}
 	if status, ok := cmd.ProcessState.Sys().(syscall.WaitStatus); !ok || status.Signal() != syscall.SIGKILL {
-		return fmt.Errorf("expected SIGKILL, got %v", waitErr)
+		return errors.Join(errors.New("child was not killed by SIGKILL"), waitErr)
 	}
 	return nil
 }

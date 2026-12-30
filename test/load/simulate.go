@@ -361,6 +361,11 @@ func simulate(ctx context.Context, c config) (r report, count *counter, err erro
 	for {
 		dead, err := storage.Queue.DeadLetters(ctx, maxRecords)
 		if err != nil {
+			if c.target.Run != "" {
+				stopWorkers()
+				workers.Wait()
+				return report{}, nil, fmt.Errorf("dead letter verification: %w", err)
+			}
 			break
 		}
 		left, last := count.waiting(dead)
@@ -385,10 +390,17 @@ func simulate(ctx context.Context, c config) (r report, count *counter, err erro
 	}
 	// A second copy of a message may still be in the queue.
 	for {
-		short, done := context.WithTimeout(ctx, 100*time.Millisecond)
+		peek := 100 * time.Millisecond
+		if c.target.Live {
+			peek = 3 * time.Second
+		}
+		short, done := context.WithTimeout(ctx, peek)
 		_, err := queue.Receive(short, c.visibility)
 		done()
 		if err != nil {
+			if c.target.Run != "" && !errors.Is(err, context.DeadlineExceeded) {
+				return report{}, nil, fmt.Errorf("queue verification: %w", err)
+			}
 			break
 		}
 	}
