@@ -222,3 +222,16 @@ func TestWorkerNeedsBothEndpoints(t *testing.T) {
 		}
 	}
 }
+
+func TestLabFlags(t *testing.T) {
+	live := []string{"-aws", "-account=123456789012", "-region=us-east-1", "-run=1234567890abcdef"}
+	parseArgs := func(args []string) (config, error) { return parse(args, io.Discard) }
+	if c, err := parseArgs(live); err != nil || !c.target.Live {
+		t.Fatal("complete target", err)
+	}
+	for _, args := range [][]string{live[1:], live[:3], {"-aws"}, {"-run="}, append(live, "-test-storage=x"), append(live, "-moto-endpoint="), append(live, "-dynamodb-endpoint=http://127.0.0.1:1234")} {
+		if _, err := parseArgs(args); err == nil {
+			t.Errorf("accepted %v", args)
+		}
+	}
+}
