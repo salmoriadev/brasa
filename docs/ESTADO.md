@@ -54,7 +54,7 @@ O [PR 40](https://github.com/salmoriadev/brasa/pull/40) corrigiu a regressão do
 ## Próximo passo
 
 1. Arthur revisa o [primeiro PR real](https://github.com/salmoriadev/brasa-examples/pull/1) e decide sobre o merge.
-2. Arthur decide sobre a publicação. O que falta antes está em [`revisao-publicacao.md`](revisao-publicacao.md).
+2. O repositório é público desde 29/12/2026: [`revisao-publicacao.md`](revisao-publicacao.md).
 
 ## Esperando o Arthur
 
