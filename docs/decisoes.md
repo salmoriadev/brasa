@@ -13,7 +13,7 @@
 | 7 | DynamoDB para achados | Consultas conhecidas e escrita condicional |
 | 8 | SQS com DLQ | Entrega pode repetir, então o consumo é idempotente |
 | 9 | k3s em EC2, não EKS | Mais controle sobre o nó e sem a taxa por cluster |
-| 10 | Repositório começa privado | Só fica público com resultado medido e autorização |
+| 10 | Repositório público desde 29/12/2026 | Revisão em [revisao-publicacao.md](revisao-publicacao.md) |
 | 11 | Testes de mutação no trecho alterado, primeiro como aviso | Teste verde pode não validar nada; ver `motivacao.md` |
 | 12 | Contratos na `main` antes das sessões paralelas | Evita versões diferentes da mesma interface |
 | 13 | Medição oficial só com a máquina livre | Outras sessões trabalhando distorcem o benchmark |
@@ -65,7 +65,7 @@
 | 59 | `concat-loop` não olha o laço de quem chama a função. É um limite declarado | Acusaria funções corretas que só montam um texto curto. A primeira avaliação perdeu um defeito por isso (`receipts`) |
 | 60 | Limites das regras por uma conta escrita antes da coleta, em `calibracao.md` | Quem calibra já viu a primeira avaliação, e escolher o número à mão seria ajustar às respostas |
 | 61 | `regex-hot` e `concat-loop` em 2%, `gc-pressure` em 15% | Saíram da conta da decisão 60, com 12 coletas em contêiner Linux |
-| 62 | Nada na AWS paga, e sem Terraform. O fluxo completo roda no k3d, com emuladores locais de S3 e SQS e o DynamoDB Local. Substitui a etapa 5 original e a parte de nuvem da decisão 6 | O Arthur não quer gastar com AWS. Terraform que nunca foi aplicado não provaria nada |
+| 62 | Revisão de 29/12/2026. Moto e DynamoDB Local continuam como padrão (64). Só após autorização expressa, permitir S3, SQS e DynamoDB em conta dedicada com [plano Free](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html) ativo, créditos suficientes e sem cobrança. Sem Terraform, EKS, EC2 ou outra máquina | [GetAccountPlanState](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_freetier_GetAccountPlanState.html) informa plano, validade e saldo. Recusar na dúvida. Até US$ 1 em créditos por execução, incluindo limpeza. Piloto e carga maior precisam de autorizações separadas. Substitui as decisões 6 e 9 para o laboratório |
 | 63 | `concat-loop` mantém 2% e exige que a atribuição no laço reutilize o texto do destino, inclusive em campo ou valor de mapa | Antes, a regra acusou as três coletas de [chaves independentes](results/2026-12-29-stock-total/). O custo da concatenação por si só não mostra que o texto cresce |
 | 64 | Moto 5.2.7 para S3 e SQS, DynamoDB Local para achados. SDK Go com credenciais falsas e destino HTTP fixo em IP privado ou de loopback, com porta explícita | Um [servidor Moto](https://docs.getmoto.org/en/latest/docs/server_mode.html) cobre os dois protocolos. O cliente recusa outro destino mesmo se o SDK mudar a URL. Substitui a limitação da decisão 50 |
 | 65 | Quem publica o PR confere também o ruído, com a mesma função e o limite padrão da trava. Subteste que a segunda execução ignorou tem nome estável e não pode sumir. Perfil com mais de 1.048.576 frames somados é recusado | Comentários de revisão dos PRs 28, 26 e 20, reproduzidos com testes. Um perfil de 165 bytes fazia o analisador alocar 1,3 GB. O maior perfil guardado no repositório tem 15.478 frames |

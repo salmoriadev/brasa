@@ -1,8 +1,12 @@
 # Estado
 
-- **Com quem está:** livre
+- **Com quem está:** coordenação do laboratório AWS
 - **Onda:** 6. Issue 18 concluída, avaliação. Issue 19 concluída: README, demonstração e revisão para publicar
 - **Atualizado em:** 29/12/2026
+
+## Laboratório AWS
+
+Fase 0 em andamento. A fase 1 usa apenas emuladores e respostas locais. Nenhum acesso a conta AWS autorizado. A main exige PR atualizado e o check `ci` verde.
 
 ## Medições com o Mac livre
 
