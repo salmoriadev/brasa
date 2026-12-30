@@ -146,3 +146,7 @@ The design documents are in Portuguese:
   and judges fixes in Go, one package at a time.
 
 Brasa starts from the fleet: the same waste in many services, ranked by CPU.
+
+## License
+
+Copyright 2026 Arthur de Farias Salmoria. Licensed under the [Apache License 2.0](LICENSE).
