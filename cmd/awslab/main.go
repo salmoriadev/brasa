@@ -27,8 +27,8 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	if len(args) == 0 {
 		return usage
 	}
-	cleanup := args[0] == "destroy" || args[0] == "list"
-	if !cleanup && args[0] != "check" && args[0] != "create" {
+	cleanup := args[0] == "destroy"
+	if !cleanup && args[0] != "list" && args[0] != "check" && args[0] != "create" {
 		return usage
 	}
 	f := flag.NewFlagSet("awslab", flag.ContinueOnError)

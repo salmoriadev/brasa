@@ -16,7 +16,8 @@ go run ./cmd/awslab destroy "${args[@]}" -usage "usage-$run.json"
 Local check validates configuration only. The optional usage file must be new.
 It includes the run ID, cumulative usage across processes and both budgets,
 and the rounded estimate in USD. A repeated destroy needs a different output
-path or no file. Keep the same run ID even if creation failed.
+path or no file. A standalone list uses the work budget. Only destroy and
+its final verification use the cleanup reserve. Keep the same run ID even if creation failed.
 
 ## Ownership and cleanup
 
