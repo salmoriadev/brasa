@@ -1,6 +1,6 @@
 # Revisão antes de publicar, 29/12/2026
 
-O repositório continua privado. Publicar depende da autorização do Arthur.
+Publicado em 29/12/2026, com a autorização do Arthur, depois de repetir a busca abaixo no histórico, nos commits de todos os PRs, nas issues e nos comentários.
 
 ## O que foi conferido
 
@@ -22,7 +22,7 @@ A busca usa padrões conhecidos. Ela não garante que não exista um segredo em 
 
 Seis comentários antigos estavam sem resposta. Cinco se confirmaram com testes e foram corrigidos no [PR 46](https://github.com/salmoriadev/brasa/pull/46). Dois tocavam a trava: ela podia aprovar um patch que deixou de rodar um subteste, e uma medição com ruído demais podia virar PR. O sexto, do PR 36, não ocorre no contêiner em que o script roda.
 
-## Falta antes de publicar
+## O que mudou ao publicar
 
-1. **O que ficaria visível.** Issues, PRs, comentários de robôs de revisão e as branches antigas também ficam públicos. Os documentos de trabalho (`passagem.md`, `prompts-passagem.md`, `ESTADO.md`) citam nomes locais, como o do item do Keychain e o caminho da chave do App. Não são segredos.
-2. **CI.** O GitHub não roda os testes enquanto a cobrança da conta estiver bloqueada. Só o `make check` local foi usado.
+1. **O que ficou visível.** Issues, PRs e comentários de robôs de revisão também são públicos. As branches antigas foram apagadas. Os documentos de trabalho (`passagem.md`, `prompts-passagem.md`, `ESTADO.md`) citam nomes locais, como o do item do Keychain e o caminho da chave do App. Não são segredos.
+2. **CI.** Voltou a rodar com o repositório público. Na [primeira execução](https://github.com/salmoriadev/brasa/actions/runs/52657499085), o `make check` passou e um teste do simulador falhou, por esperar só 2 s em uma máquina lenta.

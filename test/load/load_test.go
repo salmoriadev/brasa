@@ -23,7 +23,9 @@ func small(t *testing.T) config {
 	return config{
 		root: filepath.Join("..", ".."), storage: t.TempDir(),
 		services: 8, rounds: 1, collecting: 4, workers: 2, concurrency: 1,
-		visibility: 500 * time.Millisecond, quiet: 2 * time.Second, log: slog.New(slog.DiscardHandler),
+		visibility: 500 * time.Millisecond, log: slog.New(slog.DiscardHandler),
+		// Long, because a slow machine must not look like a loss.
+		quiet: 20 * time.Second,
 	}
 }
 
@@ -148,10 +150,8 @@ func TestCounterDetects(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			c := small(t)
+			c.visibility = 2 * time.Second // nor may a message come back while it is handled
 			c.breakQueue, c.breakFindings = tt.queue, tt.findings
-			if !tt.want.timedOut {
-				c.quiet = 20 * time.Second // a busy machine must not look like a loss
-			}
 			r, _ := result(t, c)
 			got := wrong{
 				r.NotSent, r.NotProcessed, r.SentTwice, r.RecordedTwice, r.DeadLetters, r.WrongFindings, r.StoredMissing, r.StoredExtra,
