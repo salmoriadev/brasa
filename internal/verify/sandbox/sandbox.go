@@ -39,6 +39,9 @@ type Config struct {
 	// is no CPU quota, because a quota pauses the process and distorts
 	// benchmarks.
 	CPUSet string
+	// Tags are the build tags of the module, separated by commas. Both versions
+	// are compiled, checked and tested with them.
+	Tags string
 	// MemoryMB is the memory limit, without swap. Default 2048.
 	MemoryMB int64
 	// TmpMB is the size of the temporary area. What it holds counts towards
@@ -91,6 +94,7 @@ const unprivileged = 65534
 var (
 	pinnedImage = regexp.MustCompile(`^[a-z0-9][\w./:-]*@sha256:[0-9a-f]{64}$`)
 	cpuSet      = regexp.MustCompile(`^\d+(-\d+)?(,\d+(-\d+)?)*$`)
+	buildTags   = regexp.MustCompile(`^[\w.]+(,[\w.]+)*$`)
 	namePrefix  = regexp.MustCompile(`^[a-zA-Z0-9][\w.-]*$`)
 )
 
@@ -120,6 +124,8 @@ func New(cfg Config) (*Docker, error) {
 		return nil, fmt.Errorf("sandbox: image %q is not pinned by digest", cfg.Image)
 	case !cpuSet.MatchString(cfg.CPUSet):
 		return nil, fmt.Errorf("sandbox: invalid CPU set %q", cfg.CPUSet)
+	case cfg.Tags != "" && !buildTags.MatchString(cfg.Tags):
+		return nil, fmt.Errorf("sandbox: invalid build tags %q", cfg.Tags)
 	case !namePrefix.MatchString(cfg.NamePrefix):
 		return nil, fmt.Errorf("sandbox: invalid name prefix %q", cfg.NamePrefix)
 	case cfg.MemoryMB < 0 || cfg.TmpMB < 0 || cfg.Processes < 0 || cfg.MaxOutputBytes < 0 || cfg.Timeout < 0:
@@ -269,6 +275,9 @@ func (d *Docker) Run(ctx context.Context, ws verify.Workspace, cmd verify.Comman
 		return verify.Execution{}, errors.New("sandbox: command is empty")
 	}
 	env := goEnv()
+	if d.cfg.Tags != "" {
+		env["GOFLAGS"] += " -tags=" + d.cfg.Tags
+	}
 	for _, kv := range cmd.Env {
 		// Without "=", docker would copy the variable from the host.
 		k, v, ok := strings.Cut(kv, "=")
@@ -349,6 +358,7 @@ func (d *Docker) Environment(ctx context.Context) (verify.Environment, error) {
 		Kernel:    lines[3],
 		CPU:       cpuName(lines[5:]),
 		Image:     d.cfg.Image,
+		Tags:      d.cfg.Tags,
 		CPUSet:    d.cfg.CPUSet,
 		CPUs:      cpus,
 		MemoryMB:  d.cfg.MemoryMB,

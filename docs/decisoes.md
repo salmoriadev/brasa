@@ -72,6 +72,7 @@
 | 66 | Licença Apache-2.0 | Permite uso amplo e inclui concessão de patentes. Todas as dependências, diretas e indiretas, têm licenças permissivas: Apache-2.0, MIT, BSD e ISC |
 | 67 | O nome é Brasa | Em 29/12/2026, uma busca no GitHub, npm, PyPI, crates.io, Homebrew e na web não achou outro Brasa que analise desempenho de código. O nome não é exclusivo: a [brasa.ai](https://github.com/brasa-ai) tem ferramentas em Go. O registro de marcas não foi consultado |
 | 68 | A compilação guarda os arquivos temporários no disco do espaço de trabalho, e `-memory` aumenta a memória dos contêineres | Em 30/12/2026 a trava não conseguiu compilar o Thanos: o espaço temporário padrão, de 1 GB na memória, acabou. Compilar não executa código do módulo. Isolamento, testes exigidos e critério de ganho não mudam |
+| 69 | `-tags` passa as etiquetas de compilação do projeto para as duas versões, e o resultado e o PR mostram quais foram | O Thanos só é testado com `slicelabels`; sem ela, a versão original falha. A opção é de quem roda a trava, nunca do patch |
 
 ## Em aberto
 

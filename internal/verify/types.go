@@ -99,6 +99,7 @@ type Environment struct {
 	Kernel    string  `json:"kernel,omitempty"`
 	CPU       string  `json:"cpu,omitempty"`
 	Image     string  `json:"image"`
+	Tags      string  `json:"tags,omitempty"`
 	CPUSet    string  `json:"cpuset,omitempty"`
 	CPUs      float64 `json:"cpus"`
 	MemoryMB  int64   `json:"memory_mb"`
