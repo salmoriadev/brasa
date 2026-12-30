@@ -24,4 +24,77 @@ jobs:
           version: v2.16.0
           install-only: true
       - run: make check
+
+  # The gate in Docker, and the storage against emulators of S3, SQS and DynamoDB.
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      moto:
+        image: motoserver/moto:5.2.7@sha256:9d6a02f85c40484818cece7a5f54cb27ca4a5eabcfe395c8da1462dcd4997219
+        ports: ["127.0.0.1:5000:5000"]
+      dynamodb:
+        image: amazon/dynamodb-local@sha256:6ada631ec7aa5fc83446855eb17233e3dad184fec47477e8140c6c569cfe0c86
+        ports: ["127.0.0.1:8000:8000"]
+    env:
+      BRASA_MOTO_ENDPOINT: http://127.0.0.1:5000
+      BRASA_DYNAMODB_ENDPOINT: http://127.0.0.1:8000
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Wait for the emulators
+        run: |
+          curl -fsS --retry 30 --retry-delay 1 --retry-all-errors "$BRASA_MOTO_ENDPOINT/moto-api/" >/dev/null
+          # Any answer will do: without a signature, DynamoDB Local answers 400.
+          curl -sS --retry 30 --retry-delay 1 --retry-all-errors "$BRASA_DYNAMODB_ENDPOINT" >/dev/null
       - run: make test-integration
+
+  # Each test creates its own k3d cluster.
+  cluster:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [cluster-test, throttling-test, flow-test]
+    env:
+      DOCKER_CONTEXT: default
+      ALLOW_IMAGE_PULLS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Install k3d 5.9.0
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/k3d" https://github.com/k3d-io/k3d/releases/download/v5.9.0/k3d-linux-amd64
+          echo "06d8f25bc3a971c4eb29e0ff08429b180402db0f4dec838c9eac427e296800a0  $RUNNER_TEMP/k3d" | sha256sum --check
+          sudo install "$RUNNER_TEMP/k3d" /usr/local/bin/k3d
+      - name: Download the images of the flow test
+        if: matrix.test == 'flow-test'
+        run: |
+          dynamodb=amazon/dynamodb-local@sha256:6ada631ec7aa5fc83446855eb17233e3dad184fec47477e8140c6c569cfe0c86
+          for image in motoserver/moto:5.2.7 "$dynamodb" rancher/k3s:v1.36.4-k3s1 ghcr.io/k3d-io/k3d-tools:5.9.0; do
+            docker pull -q "$image"
+          done
+          docker tag "$dynamodb" amazon/dynamodb-local:latest
+      - run: deploy/helm/${{ matrix.test }}.sh
+
+  # The only check that main requires. It is red unless all the others are green.
+  ci:
+    if: always()
+    needs: [check, integration, cluster]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do [ "$result" = success ]; done

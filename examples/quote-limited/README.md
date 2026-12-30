@@ -9,7 +9,7 @@ the rule `cpu-throttled` only reports it and never proposes a patch.
 | Service | CPU limit | `GOMAXPROCS` | Load | Expected |
 |---|---|---|---|---|
 | `quote-limited` | 0.5 | chosen by Go: 2 | one request at a time | reported |
-| `quote-threads` | 2 | set to 6 | six clients, no pause | reported |
+| `quote-threads` | 1 | set to 6 | six clients, no pause | reported |
 | `quote-roomy` | 2 | chosen by Go: 2 | one request at a time | clean |
 | `quote-unlimited` | none | all the CPUs | one request at a time | insufficient data |
 
@@ -26,7 +26,7 @@ throttles less than people expect**. Two cases are left:
 - **A limit below 2 CPUs.** Go never chooses less than 2, unless the machine has
   fewer. With 0.5 CPU, two threads use the 50 ms of a period in 25 ms.
 - **`GOMAXPROCS` set by hand**, above the limit. It turns the automatic choice
-  off. Six threads use the 200 ms of a period in about 33 ms.
+  off. With 1 CPU, six threads use the 100 ms of a period in about 17 ms.
 
 `quote-roomy` gets the load of `quote-limited`, and it needs much less than 2 CPUs.
 
