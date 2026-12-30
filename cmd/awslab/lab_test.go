@@ -34,6 +34,7 @@ type fixture struct {
 	calls, fail                int
 	after, foreign, batchError bool
 	deletes                    int
+	deleting                   int // probes that still see a deleted table
 	output                     bytes.Buffer
 }
 
@@ -137,11 +138,18 @@ func (f *fixture) reply(op, body string) (int, string) {
 		}
 		f.state["table"] = true
 	case "DescribeTable":
+		if !f.state["table"] && f.deleting > 0 {
+			f.deleting--
+			return 200, `{"Table":{"TableStatus":"DELETING","TableName":"` + name + `","TableArn":"arn:aws:dynamodb:us-east-1:` + account + `:table/` + name + `"}}`
+		}
 		if !f.state["table"] {
 			return 400, `{"__type":"ResourceNotFoundException"}`
 		}
 		return 200, `{"Table":{"TableStatus":"ACTIVE","TableName":"` + name + `","TableArn":"arn:aws:dynamodb:us-east-1:` + account + `:table/` + name + `"}}`
 	case "ListTagsOfResource":
+		if !f.state["table"] {
+			return 400, `{"__type":"ResourceNotFoundException"}`
+		}
 		return 200, `{"Tags":[{"Key":"brasa-run","Value":"` + owner + `"}]}`
 	case "DeleteTable":
 		delete(f.state, "table")
@@ -198,6 +206,28 @@ func TestInterrupted(t *testing.T) {
 			}
 		}
 	})
+}
+
+// On AWS, a table being deleted is still described, but its tags are gone.
+func TestWaitForDeletingTable(t *testing.T) {
+	for _, c := range []struct {
+		probes int
+		gone   bool
+	}{{3, true}, {1000, false}} {
+		synctest.Test(t, func(t *testing.T) {
+			l, f := newLab(t)
+			if err := l.create(t.Context()); err != nil {
+				t.Fatal(err)
+			}
+			f.deleting = c.probes
+			if err := l.destroy(t.Context()); (err == nil) != c.gone {
+				t.Fatalf("%d probes: %v\n%s", c.probes, err, &f.output)
+			}
+			if f.deletes != 4 {
+				t.Fatalf("%d deletes", f.deletes)
+			}
+		})
+	}
 }
 
 func TestRefuseForeignAndPartialBatch(t *testing.T) {

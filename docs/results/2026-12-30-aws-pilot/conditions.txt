@@ -1,0 +1,3 @@
+run a17bfe525780ef16 simulated services 10 live True
+3f9ade1f725b0f16a906a481d530aad017e96560
+go version go1.27.5 darwin/arm64

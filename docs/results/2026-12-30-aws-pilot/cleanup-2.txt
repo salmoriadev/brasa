@@ -1,0 +1,7 @@
+bucket brasa-a17bfe525780ef16 absent
+queue brasa-a17bfe525780ef16 absent
+queue brasa-a17bfe525780ef16-dlq absent
+table brasa-a17bfe525780ef16 absent
+no resources remain for brasa-a17bfe525780ef16
+open .tmp/aws-10/usage.json: file exists
+exit status 1
