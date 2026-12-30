@@ -121,7 +121,7 @@ conditions, the command and the raw data. The reports are in Portuguese or Engli
 | Is collecting profiles cheap? | p99 at most 2% higher | **Not proven.** The [only final run](docs/results/2026-12-29-overhead/final/README.md) was invalid by its own rule: 17 of 2.72 million requests were not sent. It observed a p99 35% higher, about 0.5 ms, during a collection |
 | Does it scale? | 1,000 simulated services, no loss | [Met twice](docs/results/2026-12-29-simulated-fleet/README.md) with 1,000 **simulated** services and local emulators: nothing lost or duplicated. The collector and workers were stopped inside one process |
 | Does it survive a crash? | No loss, no duplicate | [Nothing lost or duplicated](docs/results/2026-12-29-flow/README.md) when both processes were killed in a local cluster, with only 3 collections in each of 2 runs. A duplicate pull request after a crash was not tested |
-| Does it work on other people's code? | Report | On [Chi, Goldmark and Miniflux](docs/results/2026-12-29-open-source/README.md) benchmarks: no finding from the two code rules and 2 inconclusive `gc-pressure` signals. This does not show that it finds problems in real projects |
+| Does it work on other people's code? | Report | On [Chi, Goldmark and Miniflux](docs/results/2026-12-29-open-source/README.md) benchmarks: no finding from the two code rules and 2 inconclusive `gc-pressure` signals. In [Thanos](docs/results/2026-12-30-thanos/README.md) it found regular expressions compiled for every metric and wrote a fix, faster in every measurement but **refused by the gate**: noisy benchmarks, and tests that cannot run in isolation. That is one case, chosen after a search |
 
 ## Limits
 

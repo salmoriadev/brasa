@@ -1,0 +1,105 @@
+{
+  "author": "fixed",
+  "finding": {
+    "rule": "regex-hot",
+    "service": "thanos",
+    "module": "github.com/thanos-io/thanos",
+    "function": "github.com/thanos-io/thanos/pkg/receive/otlptranslator.BuildCompliantName",
+    "file": "pkg/receive/otlptranslator/normalize_name.go",
+    "line": 91,
+    "stack": [
+      "regexp.MustCompile",
+      "github.com/thanos-io/thanos/pkg/receive/otlptranslator.BuildCompliantName"
+    ],
+    "fingerprint": "f9b3426f1582664498b9b189e1d2b6946d20c99714dbdf1b1f2a32cd1301b7f2",
+    "resource": "cpu",
+    "share": 0.06222439980401764,
+    "samples": 127
+  },
+  "commit": "2c2b49a5196d3e24c321acca47dd8d0826b8920c",
+  "outcome": "baseline_unreliable",
+  "detail": "the original version fails: tests_failed: github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter, github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter/AliYun_oss, github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter/Baidu_BOS, github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter/Tencent_cos, github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter/aws_s3, github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter/azure, github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter/gcs, github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter/obs, github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter/oci, github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter/swift and 137 more\n=== RUN   TestIgnoreDeletionMarkFilter_Filter\n=== PAUSE TestIgnoreDeletionMarkFilter_Filter\n=== CONT  TestIgnoreDeletionMarkFilter_Filter\n--- FAIL: TestIgnoreDeletionMarkFilter_Filter (0.00s)\n=== RUN   TestIgnoreDeletionMarkFilter_Filter/AliYun_oss\n    foreach.go:150: \u001b[31mforeach.go:150: \"\"\n        \n         unexpected error: aliyun oss endpoint or access_key_id or access_key_secret is not present in config file\u001b[39m\n        \n--- FAIL: TestIgnoreDeletionMarkFilter_Filter/AliYun_oss (0.00s)\n=== RUN   TestIgnoreDeletionMarkFilter_Filter/Baidu_BOS\n    foreach.go:164: \u001b[31mforeach.go:164: \"\"\n        \n         unexpected error: insufficient BOS configuration information\u001b[39m\n        \n--- FAIL: TestIgnoreDeletionMarkFilter_Filter/Baidu_BOS (0.00s)\n=== RUN   TestIgnoreDeletionMarkFilter_Filter/Tencent_cos\n    foreach.go:136: \u001b[31mforeach.go:136: \"\"\n        \n         unexpected error: insufficient cos configuration information\u001b[39m\n        \n--- FAIL: TestIgnoreDeletionMarkFilter_Filter/Tencent_cos (0.00s)\n=== RUN   TestIgnoreDeletionMarkFilter_Filter/aws_s3\n    foreach.go:90: \u001b[31mforeach.go:90: \"\"\n        \n         unexpected error: insufficient s3 test configuration information\u001b[39m\n        \n--- FAIL: TestIgnoreDeletionMarkFilter_Filter/aws_s3 (0.00s)\n=== RUN   TestIgnoreDeletionMarkFilter_Filter/azure\n    azure.go:407: Using test Azure bucket.\n    azure.go:420: Cannot create Azure storage container:\n    foreach.go:108: \u001b[31mforeach.go:108: \"\"\n        \n         unexpected error: storage_account_name is required but not configured\u001b[39m\n        \n--- FAIL: TestIgnoreDeletionMarkFilter_Filter/azure (0.00s)\n=== RUN   TestIgnoreDeletionMarkFilter_Filter/gcs\n    foreach.go:74: \u001b[31mforeach.go:74: \"\"\n        \n         unexpected error: google: could not find default credentials. See https://cloud.google.com/docs/authentication/external/set-up-adc for more information\u001b[39m\n        \n--- FAIL: TestIgnoreDeletionMarkFilter_Filter/gcs (0.00s)\n=== RUN   TestIgnoreDeletionMarkFilter_Filter/obs\n    foreach.go:191: \u001b[31mforeach.go:191: \"\"\n        \n         unexpected error: insufficient obs test configuration information\u001b[39m\n        \n--- FAIL: TestIgnoreDeletionMarkFilter_Filter/obs (0.00s)\n=== RUN   TestIgnoreDeletionMarkFilter_Filter/oci\n    foreach.go:178: \u001b[31mforeach.go:178: \"\"\n        \n         unexpected error: unsupported OCI provider: \u001b[39m\n        \n--- FAIL: TestIgnoreDeletionMarkFilter_Filter/oci (0.00s)\n=== RUN   TestIgnoreDeletionMarkFilter_Filter/swift\n    foreach.go:122: \u001b[31mforeach.go:122: \"\"\n        \n         unexpected error: initializing new container: authentication: Can't find AuthVersion in AuthUrl - set explicitly\u001b[39m\n        \n--- FAIL: TestIgnoreDeletionMarkFilter_Filter/swift (0.00s)\n=== RUN   TestMetaFetcher_Fetch\n=== PAUSE TestMetaFetcher_Fetch\n=== CONT  TestMetaFetcher_Fetch\n--- FAIL: TestMetaFetcher_Fetch (0.02s)\n=== RUN   TestMetaFetcher_Fetch/AliYun_oss\n    foreach.go:150: \u001b[31mforeach.go:150: \"\"\n        \n         unexpected error: aliyun oss endpoint or access_key_id or access_key_secret is not present in config file\u001b[39m\n        \n--- FAIL: TestMetaFetcher_Fetch/...",
+  "proposal_duration_ns": 9167875,
+  "usage": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "thinking_tokens": 0,
+    "cost_usd": 0
+  },
+  "result": {
+    "accepted": false,
+    "reason": "baseline_unreliable",
+    "detail": "the original version fails: tests_failed: github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter, github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter/AliYun_oss, github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter/Baidu_BOS, github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter/Tencent_cos, github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter/aws_s3, github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter/azure, github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter/gcs, github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter/obs, github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter/oci, github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter/swift and 137 more\n=== RUN   TestIgnoreDeletionMarkFilter_Filter\n=== PAUSE TestIgnoreDeletionMarkFilter_Filter\n=== CONT  TestIgnoreDeletionMarkFilter_Filter\n--- FAIL: TestIgnoreDeletionMarkFilter_Filter (0.00s)\n=== RUN   TestIgnoreDeletionMarkFilter_Filter/AliYun_oss\n    foreach.go:150: \u001b[31mforeach.go:150: \"\"\n        \n         unexpected error: aliyun oss endpoint or access_key_id or access_key_secret is not present in config file\u001b[39m\n        \n--- FAIL: TestIgnoreDeletionMarkFilter_Filter/AliYun_oss (0.00s)\n=== RUN   TestIgnoreDeletionMarkFilter_Filter/Baidu_BOS\n    foreach.go:164: \u001b[31mforeach.go:164: \"\"\n        \n         unexpected error: insufficient BOS configuration information\u001b[39m\n        \n--- FAIL: TestIgnoreDeletionMarkFilter_Filter/Baidu_BOS (0.00s)\n=== RUN   TestIgnoreDeletionMarkFilter_Filter/Tencent_cos\n    foreach.go:136: \u001b[31mforeach.go:136: \"\"\n        \n         unexpected error: insufficient cos configuration information\u001b[39m\n        \n--- FAIL: TestIgnoreDeletionMarkFilter_Filter/Tencent_cos (0.00s)\n=== RUN   TestIgnoreDeletionMarkFilter_Filter/aws_s3\n    foreach.go:90: \u001b[31mforeach.go:90: \"\"\n        \n         unexpected error: insufficient s3 test configuration information\u001b[39m\n        \n--- FAIL: TestIgnoreDeletionMarkFilter_Filter/aws_s3 (0.00s)\n=== RUN   TestIgnoreDeletionMarkFilter_Filter/azure\n    azure.go:407: Using test Azure bucket.\n    azure.go:420: Cannot create Azure storage container:\n    foreach.go:108: \u001b[31mforeach.go:108: \"\"\n        \n         unexpected error: storage_account_name is required but not configured\u001b[39m\n        \n--- FAIL: TestIgnoreDeletionMarkFilter_Filter/azure (0.00s)\n=== RUN   TestIgnoreDeletionMarkFilter_Filter/gcs\n    foreach.go:74: \u001b[31mforeach.go:74: \"\"\n        \n         unexpected error: google: could not find default credentials. See https://cloud.google.com/docs/authentication/external/set-up-adc for more information\u001b[39m\n        \n--- FAIL: TestIgnoreDeletionMarkFilter_Filter/gcs (0.00s)\n=== RUN   TestIgnoreDeletionMarkFilter_Filter/obs\n    foreach.go:191: \u001b[31mforeach.go:191: \"\"\n        \n         unexpected error: insufficient obs test configuration information\u001b[39m\n        \n--- FAIL: TestIgnoreDeletionMarkFilter_Filter/obs (0.00s)\n=== RUN   TestIgnoreDeletionMarkFilter_Filter/oci\n    foreach.go:178: \u001b[31mforeach.go:178: \"\"\n        \n         unexpected error: unsupported OCI provider: \u001b[39m\n        \n--- FAIL: TestIgnoreDeletionMarkFilter_Filter/oci (0.00s)\n=== RUN   TestIgnoreDeletionMarkFilter_Filter/swift\n    foreach.go:122: \u001b[31mforeach.go:122: \"\"\n        \n         unexpected error: initializing new container: authentication: Can't find AuthVersion in AuthUrl - set explicitly\u001b[39m\n        \n--- FAIL: TestIgnoreDeletionMarkFilter_Filter/swift (0.00s)\n=== RUN   TestMetaFetcher_Fetch\n=== PAUSE TestMetaFetcher_Fetch\n=== CONT  TestMetaFetcher_Fetch\n--- FAIL: TestMetaFetcher_Fetch (0.02s)\n=== RUN   TestMetaFetcher_Fetch/AliYun_oss\n    foreach.go:150: \u001b[31mforeach.go:150: \"\"\n        \n         unexpected error: aliyun oss endpoint or access_key_id or access_key_secret is not present in config file\u001b[39m\n        \n--- FAIL: TestMetaFetcher_Fetch/...",
+    "patch": {
+      "diff": "--- a/pkg/receive/otlptranslator/normalize_name.go\n+++ b/pkg/receive/otlptranslator/normalize_name.go\n@@ -70,6 +70,9 @@\n \t\"y\":  \"year\",\n }\n \n+// buildCompliantNamePattern is compiled once. It is safe for concurrent use.\n+var buildCompliantNamePattern = regexp.MustCompile(`[^a-zA-Z0-9:_]`)\n+\n // BuildCompliantName builds a Prometheus-compliant metric name for the specified metric.\n //\n // Metric name is prefixed with specified namespace and underscore (if any).\n@@ -88,7 +91,7 @@\n \tvar metricName string\n \tif !allowUTF8 {\n \t\t// Regexp for metric name characters that should be replaced with _.\n-\t\tinvalidMetricCharRE := regexp.MustCompile(`[^a-zA-Z0-9:_]`)\n+\t\tinvalidMetricCharRE := buildCompliantNamePattern\n \n \t\t// Simple case (no full normalization, no units, etc.).\n \t\tmetricName = strings.Join(strings.FieldsFunc(metric.Name(), func(r rune) bool {\n",
+      "finding": {
+        "rule": "regex-hot",
+        "service": "thanos",
+        "module": "github.com/thanos-io/thanos",
+        "function": "github.com/thanos-io/thanos/pkg/receive/otlptranslator.BuildCompliantName",
+        "file": "pkg/receive/otlptranslator/normalize_name.go",
+        "line": 91,
+        "stack": [
+          "regexp.MustCompile",
+          "github.com/thanos-io/thanos/pkg/receive/otlptranslator.BuildCompliantName"
+        ],
+        "fingerprint": "f9b3426f1582664498b9b189e1d2b6946d20c99714dbdf1b1f2a32cd1301b7f2",
+        "resource": "cpu",
+        "share": 0.06222439980401764,
+        "samples": 127
+      },
+      "author": "fixed"
+    },
+    "steps": [
+      {
+        "name": "prepare",
+        "passed": true,
+        "duration_ns": 99511074125
+      },
+      {
+        "name": "scope",
+        "passed": true,
+        "duration_ns": 164650042
+      },
+      {
+        "name": "baseline",
+        "passed": false,
+        "reason": "baseline_unreliable",
+        "detail": "the original version fails: tests_failed: github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter, github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter/AliYun_oss, github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter/Baidu_BOS, github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter/Tencent_cos, github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter/aws_s3, github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter/azure, github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter/gcs, github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter/obs, github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter/oci, github.com/thanos-io/thanos/pkg/block.TestIgnoreDeletionMarkFilter_Filter/swift and 137 more\n=== RUN   TestIgnoreDeletionMarkFilter_Filter\n=== PAUSE TestIgnoreDeletionMarkFilter_Filter\n=== CONT  TestIgnoreDeletionMarkFilter_Filter\n--- FAIL: TestIgnoreDeletionMarkFilter_Filter (0.00s)\n=== RUN   TestIgnoreDeletionMarkFilter_Filter/AliYun_oss\n    foreach.go:150: \u001b[31mforeach.go:150: \"\"\n        \n         unexpected error: aliyun oss endpoint or access_key_id or access_key_secret is not present in config file\u001b[39m\n        \n--- FAIL: TestIgnoreDeletionMarkFilter_Filter/AliYun_oss (0.00s)\n=== RUN   TestIgnoreDeletionMarkFilter_Filter/Baidu_BOS\n    foreach.go:164: \u001b[31mforeach.go:164: \"\"\n        \n         unexpected error: insufficient BOS configuration information\u001b[39m\n        \n--- FAIL: TestIgnoreDeletionMarkFilter_Filter/Baidu_BOS (0.00s)\n=== RUN   TestIgnoreDeletionMarkFilter_Filter/Tencent_cos\n    foreach.go:136: \u001b[31mforeach.go:136: \"\"\n        \n         unexpected error: insufficient cos configuration information\u001b[39m\n        \n--- FAIL: TestIgnoreDeletionMarkFilter_Filter/Tencent_cos (0.00s)\n=== RUN   TestIgnoreDeletionMarkFilter_Filter/aws_s3\n    foreach.go:90: \u001b[31mforeach.go:90: \"\"\n        \n         unexpected error: insufficient s3 test configuration information\u001b[39m\n        \n--- FAIL: TestIgnoreDeletionMarkFilter_Filter/aws_s3 (0.00s)\n=== RUN   TestIgnoreDeletionMarkFilter_Filter/azure\n    azure.go:407: Using test Azure bucket.\n    azure.go:420: Cannot create Azure storage container:\n    foreach.go:108: \u001b[31mforeach.go:108: \"\"\n        \n         unexpected error: storage_account_name is required but not configured\u001b[39m\n        \n--- FAIL: TestIgnoreDeletionMarkFilter_Filter/azure (0.00s)\n=== RUN   TestIgnoreDeletionMarkFilter_Filter/gcs\n    foreach.go:74: \u001b[31mforeach.go:74: \"\"\n        \n         unexpected error: google: could not find default credentials. See https://cloud.google.com/docs/authentication/external/set-up-adc for more information\u001b[39m\n        \n--- FAIL: TestIgnoreDeletionMarkFilter_Filter/gcs (0.00s)\n=== RUN   TestIgnoreDeletionMarkFilter_Filter/obs\n    foreach.go:191: \u001b[31mforeach.go:191: \"\"\n        \n         unexpected error: insufficient obs test configuration information\u001b[39m\n        \n--- FAIL: TestIgnoreDeletionMarkFilter_Filter/obs (0.00s)\n=== RUN   TestIgnoreDeletionMarkFilter_Filter/oci\n    foreach.go:178: \u001b[31mforeach.go:178: \"\"\n        \n         unexpected error: unsupported OCI provider: \u001b[39m\n        \n--- FAIL: TestIgnoreDeletionMarkFilter_Filter/oci (0.00s)\n=== RUN   TestIgnoreDeletionMarkFilter_Filter/swift\n    foreach.go:122: \u001b[31mforeach.go:122: \"\"\n        \n         unexpected error: initializing new container: authentication: Can't find AuthVersion in AuthUrl - set explicitly\u001b[39m\n        \n--- FAIL: TestIgnoreDeletionMarkFilter_Filter/swift (0.00s)\n=== RUN   TestMetaFetcher_Fetch\n=== PAUSE TestMetaFetcher_Fetch\n=== CONT  TestMetaFetcher_Fetch\n--- FAIL: TestMetaFetcher_Fetch (0.02s)\n=== RUN   TestMetaFetcher_Fetch/AliYun_oss\n    foreach.go:150: \u001b[31mforeach.go:150: \"\"\n        \n         unexpected error: aliyun oss endpoint or access_key_id or access_key_secret is not present in config file\u001b[39m\n        \n--- FAIL: TestMetaFetcher_Fetch/...",
+        "commands": [
+          [
+            "go",
+            "test",
+            "-race",
+            "-vet=off",
+            "-c",
+            "-o",
+            "/dev/null",
+            "./..."
+          ],
+          [
+            "sh",
+            "-c",
+            "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json ./..."
+          ]
+        ],
+        "duration_ns": 409228974792
+      }
+    ],
+    "environment": {
+      "commit": "2c2b49a5196d3e24c321acca47dd8d0826b8920c",
+      "go_version": "go1.27.5",
+      "os": "linux",
+      "arch": "arm64",
+      "kernel": "6.8.0-117-generic",
+      "cpu": "Apple",
+      "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+      "tags": "slicelabels",
+      "cpuset": "0-1",
+      "cpus": 2,
+      "memory_mb": 8192
+    },
+    "started_at": "2026-12-30T20:02:34.560088Z"
+  }
+}

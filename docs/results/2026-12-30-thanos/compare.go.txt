@@ -1,0 +1,74 @@
+// Local evidence for one case: writes the fixed patches for the given findings,
+// one after the other, and compares the result with the real comparator of the
+// gate. It is not a verdict of the gate.
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"os"
+	"os/exec"
+	"path"
+
+	"github.com/salmoriadev/brasa/internal/finding"
+	"github.com/salmoriadev/brasa/internal/propose"
+	"github.com/salmoriadev/brasa/internal/verify"
+	"github.com/salmoriadev/brasa/internal/verify/bench"
+	"github.com/salmoriadev/brasa/internal/verify/sandbox"
+)
+
+func must[T any](v T, err error) T {
+	if err != nil {
+		panic(err)
+	}
+	return v
+}
+
+func git(repo string, args ...string) string {
+	out, err := exec.Command("git", append([]string{"-C", repo, "-c", "user.name=local", "-c", "user.email=local@localhost", "-c", "core.hooksPath=/dev/null"}, args...)...).CombinedOutput()
+	if err != nil {
+		panic(string(out))
+	}
+	return string(out)
+}
+
+// cmp REPO OUT FINDING.json...
+func main() {
+	ctx := context.Background()
+	repo, out := os.Args[1], os.Args[2]
+	base := git(repo, "rev-parse", "HEAD")[:40]
+	var last finding.Finding
+	for _, name := range os.Args[3:] {
+		var f finding.Finding
+		if err := json.Unmarshal(must(os.ReadFile(name)), &f); err != nil {
+			panic(err)
+		}
+		p := must(propose.Fixed{}.Propose(ctx, propose.Request{Finding: f, Source: os.DirFS(repo)}))
+		if err := os.WriteFile(out+".step.diff", []byte(p.Patch.Diff), 0o600); err != nil {
+			panic(err)
+		}
+		git(repo, "apply", must(os.Getwd())+"/"+out+".step.diff")
+		git(repo, "commit", "-qam", "local fix")
+		last = f
+	}
+	diff := git(repo, "diff", base, "HEAD")
+	if err := os.WriteFile(out+".diff", []byte(diff), 0o600); err != nil {
+		panic(err)
+	}
+	git(repo, "checkout", "-q", "--detach", base)
+	fmt.Println(diff)
+
+	docker := must(sandbox.New(sandbox.Config{WorkDir: must(os.Getwd()) + "/.tmp/real-case/gate", MemoryMB: 4096, TmpMB: 2048}))
+	rec := verify.NewRecorder(docker)
+	a := must(rec.Prepare(ctx, verify.Source{RepoDir: repo, Commit: base, ModuleDir: "."}))
+	defer rec.Cleanup(a)
+	b := must(rec.Derive(ctx, a, verify.Patch{Diff: diff}))
+	defer rec.Cleanup(b)
+	report, err := bench.New(rec).Compare(ctx, verify.BenchmarkRequest{Base: a, Candidate: b, Package: path.Dir(last.File), Function: last.Function, Config: verify.DefaultBenchmarkConfig()})
+	fmt.Println("reason:", report.Reason, report.Detail, err)
+	_ = os.WriteFile(out+".json", must(json.MarshalIndent(report, "", " ")), 0o600)
+	for _, c := range report.Comparisons {
+		fmt.Printf("%-6s %-12s target=%-5v sig=%-5v %+.2f%%  %s\n", "", c.Metric, c.Target, c.Significant, c.Delta*100, c.Benchmark)
+	}
+}

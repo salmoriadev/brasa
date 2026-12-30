@@ -1,0 +1,27 @@
+diff --git a/pkg/receive/otlptranslator/metrics_to_prw_test.go b/pkg/receive/otlptranslator/metrics_to_prw_test.go
+index 157bac7..71537a8 100644
+--- a/pkg/receive/otlptranslator/metrics_to_prw_test.go
++++ b/pkg/receive/otlptranslator/metrics_to_prw_test.go
+@@ -194,6 +194,22 @@ func BenchmarkPrometheusConverter_FromMetrics(b *testing.B) {
+ 	}
+ }
+ 
++// Same settings as convertToPrometheusFormat, in handler_otlp.go.
++func BenchmarkPrometheusConverter_FromMetricsWithSuffixes(b *testing.B) {
++	for _, labelsPerMetric := range []int{2, 20} {
++		b.Run(fmt.Sprintf("labels per metric: %v", labelsPerMetric), func(b *testing.B) {
++			payload := createExportRequest(5, 0, 1000, labelsPerMetric, 0)
++			b.ResetTimer()
++
++			for b.Loop() {
++				converter := NewPrometheusConverter()
++				_, err := converter.FromMetrics(context.Background(), payload.Metrics(), Settings{AddMetricSuffixes: true})
++				require.NoError(b, err.Err())
++			}
++		})
++	}
++}
++
+ func createExportRequest(resourceAttributeCount, histogramCount, nonHistogramCount, labelsPerMetric, exemplarsPerSeries int) pmetricotlp.ExportRequest {
+ 	request := pmetricotlp.NewExportRequest()
+ 

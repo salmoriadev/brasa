@@ -1,0 +1,70 @@
+{
+  "service": "thanos",
+  "module": "github.com/thanos-io/thanos",
+  "thresholds": {
+    "min_samples": 200,
+    "regex_share": 0.02,
+    "concat_share": 0.02,
+    "gc_share": 0.15,
+    "min_periods": 100,
+    "throttled_share": 0.25
+  },
+  "rules": [
+    {
+      "rule": "regex-hot",
+      "status": "found",
+      "detail": "2 call path(s) compile regular expressions while running"
+    },
+    {
+      "rule": "concat-loop",
+      "status": "clean"
+    },
+    {
+      "rule": "gc-pressure",
+      "status": "found",
+      "detail": "garbage collector used 30.9% of the sampled CPU"
+    }
+  ],
+  "findings": [
+    {
+      "rule": "gc-pressure",
+      "service": "thanos",
+      "fingerprint": "47005a3b6ee5d7c27ff772ee5641387ee80b014d3fb85c2c1230c4e75a24690e",
+      "resource": "cpu",
+      "share": 0.3086900129701686,
+      "samples": 476
+    },
+    {
+      "rule": "regex-hot",
+      "service": "thanos",
+      "module": "github.com/thanos-io/thanos",
+      "function": "github.com/thanos-io/thanos/pkg/receive/otlptranslator.cleanUpUnit",
+      "file": "pkg/receive/otlptranslator/normalize_name.go",
+      "line": 281,
+      "stack": [
+        "regexp.MustCompile",
+        "github.com/thanos-io/thanos/pkg/receive/otlptranslator.cleanUpUnit"
+      ],
+      "fingerprint": "2468df79cb8ad7abb21f211e79a37766d716469e6449087ac1fda4315566d879",
+      "resource": "cpu",
+      "share": 0.1303501945525292,
+      "samples": 201
+    },
+    {
+      "rule": "regex-hot",
+      "service": "thanos",
+      "module": "github.com/thanos-io/thanos",
+      "function": "github.com/thanos-io/thanos/pkg/receive/otlptranslator.normalizeName",
+      "file": "pkg/receive/otlptranslator/normalize_name.go",
+      "line": 119,
+      "stack": [
+        "regexp.MustCompile",
+        "github.com/thanos-io/thanos/pkg/receive/otlptranslator.normalizeName"
+      ],
+      "fingerprint": "80bba25d76708117e78793f928edb47bcd62c13522e06af9751e57cb2588dcc9",
+      "resource": "cpu",
+      "share": 0.10376134889753567,
+      "samples": 160
+    }
+  ]
+}
