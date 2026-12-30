@@ -23,7 +23,11 @@ As metas abaixo são hipóteses. Só o que for medido entra no README, com data,
 | O mesmo, na primeira vez, no macOS | **Meta não atingida:** 5 de 12, nenhum alarme falso em 5 | `results/2026-12-29-rules/` |
 | Funciona fora do laboratório? | Chi, Goldmark e Miniflux, 10 pacotes. Nenhum achado de `regex-hot` ou `concat-loop`, 2 de `gc-pressure` inconclusivos e nenhum caso de dados insuficientes. Benchmark não representa o serviço real. Classificação por IA, pendente de revisão | [Perfis e análise](results/2026-12-29-open-source/) |
 | O benchmark se engana? A trava funciona? É rígida demais? | 0 em 50; 20 de 20 recusados; 7 de 7 bons aprovados | `results/2026-12-27-gate-2/` |
+| A IA vale a pena? | **Nestes dois casos, não trouxe vantagem.** Passaram 2 de 2 patches fixos e 6 de 6 do `gemini-3.6-flash`, com o mesmo ganho. Defeitos simples, e o Mac saiu da tomada durante a segunda metade | [Resultados](results/2026-12-29-ai-vs-fixed/) |
+| Quanto custa? | 6 propostas da IA: 3.804 tokens de entrada e 14.265 de saída, 14 a 43 s para escrever cada uma. US$ 0,009 por patch aprovado pelo preço de tabela de 29/12/2026. Custo por PR não medido: nenhum PR foi aberto nessa rodada | [Resultados](results/2026-12-29-ai-vs-fixed/) |
+| Pesa no serviço? | **Rodada inválida pela própria regra** (17 pedidos não enviados). Meta de 2% não comprovada. p99 observado +35,2%, cerca de 0,5 ms, durante a coleta; não é um resultado válido | [Rodada final](results/2026-12-29-overhead/final/) |
 | Aguenta escala? | Em duas execuções com 1.000 serviços simulados cada, Moto e DynamoDB Local, nenhuma perda ou duplicata. O coletor e os workers param dentro de um só processo, sem SIGKILL | [Resultados](results/2026-12-29-simulated-fleet/) |
+| Sobrevive a falhas? | No k3d, coletor e analisador mortos com SIGKILL sob carga: 3 coletas enviadas e 3 gravadas em cada uma das duas execuções, nenhuma perda ou duplicata. Amostra pequena. PR duplicado após uma queda: não medido. Só foi conferido que repetir o comando não duplica | [Resultados](results/2026-12-29-flow/) |
 
 ## Patches ruins obrigatórios
 

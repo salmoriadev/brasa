@@ -1,0 +1,5 @@
+2026-12-29T21:55:31Z
+Now drawing from 'AC Power'
+ -InternalBattery-0	100%; charged; 0:00 remaining present: true
+load averages: 2.53 4.43 4.29
+CPU usage: 1.33% user, 3.81% sys, 94.84% idle
