@@ -20,7 +20,7 @@ Autorizo, só no repositório salmoriadev/brasa: criar branches e PRs, dar push,
 
 Não autorizo sem me perguntar: gastar dinheiro, usar API paga, criar qualquer coisa na AWS, instalar programas, tornar o repositório público, mexer em outro repositório, fazer merge em brasa-examples, apagar branch ou worktree que você não criou, nem push forçado.
 
-O CI do GitHub está bloqueado por cobrança: vale o make check local, e não diga que o CI passou. No Docker, use só DOCKER_CONTEXT=colima-brasa. Commits, issues e PRs só no meu nome, sem trailer nem rodapé de nenhuma IA. Nada pessoal no repositório, nas issues ou nos PRs.
+O repositório é público. Para merge, rode make check local, atualize a branch com a main e espere o check ci verde. No Docker, use só DOCKER_CONTEXT=colima-brasa. Commits, issues e PRs só no meu nome, sem trailer nem rodapé de nenhuma IA. Nada pessoal no repositório, nas issues ou nos PRs.
 ```
 
 ### Tarefa 1: alarme falso da concat-loop

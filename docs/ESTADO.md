@@ -1,8 +1,12 @@
 # Estado
 
-- **Com quem está:** livre
+- **Com quem está:** coordenação do laboratório AWS
 - **Onda:** 6. Issue 18 concluída, avaliação. Issue 19 concluída: README, demonstração e revisão para publicar
 - **Atualizado em:** 29/12/2026
+
+## Laboratório AWS
+
+Base no PR 52. Conexão #53, limites #54, recursos #55 e simulador #56. Contrato em [aws-contract.md](aws-contract.md). A fase 1 usa apenas emuladores e respostas locais. Nenhum acesso a conta AWS autorizado. A main exige PR atualizado e o check `ci` verde.
 
 ## Medições com o Mac livre
 
