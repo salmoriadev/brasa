@@ -111,7 +111,9 @@ func (l lab) destroy(ctx context.Context) error {
 	// including when an earlier deletion failed.
 	for i := 0; i < 30 && removeErr == nil; i++ {
 		n, err := l.inspect(ctx, false, io.Discard)
-		if n == 0 || err != nil || wait(ctx, 3*time.Second) != nil {
+		// A table being deleted loses its tags first, so an error here is
+		// not final. Only four confirmed absences end the wait early.
+		if n == 0 && err == nil || wait(ctx, 3*time.Second) != nil {
 			break
 		}
 	}

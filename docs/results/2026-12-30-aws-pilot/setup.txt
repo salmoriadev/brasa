@@ -1,0 +1,5 @@
+account, region, active Free plan and remaining credits verified
+bucket brasa-a17bfe525780ef16 owned
+queue brasa-a17bfe525780ef16 owned
+queue brasa-a17bfe525780ef16-dlq owned
+table brasa-a17bfe525780ef16 owned

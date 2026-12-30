@@ -1,0 +1,4 @@
+bucket brasa-a17bfe525780ef16 absent
+queue brasa-a17bfe525780ef16 absent
+queue brasa-a17bfe525780ef16-dlq absent
+table brasa-a17bfe525780ef16 unverified

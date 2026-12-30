@@ -9,7 +9,8 @@ pass and a benchmark proves the gain. A person always decides the merge.
 ![The brasa banner, its four commands, and the analysis of one service: a regular expression compiled on every call takes 22.6% of the CPU](docs/images/analyze.png)
 
 > Portfolio project. It ran on one laptop, with example services written for it.
-> Nothing ran on AWS or in production, and some goals were missed. See
+> Only a [small storage test](docs/results/2026-12-30-aws-pilot/README.md) ran on
+> AWS, nothing ran in production, and some goals were missed. See
 > [Results](#results) and [Limits](#limits).
 
 ## The problem
@@ -81,8 +82,8 @@ flowchart LR
   G -->|any doubt| R[Rejected, with the reason]
 ```
 
-S3, SQS and DynamoDB ran only as local emulators. The step from a finding to a patch is started
-by a person, with `brasa propose` and then `brasa publish`.
+S3, SQS and DynamoDB ran as local emulators, and once on AWS with 10 simulated services. The step
+from a finding to a patch is started by a person, with `brasa propose` and then `brasa publish`.
 
 | Rule | What it finds | Writes a patch? |
 |---|---|---|

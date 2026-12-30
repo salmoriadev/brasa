@@ -1,0 +1,32 @@
+2026-12-30T07:17:52Z, go1.27.5 darwin/arm64, 14 CPUs
+load -run a17bfe525780ef16 -services 10 -aws
+
+simulated services                             10
+rounds complete / cut in the middle            3 / 1
+collector restarts                             1
+worker restarts, orderly                       2
+worker restarts, cut off after receiving       2
+worker restarts, cut off after recording       2
+
+profiles served, CPU / heap                    38 / 30
+messages expected / sent                       30 / 30
+messages delivered / delivered again           28 / 8
+collections recorded / repetitions refused     30 / 4
+findings in the recorded collections           42
+findings in the storage, expected / found      14 / 14
+left for the next round by a cut               10
+
+LOSSES                                         0
+  not sent / not processed                     0 / 0
+  findings missing / old in the storage        0 / 0
+DUPLICATES                                     0
+  messages / records                           0 / 0
+DEAD LETTERS                                   0
+wrong findings / extra in the storage          0 / 0
+messages with unknown profiles                 0
+
+time collecting / until the last message       1.348s / 6.94s
+messages sent per second, while collecting     22.2
+collections recorded per second, in total      4.3
+profiles served, MB                            0.9
+largest memory of the whole process, MB        50.8

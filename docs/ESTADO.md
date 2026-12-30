@@ -10,7 +10,9 @@ Base no PR 52. Conexão #53, limites #54, recursos #55 e simulador #56. Contrato
 
 [Piloto local](results/2026-12-30-storage-pilot/): com 10 e com 1.000 serviços simulados, nenhuma perda ou duplicata, com um coletor e um worker mortos no meio, e nenhum recurso sobrou. Custo estimado na AWS de no máximo US$ 0,01 e US$ 0,33. Uma execução de cada.
 
-**Falta:** o Arthur dizer se já teve conta na AWS, criar a conta e o login como em [aws.md](aws.md), e autorizar a fase 2. Nenhum acesso a conta AWS autorizado. A main exige PR atualizado e o check `ci` verde.
+[Piloto na AWS](results/2026-12-30-aws-pilot/): autorizado pelo Arthur e executado em 30/12/2026 com 10 serviços simulados. Nenhuma perda ou duplicata. A primeira limpeza não confirmou a exclusão da tabela, a segunda confirmou que nada sobrou. O defeito foi corrigido com teste, mas a correção ainda não rodou na AWS.
+
+**Falta:** o teste com 1.000 serviços, que exige outra autorização do Arthur, um identificador novo e a política atualizada para ele. A credencial do login dura cerca de 15 minutos: renove antes de começar. A main exige PR atualizado e o check `ci` verde.
 
 ## Medições com o Mac livre
 
