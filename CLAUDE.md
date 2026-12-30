@@ -1,4 +1,4 @@
-# Brasa (nome provisório)
+# Brasa
 
 Plataforma em Go que coleta perfis de CPU e memória de vários serviços, encontra o mesmo desperdício em toda a frota e propõe a correção em um PR com ajuda de IA. **A IA propõe, a medição decide:** sem testes verdes e ganho comprovado, não há PR.
 
