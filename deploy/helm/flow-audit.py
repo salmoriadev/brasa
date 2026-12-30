@@ -80,6 +80,11 @@ for event in sent:
         data = s3.get_object(Bucket="brasa-profiles", Key=key)["Body"].read()
         if hashlib.sha256(data).hexdigest() != key:
             sys.exit(f"bad {kind} profile for {event['id']}")
-errors = [e for e in events if e.get("level") == "ERROR" or e["msg"] == "fetch failed"]
+# The cluster may take a moment to apply the network policies to a new pod, and
+# refuses its connections until then. That is only accepted before the first
+# collection. The times are in UTC, in the same format.
+first = min(e["time"] for e in sent)
+errors = [e for e in events if e.get("level") == "ERROR" or e["msg"] == "fetch failed"
+          and not (e["time"] < first and "connection refused" in e["error"])]
 if errors:
     sys.exit(f"collection or analysis errors in logs: {errors}")
