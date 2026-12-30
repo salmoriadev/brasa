@@ -135,6 +135,8 @@ conditions, the command and the raw data. The reports are in Portuguese or Engli
 - `invoice-export` has a noisy benchmark, so small gains there cannot be proven.
 - Only Go, and only two rules write patches.
 
+The [list of next steps](docs/limites.md) is in Portuguese.
+
 ## Development
 
 ```sh

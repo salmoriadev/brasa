@@ -14,6 +14,7 @@ Plataforma em Go que coleta perfis de CPU e memória de vários serviços, encon
 | `docs/ESTADO.md` e `docs/passagem.md` | Onde o trabalho está e como trocar de ferramenta sem perder nada |
 | `docs/avaliacao.md` | Como cada número é medido |
 | `docs/decisoes.md` | O que já foi decidido e o que está em aberto |
+| `docs/limites.md` | O que ainda falta, em ordem, em entregas pequenas |
 
 ## Como trabalhar
 
