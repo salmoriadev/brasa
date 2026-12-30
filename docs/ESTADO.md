@@ -1,12 +1,19 @@
 # Estado
 
 - **Com quem está:** livre
-- **Onda:** 5 concluída. Issue 18 em andamento, avaliação
+- **Onda:** 6. Issue 18 concluída, avaliação. Falta a 19, README e demonstração
 - **Atualizado em:** 29/12/2026
+
+## Medições com o Mac livre
+
+PR 44, parte final da issue 18.
+
+- [Peso da coleta](results/2026-12-29-overhead/final/): rodada **inválida pela própria regra**, com 17 de cerca de 2,72 milhões de pedidos não enviados. A meta de 2% não foi comprovada. O p99 observado subiu 35,2%, cerca de 0,5 ms, durante a coleta. Não foi repetida.
+- [IA contra patch fixo](results/2026-12-29-ai-vs-fixed/): 2 de 2 fixos e 6 de 6 da IA aprovados, com o mesmo ganho. Nestes dois casos, a IA não trouxe vantagem. O Mac saiu da tomada durante a segunda metade.
 
 ## Avaliação em projetos abertos
 
-[PR 43, parte da issue 18](results/2026-12-29-open-source/). Os 21 benchmarks em 10 pacotes de Chi, Goldmark e Miniflux rodaram sem falha. Nenhum achado de `regex-hot` ou `concat-loop`. Os dois de `gc-pressure` são inconclusivos e precisam de revisão humana. Nenhum caso de dados insuficientes. Um clone limpo reproduziu os 10 relatórios. A issue 18 continua aberta para as medições com o Mac livre.
+[PR 43, parte da issue 18](results/2026-12-29-open-source/). Os 21 benchmarks em 10 pacotes de Chi, Goldmark e Miniflux rodaram sem falha. Nenhum achado de `regex-hot` ou `concat-loop`. Os dois de `gc-pressure` são inconclusivos e precisam de revisão humana. Nenhum caso de dados insuficientes. Um clone limpo reproduziu os 10 relatórios.
 
 ## Pronto na onda 5
 
@@ -47,12 +54,12 @@ O [PR 40](https://github.com/salmoriadev/brasa/pull/40) corrigiu a regressão do
 ## Próximo passo
 
 1. Arthur revisa o [primeiro PR real](https://github.com/salmoriadev/brasa-examples/pull/1) e decide sobre o merge.
-2. As tarefas estão prontas em `docs/prompts-passagem.md`, na ordem recomendada: medições com o Mac livre (18) e README (19).
+2. A próxima tarefa está pronta em `docs/prompts-passagem.md`, em `Tarefa 5`: README e demonstração (19).
 
 ## Esperando o Arthur
 
 - Tirar do App as permissões Actions, Checks e Code quality, que ele não usa. A instalação já está limitada ao `brasa-examples`.
-- Deixar o Mac livre e na tomada, por pouco mais de 1 hora, para as medições.
+- Conferir a classificação dos dois alertas dos projetos abertos.
 
 ## Cuidados para quem assumir
 

@@ -1,0 +1,60 @@
+ACCEPTED: accepted
+  | gain: BenchmarkRender ns/op -96.07% (p=1.08e-05)
+
+finding  concat-loop in github.com/salmoriadev/brasa/examples/invoice-export/invoice.Render
+commit   b70bd12b6866277dacd60fc37a21eb8008a6324e
+machine  go1.27.5 linux/arm64, Apple, CPUs 0-1, 2048 MB
+
+prepare    0.5s   ok
+scope      0.0s   ok
+baseline   13.6s  ok
+build      7.9s   ok
+vet        2.1s   ok
+test       2.4s   ok
+benchmark  16.1s  ok
+mutation   4.3s   ok
+
+benchmark          metric     original  patched  delta    p
+BenchmarkRender *  ns/op      620866    24380    -96.07%  1.1e-05
+BenchmarkRender *  B/op       5531048   37568    -99.32%  1.1e-05
+BenchmarkRender *  allocs/op  1892      403      -78.70%  1.1e-05
+* executes the function of the finding; ~ no significant difference
+
+Mutation (a warning, not a decision): the tests detected 9 of 9 changes to the patched lines. 
+
+author   ai, 14.2s to write the patch
+usage    gemini-3.6-flash, 1 calls, 550 input and 1638 output tokens (1334 of thinking), US$ 0.0066 at the paid price
+
+  | --- a/invoice/invoice.go
+  | +++ b/invoice/invoice.go
+  | @@ -24,7 +24,8 @@
+  |  // the original order, and the total. Lines with quantity zero were cancelled
+  |  // and are left out.
+  |  func Render(inv Invoice) string {
+  | -    out := "sku;description;quantity;unit;amount\n"
+  | +    var b strings.Builder
+  | +    b.WriteString("sku;description;quantity;unit;amount\n")
+  |      var total int64
+  |      for _, line := range inv.Lines {
+  |          if line.Quantity == 0 {
+  | @@ -35,13 +36,16 @@
+  |          cells := []string{line.SKU, line.Description, strconv.Itoa(line.Quantity), money(line.UnitCents), money(amount)}
+  |          for i, cell := range cells {
+  |              if i > 0 {
+  | -                out += ";"
+  | +                b.WriteByte(';')
+  |              }
+  | -            out += field(cell)
+  | +            b.WriteString(field(cell))
+  |          }
+  | -        out += "\n"
+  | +        b.WriteByte('\n')
+  |      }
+  | -    return out + "total;;;;" + money(total) + "\n"
+  | +    b.WriteString("total;;;;")
+  | +    b.WriteString(money(total))
+  | +    b.WriteByte('\n')
+  | +    return b.String()
+  |  }
+  |  
+  |  // field quotes text that would otherwise be read as more than one cell.

@@ -1,0 +1,23 @@
+commit b70bd12b6866277dacd60fc37a21eb8008a6324e
+go version go1.27.5 darwin/arm64
+Apple M3 Max
+docker 29.5.2 linux/arm64
+docker machine: 6 CPUs, 10404986880 bytes
+== start: 2026-12-29T23:53:11Z
+load averages: 1.95 1.95 2.08
+Now drawing from 'AC Power'
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+== after address-intake: 2026-12-29T23:57:49Z
+load averages: 2.09 2.37 2.26
+Now drawing from 'AC Power'
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+== after invoice-export: 2026-12-30T00:02:23Z
+load averages: 2.98 2.49 2.32
+Now drawing from 'Battery Power'
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
