@@ -353,6 +353,7 @@ func TestVerifyUsage(t *testing.T) {
 		"misspelled field":  in.args("-finding", bad(`{"rule":"r","function":"f","fil":"x"}`)),
 		"empty finding":     in.args("-finding", bad(`{}`)),
 		"few samples":       in.args("-count", "9"),
+		"little memory":     in.args("-memory", "1023"),
 		"wrong benchtime":   in.args("-benchtime", "fast"),
 		"wrong timeout":     in.args("-test-timeout", "0s"),
 		"wrong format":      in.args("-format", "xml"),

@@ -47,6 +47,7 @@ type verifyOptions struct {
 	patch            verify.Patch
 	workDir          string
 	cpuSet           string
+	memoryMB         int64
 	config           verify.PipelineConfig
 	aa               int
 	format, output   string
@@ -60,7 +61,7 @@ func runVerify(ctx context.Context, args []string, stdout, stderr io.Writer) err
 // newPipeline connects the real parts of the gate. All of them must run commands
 // through the same recorder.
 func newPipeline(o verifyOptions) (*verify.Pipeline, error) {
-	docker, err := sandbox.New(sandbox.Config{WorkDir: o.workDir, CPUSet: o.cpuSet, NamePrefix: o.containersPrefix})
+	docker, err := sandbox.New(sandbox.Config{WorkDir: o.workDir, CPUSet: o.cpuSet, MemoryMB: o.memoryMB, TmpMB: o.memoryMB / 2, NamePrefix: o.containersPrefix})
 	if err != nil {
 		return nil, err
 	}
@@ -188,6 +189,7 @@ func gateFlags(fs *flag.FlagSet, o *verifyOptions) *string {
 	fs.StringVar(&o.source.ModuleDir, "module", ".", "module `directory`, relative to the root of the repository")
 	fs.StringVar(&o.workDir, "workdir", "", "`directory` for temporary files, visible to the Docker daemon at the same path")
 	fs.StringVar(&o.cpuSet, "cpuset", "0-1", "`CPUs` of the containers")
+	fs.Int64Var(&o.memoryMB, "memory", 2048, "memory limit of the containers, in `MB`; half of it can hold temporary files")
 	fs.IntVar(&o.config.Benchmark.Count, "count", o.config.Benchmark.Count, "benchmark `samples` of each version, at least 10")
 	fs.StringVar(&o.config.Benchmark.BenchTime, "benchtime", o.config.Benchmark.BenchTime, "`time` or iterations (as in 100x) of each sample")
 	fs.DurationVar(&o.config.TestTimeout, "test-timeout", 10*time.Minute, "limit for one execution of all the tests")
@@ -205,6 +207,8 @@ func checkGateFlags(fs *flag.FlagSet, o verifyOptions, findingFile string) error
 		return usageError("-finding is required")
 	case o.workDir == "":
 		return usageError("-workdir is required")
+	case o.memoryMB < 1024:
+		return usageError("-memory must be at least 1024")
 	case o.config.Benchmark.Count < 10:
 		return usageError("-count must be at least 10")
 	case !strings.HasSuffix(o.config.Benchmark.BenchTime, "x") && (benchTimeErr != nil || benchTime <= 0):

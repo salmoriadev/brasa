@@ -148,7 +148,7 @@ func (f *fake) Run(_ context.Context, ws Workspace, cmd Command) (Execution, err
 	if cmd.WritableOut == executes {
 		f.t.Errorf("%v: WritableOut = %t", cmd.Args, cmd.WritableOut)
 	}
-	if slices.Contains(cmd.Env, cacheEnv) == executes || cmd.Timeout <= 0 {
+	if slices.Contains(cmd.Env, cacheEnv) == executes || slices.Contains(cmd.Env, tmpEnv) == executes || cmd.Timeout <= 0 {
 		f.t.Errorf("%v: env %v, timeout %v", cmd.Args, cmd.Env, cmd.Timeout)
 	}
 	exec, err := f.call(kind + " " + ws.ID)
