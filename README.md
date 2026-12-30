@@ -1,11 +1,148 @@
 # Brasa
 
-Finds the same performance waste across many Go services and proposes the fix in a pull request. **AI proposes, measurement decides:** without passing tests and a proven benchmark gain, there is no pull request.
+Brasa collects CPU and memory profiles from many Go services, finds the same
+waste across them and tests a fix before proposing it in a pull request.
 
-Work in progress. Nothing here has been measured yet; see `docs/` (in Portuguese) for the specification, architecture and plan.
+**AI proposes, measurement decides.** A pull request opens only when the tests
+pass and a benchmark proves the gain. A person always decides the merge.
+
+> Portfolio project. It ran on one laptop, with example services written for it.
+> Nothing ran on AWS or in production, and some goals were missed. See
+> [Results](#results) and [Limits](#limits).
+
+## The problem
+
+Some waste is easy to fix and hard to notice, like compiling the same regular
+expression on every request. In a large company it repeats in many services, and
+nobody can read thousands of flame graphs. AI made it cheap to suggest a fix. The
+hard part is knowing which suggestion makes the service better.
+
+Mercado Libre described this problem in public, in
+[Continuous profiling at Mercado Libre](https://medium.com/mercadolibre-tech/continuous-profiling-at-mercado-libre-turning-flamegraphs-into-fixes-2ee371c32bfd)
+and [Mutation testing at Mercado Libre](https://medium.com/mercadolibre-tech/mutation-testing-at-mercado-libre-from-pilot-to-everyday-guardrail-2ffe0a273f0e).
+Brasa studies one question that those articles leave open: what proof is enough to
+open the pull request?
+
+Independent project inspired by public engineering articles. Not affiliated with
+Mercado Libre.
+
+## Try it
+
+You need Git, Go 1.27.5, Python 3 and Docker with 2 CPUs and 2 GB. No API key or
+account.
 
 ```sh
-make check
+docs/demo/demo.sh
 ```
 
-Independent project inspired by [public engineering articles](docs/motivacao.md). Not affiliated with Mercado Libre.
+It took 86 seconds on an Apple M3 Max with the Go image already downloaded. It:
+
+1. ranks the waste of 17 example services, from recorded profiles;
+2. finds the line that causes it in another service;
+3. tests a patch written earlier by `gemini-3.6-flash`, and accepts it;
+4. tests a patch that is faster and passes the tests, and **rejects** it, because
+   it allocates more memory.
+
+Steps 3 and 4 run the tests and benchmarks on your machine. Nothing is published.
+
+To analyze only one service:
+
+```sh
+go run ./cmd/brasa analyze -service address-intake -source examples/address-intake \
+  -cpu testdata/profiles/address-intake/cpu.pb.gz -heap testdata/profiles/address-intake/heap.pb.gz
+```
+
+## How it works
+
+```mermaid
+flowchart LR
+  S[Go services in Kubernetes] -->|pprof, a few seconds| C[Collector]
+  C --> P[(Profiles, S3)]
+  C --> Q[[Queue, SQS]]
+  Q --> A[Analyzer]
+  P --> A
+  A --> F[(Findings, DynamoDB)]
+  F -.->|by hand today| W[Fixed patch or AI]
+  W --> G{Gate}
+  G -->|proven| PR[Pull request]
+  G -->|any doubt| R[Rejected, with the reason]
+```
+
+S3, SQS and DynamoDB ran only as local emulators. The step from a finding to a patch is started
+by a person, with `brasa propose` and then `brasa publish`.
+
+| Rule | What it finds | Writes a patch? |
+|---|---|---|
+| `regex-hot` | A regular expression compiled while serving | Yes |
+| `concat-loop` | Text that grows by concatenation in a loop | Yes |
+| `gc-pressure` | Too much CPU in the garbage collector | No, only reports |
+| `cpu-throttled` | A container held back by its CPU limit | No, only reports |
+
+**The gate** runs the patch in a container without network or secrets. In this
+order, the patch must:
+
+1. change only the code of the finding, never tests, benchmarks or dependencies;
+2. build and pass `go vet`;
+3. pass every test that passed before, with the race detector;
+4. be at least 5% faster in a benchmark that already existed, with p < 0.05 in 10
+   interleaved samples of each version;
+5. not make memory or another benchmark of the package significantly worse.
+
+It also changes the patched lines to see if the tests notice. That is a warning in
+the pull request, not a decision. The AI has no credentials and no vote.
+
+## Results
+
+Measured in December 2026 on one Apple M3 Max. Each link has the commit, the
+conditions, the command and the raw data. The reports are in Portuguese or English.
+
+| Question | Goal | Result |
+|---|---|---|
+| Does it find the right problems? | 10 of 12, at most 1 false alarm | **First evaluation: missed**, [5 of 12](docs/results/2026-12-29-rules/README.md), on macOS. **Second: met**, [11 of 12](docs/results/2026-12-29-rules-2/README.md), with new services, in Linux. No false alarm in 5 clean services in either |
+| Does the gate reject bad patches? | All, for the reason written before | [20 of 20](docs/results/2026-12-27-gate-2/README.md). 3 other bad patches passed, as predicted: no test covered what they broke |
+| Does it accept good patches? | Report | [7 of 7](docs/results/2026-12-27-gate-2/README.md). It was [3 of 4](docs/results/2026-12-27-gate/README.md) before a change in the noise rule |
+| Is the benchmark fooled by noise? | No approval | [0 in 50](docs/results/2026-12-27-gate-2/README.md) comparisons of a version with itself. The real rate may still be up to about 6% |
+| Is the AI worth it? | Report | **No advantage** in [two simple cases](docs/results/2026-12-29-ai-vs-fixed/README.md): 6 of 6 AI patches and 2 of 2 fixed patches passed, with the same gain. The laptop lost AC power during the second half |
+| What does the AI cost? | Report | [US$ 0.009](docs/results/2026-12-29-ai-vs-fixed/README.md) per accepted patch at the list price, and 14 to 43 s to write it |
+| Is collecting profiles cheap? | p99 at most 2% higher | **Not proven.** The [only final run](docs/results/2026-12-29-overhead/final/README.md) was invalid by its own rule: 17 of 2.72 million requests were not sent. It observed a p99 35% higher, about 0.5 ms, during a collection |
+| Does it scale? | 1,000 simulated services, no loss | [Met twice](docs/results/2026-12-29-simulated-fleet/README.md) with 1,000 **simulated** services and local emulators: nothing lost or duplicated. The collector and workers were stopped inside one process |
+| Does it survive a crash? | No loss, no duplicate | [Nothing lost or duplicated](docs/results/2026-12-29-flow/README.md) when both processes were killed in a local cluster, with only 3 collections in each of 2 runs. A duplicate pull request after a crash was not tested |
+| Does it work on other people's code? | Report | On [Chi, Goldmark and Miniflux](docs/results/2026-12-29-open-source/README.md) benchmarks: no finding from the two code rules and 2 inconclusive `gc-pressure` signals. This does not show that it finds problems in real projects |
+
+## Limits
+
+- The evaluation defects were written for this project, and the samples are small.
+  With 11 of 12, the real rate may be anywhere from about 62% to 99.8%.
+- A benchmark shows a gain in one function, not in the service.
+- The gate is as good as the tests. It accepts a patch that breaks something no
+  test covers, so a person reviews every pull request.
+- A container is not a perfect barrier. Do not run the gate on code you do not
+  trust.
+- `invoice-export` has a noisy benchmark, so small gains there cannot be proven.
+- Only Go, and only two rules write patches.
+
+## Development
+
+```sh
+make check                              # tidy, lint, vet, tests with -race, vulnerabilities
+go run ./test/load -services 1000       # 1,000 simulated services, in memory
+```
+
+`make check` also needs [golangci-lint](https://golangci-lint.run) 2.16.0. The other tests
+have their own guides: [local cluster](deploy/helm/flow.md),
+[load and overhead](test/load/README.md) and [example services](examples/README.md).
+
+The design documents are in Portuguese:
+[specification](docs/especificacao.md), [architecture and threats](docs/arquitetura.md),
+[evaluation](docs/avaliacao.md) and [decisions, with the reasons](docs/decisoes.md).
+
+## Similar projects
+
+- [Pyroscope](https://github.com/grafana/pyroscope) and
+  [Parca](https://github.com/parca-dev/parca) collect and show profiles.
+- [Codeflash](https://github.com/codeflash-ai/codeflash) writes verified
+  optimizations.
+- [pprof_advisor](https://github.com/joaolaureano/pprof_advisor) measures, applies
+  and judges fixes in Go, one package at a time.
+
+Brasa starts from the fleet: the same waste in many services, ranked by CPU.

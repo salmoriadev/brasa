@@ -149,6 +149,9 @@ func TestCounterDetects(t *testing.T) {
 			t.Parallel()
 			c := small(t)
 			c.breakQueue, c.breakFindings = tt.queue, tt.findings
+			if !tt.want.timedOut {
+				c.quiet = 20 * time.Second // a busy machine must not look like a loss
+			}
 			r, _ := result(t, c)
 			got := wrong{
 				r.NotSent, r.NotProcessed, r.SentTwice, r.RecordedTwice, r.DeadLetters, r.WrongFindings, r.StoredMissing, r.StoredExtra,
