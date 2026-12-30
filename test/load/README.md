@@ -113,3 +113,14 @@ An overhead that exists but is below 2% needs more. So:
 3. Publish the result as it comes, "undecided" included.
 
 With fewer than 20 pairs there is no verdict: that only shows that the script works.
+
+## Bounded storage pilot
+
+Run `scripts/aws-pilot.sh 10 .tmp/local-10` from the root. See the
+[guide](../../docs/aws.md) for prerequisites, a larger run, measured
+request times, credit estimates and recovery. The pilot uses disposable
+local emulators by default. In this mode it kills a real collector process
+halfway through sending a partial round, then a worker after recording
+and before acknowledgment. Both share the same run ledger. The surviving
+parent counts successful operations reported through pipes. The original
+in-process stops still run during the remaining complete rounds.

@@ -1,4 +1,4 @@
-// Package aws connects the local cluster to emulators only.
+// Package aws connects storage to local emulators or an explicitly verified lab.
 package aws
 
 import (
@@ -46,7 +46,7 @@ func config(endpoint string) (aws.Config, error) {
 		BaseEndpoint: new(endpoint), Region: "us-east-1",
 		Credentials: credentials.NewStaticCredentialsProvider("fake", "fake", ""),
 		HTTPClient: &localClient{host: u.Host, client: http.Client{
-			Timeout: 10 * time.Second, Transport: &http.Transport{DisableCompression: true},
+			Timeout: 30 * time.Second, Transport: &http.Transport{DisableCompression: true},
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 		}},
 	}, nil

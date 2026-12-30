@@ -1,0 +1,33 @@
+2026-12-30T05:11:26Z, go1.27.5 darwin/arm64, 14 CPUs
+load -run 7b44e248842aee23 -services 10 -kill-processes
+
+simulated services                             10
+confirmed SIGKILL                              collector mid-round, worker after record before ack
+rounds complete / cut in the middle            3 / 1
+collector restarts                             1
+worker restarts, orderly                       2
+worker restarts, cut off after receiving       2
+worker restarts, cut off after recording       3
+
+profiles served, CPU / heap                    35 / 35
+messages expected / sent                       35 / 35
+messages delivered / delivered again           33 / 10
+collections recorded / repetitions refused     35 / 4
+findings in the recorded collections           48
+findings in the storage, expected / found      14 / 14
+left for the next round by a cut               5
+
+LOSSES                                         0
+  not sent / not processed                     0 / 0
+  findings missing / old in the storage        0 / 0
+DUPLICATES                                     0
+  messages / records                           0 / 0
+DEAD LETTERS                                   0
+wrong findings / extra in the storage          0 / 0
+messages with unknown profiles                 0
+
+time collecting / until the last message       647ms / 6.793s
+messages sent per second, while collecting     54.1
+collections recorded per second, in total      5.2
+profiles served, MB                            0.9
+largest memory of the whole process, MB        46.3

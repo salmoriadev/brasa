@@ -112,3 +112,5 @@ Contêiner reduz o risco, mas não é uma barreira perfeita. Enquanto o alvo for
 
 O fluxo completo roda em um cluster k3d, com emuladores locais de S3 e SQS e o DynamoDB Local (decisão 62). Os adaptadores usam os protocolos da AWS, mas **nada foi provado na AWS**, e isso é dito onde o resultado aparecer.
 
+Há também um [laboratório](aws.md) para testar o armazenamento na AWS real, ainda não usado. Ele exige conta, região e execução explícitas, confere a conta e o plano Free antes de tudo, para antes de passar de US$ 1 estimado e apaga só o que criou.
+

@@ -18,6 +18,7 @@ import (
 type profiles struct {
 	client *s3.Client
 	bucket string
+	owner  *string
 }
 
 // OpenProfiles connects to a path-style S3 emulator.
@@ -31,7 +32,7 @@ func OpenProfiles(ctx context.Context, endpoint, bucket string) (store.Profiles,
 	if err != nil && !errors.As(err, new(*types.BucketAlreadyOwnedByYou)) {
 		return nil, err
 	}
-	return &profiles{client, bucket}, nil
+	return &profiles{client: client, bucket: bucket}, nil
 }
 
 func identify(data []byte) store.ProfileID {
@@ -45,7 +46,7 @@ func (p *profiles) Put(ctx context.Context, data []byte) (store.ProfileID, error
 		return "", errors.New("profile too large")
 	}
 	id := identify(data)
-	_, err := p.client.PutObject(ctx, &s3.PutObjectInput{Bucket: &p.bucket, Key: new(string(id)), Body: bytes.NewReader(data)})
+	_, err := p.client.PutObject(ctx, &s3.PutObjectInput{ExpectedBucketOwner: p.owner, Bucket: &p.bucket, Key: new(string(id)), Body: bytes.NewReader(data)})
 	if err != nil {
 		return "", err
 	}
@@ -58,7 +59,7 @@ func (p *profiles) Get(ctx context.Context, id store.ProfileID) ([]byte, error) 
 	if !validID.MatchString(string(id)) {
 		return nil, store.ErrNotFound
 	}
-	out, err := p.client.GetObject(ctx, &s3.GetObjectInput{Bucket: &p.bucket, Key: new(string(id))})
+	out, err := p.client.GetObject(ctx, &s3.GetObjectInput{ExpectedBucketOwner: p.owner, Bucket: &p.bucket, Key: new(string(id))})
 	if errors.As(err, new(*types.NoSuchKey)) {
 		return nil, store.ErrNotFound
 	}

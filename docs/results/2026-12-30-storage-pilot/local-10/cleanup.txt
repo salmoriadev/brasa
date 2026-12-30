@@ -1,0 +1,5 @@
+bucket brasa-7b44e248842aee23 absent
+queue brasa-7b44e248842aee23 absent
+queue brasa-7b44e248842aee23-dlq absent
+table brasa-7b44e248842aee23 absent
+no resources remain for brasa-7b44e248842aee23

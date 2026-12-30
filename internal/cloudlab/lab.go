@@ -60,7 +60,8 @@ func Local(endpoint string) bool {
 func (t Target) Name() string { return "brasa-" + t.Run }
 
 // Limits bound aggregate attempts per SDK service, combined HTTP payload
-// bytes and elapsed time. Cleanup has a separate allowance.
+// bytes and elapsed time. Cleanup has a separate allowance, and its time counts
+// for each command, so that a failed cleanup can be repeated later.
 type Limits struct {
 	Requests map[string]int64
 	Bytes    int64
@@ -86,7 +87,10 @@ type Usage struct {
 
 // Verify checks the account first. The caller supplies a pinned, metered
 // client with temporary credentials. No resource operation may precede this.
-func Verify(ctx context.Context, cfg aws.Config, t Target) (aws.Config, error) {
+//
+// Cleanup skips the plan. If the plan ended or the credits ran out, removing what
+// the run left behind matters even more.
+func Verify(ctx context.Context, cfg aws.Config, t Target, cleanup bool) (aws.Config, error) {
 	if !t.Live || t.Validate() != nil || cfg.Region != t.Region || cfg.HTTPClient == nil || cfg.Credentials == nil {
 		return aws.Config{}, errors.New("invalid live lab configuration")
 	}
@@ -99,6 +103,9 @@ func Verify(ctx context.Context, cfg aws.Config, t Target) (aws.Config, error) {
 	id, err := sts.NewFromConfig(cfg).GetCallerIdentity(ctx, nil)
 	if err != nil || aws.ToString(id.Account) != t.Account {
 		return aws.Config{}, errors.New("STS account not confirmed")
+	}
+	if cleanup {
+		return cfg, nil
 	}
 	p, err := freetier.NewFromConfig(cfg).GetAccountPlanState(ctx, nil)
 	if err != nil || !eligible(p, t.Account, time.Now()) {

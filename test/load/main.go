@@ -2,7 +2,7 @@
 // simulated services, and counts what is lost or duplicated on the way.
 //
 // The services are simulated: one HTTP server answers for all of them with the
-// real profiles in testdata/profiles. The collector and workers stop within one process, without SIGKILL.
+// real profiles in testdata/profiles. The local lab also tests subprocess crashes.
 package main
 
 import (
@@ -22,7 +22,12 @@ import (
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	err := run(ctx, os.Args[1:], os.Stdout, os.Stderr)
+	var err error
+	if len(os.Args) == 2 && os.Args[1] == "crash-child" {
+		err = crashChild(ctx)
+	} else {
+		err = run(ctx, os.Args[1:], os.Stdout, os.Stderr)
+	}
 	stop()
 	if err != nil && !errors.Is(err, flag.ErrHelp) {
 		fmt.Fprintln(os.Stderr, "load:", err)
@@ -36,6 +41,11 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) (err erro
 	var c config
 	flags := flag.NewFlagSet("load", flag.ContinueOnError)
 	flags.SetOutput(stderr)
+	flags.BoolVar(&c.target.Live, "aws", false, "use existing resources on AWS (requires account, region and run)")
+	flags.StringVar(&c.target.Account, "account", "", "expected AWS account")
+	flags.StringVar(&c.target.Region, "region", "", "explicit AWS region")
+	flags.StringVar(&c.target.Run, "run", "", "isolated lab run ID")
+	flags.BoolVar(&c.crashes, "kill-processes", false, "kill local lab collector and analyzer subprocesses")
 	flags.StringVar(&c.moto, "moto-endpoint", "", "disposable Moto server for simulated services (http://IP:port, requires -dynamodb-endpoint)")
 	flags.StringVar(&c.dynamo, "dynamodb-endpoint", "", "disposable DynamoDB Local (http://IP:port, requires -moto-endpoint)")
 	flags.StringVar(&c.root, "root", ".", "root `directory` of the repository")
@@ -66,7 +76,28 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) (err erro
 	}
 	given := map[string]bool{}
 	flags.Visit(func(f *flag.Flag) { given[f.Name] = true })
-	if given["moto-endpoint"] || given["dynamodb-endpoint"] {
+	if given["run"] || given["account"] || given["region"] || given["aws"] || c.crashes {
+		c.target.Moto, c.target.Dynamo = c.moto, c.dynamo
+		if err := c.target.Validate(); err != nil {
+			return err
+		}
+		if c.target.Live && (given["moto-endpoint"] || given["dynamodb-endpoint"] || c.crashes) || !c.target.Live && (given["account"] || given["region"]) {
+			return errors.New("mixed AWS and emulator options")
+		}
+		if c.services != 10 && c.services != 1000 {
+			return errors.New("lab requires 10 or 1000 simulated services")
+		}
+		if c.crashes && c.collectorStops != 1 {
+			return errors.New("process test requires one interrupted round")
+		}
+		args = []string{"-run", c.target.Run, "-services", fmt.Sprint(c.services)}
+		if c.target.Live {
+			args = append(args, "-aws")
+		}
+		if c.crashes {
+			args = append(args, "-kill-processes")
+		}
+	} else if given["moto-endpoint"] || given["dynamodb-endpoint"] {
 		if c.moto == "" || c.dynamo == "" {
 			return errors.New("both -moto-endpoint and -dynamodb-endpoint must be explicit and nonempty")
 		}

@@ -1,12 +1,16 @@
 # Estado
 
-- **Com quem está:** coordenação do laboratório AWS
+- **Com quem está:** Claude, desde 30/12/2026
 - **Onda:** 6. Issue 18 concluída, avaliação. Issue 19 concluída: README, demonstração e revisão para publicar
-- **Atualizado em:** 29/12/2026
+- **Atualizado em:** 30/12/2026
 
 ## Laboratório AWS
 
-Base no PR 52. Conexão #53, limites #54, recursos #55 e simulador #56. Contrato em [aws-contract.md](aws-contract.md). A fase 1 usa apenas emuladores e respostas locais. Nenhum acesso a conta AWS autorizado. A main exige PR atualizado e o check `ci` verde.
+Base no PR 52. Conexão #53, limites #54, recursos #55 e simulador #56. Contrato em [aws-contract.md](aws-contract.md). A fase 1 usa apenas emuladores e respostas locais.
+
+[Piloto local](results/2026-12-30-storage-pilot/): com 10 e com 1.000 serviços simulados, nenhuma perda ou duplicata, com um coletor e um worker mortos no meio, e nenhum recurso sobrou. Custo estimado na AWS de no máximo US$ 0,01 e US$ 0,33. Uma execução de cada.
+
+**Falta:** o Arthur dizer se já teve conta na AWS, criar a conta e o login como em [aws.md](aws.md), e autorizar a fase 2. Nenhum acesso a conta AWS autorizado. A main exige PR atualizado e o check `ci` verde.
 
 ## Medições com o Mac livre
 

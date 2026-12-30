@@ -65,11 +65,15 @@ func TestIdentityFirst(t *testing.T) {
 	cfg := aws.Config{Region: Region, HTTPClient: client, Credentials: aws.CredentialsProviderFunc(func(context.Context) (aws.Credentials, error) {
 		return aws.Credentials{AccessKeyID: "fake", SecretAccessKey: "fake", SessionToken: "fake"}, nil
 	})}
-	if _, err := Verify(t.Context(), cfg, target); err == nil || len(client.hosts) != 1 || client.hosts[0] != "sts.us-east-1.amazonaws.com" {
+	if _, err := Verify(t.Context(), cfg, target, true); err == nil || len(client.hosts) != 1 || client.hosts[0] != "sts.us-east-1.amazonaws.com" {
 		t.Fatal("account mismatch must stop at STS", client.hosts)
 	}
 	target.Account = "123456789012"
-	if _, err := Verify(t.Context(), cfg, target); err == nil || len(client.hosts) != 3 || !strings.HasPrefix(client.hosts[2], "freetier.") {
+	if _, err := Verify(t.Context(), cfg, target, true); err != nil || len(client.hosts) != 2 {
+		t.Fatal("cleanup needs the account only", client.hosts, err)
+	}
+	client.hosts = client.hosts[:1]
+	if _, err := Verify(t.Context(), cfg, target, false); err == nil || len(client.hosts) != 3 || !strings.HasPrefix(client.hosts[2], "freetier.") {
 		t.Fatal("missing plan must stop after STS and Free Tier", client.hosts)
 	}
 }

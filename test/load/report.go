@@ -14,6 +14,7 @@ import (
 
 // report compares what happened with what the simulated services expect.
 type report struct {
+	Killed         bool
 	Services       int
 	Complete, Cut  int // rounds
 	CollectorStops int
@@ -142,6 +143,9 @@ func (r report) write(w io.Writer) error {
 	perSecond := func(n int, d time.Duration) string { return fmt.Sprintf("%.1f", float64(n)/d.Seconds()) }
 
 	line("simulated services", r.Services)
+	if r.Killed {
+		line("confirmed SIGKILL", "collector mid-round, worker after record before ack")
+	}
 	line("rounds complete / cut in the middle", fmt.Sprintf("%d / %d", r.Complete, r.Cut))
 	line("collector restarts", r.CollectorStops)
 	for _, kind := range stopKinds {

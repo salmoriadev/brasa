@@ -1,0 +1,72 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadOwnPlan",
+      "Effect": "Allow",
+      "Action": "freetier:GetAccountPlanState",
+      "Resource": "*"
+    },
+    {
+      "Sid": "RunBucket",
+      "Effect": "Allow",
+      "Action": [
+        "s3:CreateBucket", "s3:TagResource", "s3:GetBucketTagging",
+        "s3:PutBucketPublicAccessBlock", "s3:PutLifecycleConfiguration",
+        "s3:ListBucket", "s3:DeleteBucket"
+      ],
+      "Resource": "arn:aws:s3:::brasa-RUN_ID",
+      "Condition": {"StringEquals": {"aws:RequestedRegion": "us-east-1"}}
+    },
+    {
+      "Sid": "Profiles",
+      "Effect": "Allow",
+      "Action": ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"],
+      "Resource": "arn:aws:s3:::brasa-RUN_ID/*",
+      "Condition": {"StringEquals": {"s3:ResourceAccount": "ACCOUNT_ID", "aws:RequestedRegion": "us-east-1"}}
+    },
+    {
+      "Sid": "BothQueues",
+      "Effect": "Allow",
+      "Action": [
+        "sqs:CreateQueue", "sqs:TagQueue", "sqs:ListQueueTags", "sqs:GetQueueUrl",
+        "sqs:ReceiveMessage", "sqs:DeleteQueue"
+      ],
+      "Resource": [
+        "arn:aws:sqs:us-east-1:ACCOUNT_ID:brasa-RUN_ID",
+        "arn:aws:sqs:us-east-1:ACCOUNT_ID:brasa-RUN_ID-dlq"
+      ]
+    },
+    {
+      "Sid": "WorkQueue",
+      "Effect": "Allow",
+      "Action": ["sqs:SendMessage", "sqs:DeleteMessage", "sqs:ChangeMessageVisibility"],
+      "Resource": "arn:aws:sqs:us-east-1:ACCOUNT_ID:brasa-RUN_ID"
+    },
+    {
+      "Sid": "RedriveTarget",
+      "Effect": "Allow",
+      "Action": "sqs:GetQueueAttributes",
+      "Resource": "arn:aws:sqs:us-east-1:ACCOUNT_ID:brasa-RUN_ID-dlq"
+    },
+    {
+      "Sid": "Findings",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:CreateTable", "dynamodb:TagResource", "dynamodb:ListTagsOfResource",
+        "dynamodb:DescribeTable", "dynamodb:DeleteTable", "dynamodb:GetItem",
+        "dynamodb:PutItem", "dynamodb:UpdateItem"
+      ],
+      "Resource": "arn:aws:dynamodb:us-east-1:ACCOUNT_ID:table/brasa-RUN_ID"
+    },
+    {
+      "Sid": "ReadFindingKeys",
+      "Effect": "Allow",
+      "Action": "dynamodb:Query",
+      "Resource": [
+        "arn:aws:dynamodb:us-east-1:ACCOUNT_ID:table/brasa-RUN_ID",
+        "arn:aws:dynamodb:us-east-1:ACCOUNT_ID:table/brasa-RUN_ID/index/Index1"
+      ]
+    }
+  ]
+}
