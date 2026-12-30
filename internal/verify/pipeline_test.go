@@ -18,7 +18,7 @@ import (
 // fullLog is every call of an accepted patch.
 var fullLog = []string{
 	"environment", "prepare", "scope", "derive",
-	"compile original", "test original",
+	"compile original", "list original", "list patched", "test original",
 	"build patched", "vet patched",
 	"compile patched", "test patched",
 	"benchmark",

@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -35,6 +36,32 @@ func Valid(label string) bool {
 `
 
 var labelsModule = map[string]string{
+	"svc/unrelated/storage_test.go": `package unrelated
+import "testing"
+func TestStorage(t *testing.T) { t.Fatal("no account") }
+`,
+	"svc/direct/wrap.go": `package direct
+import "example.com/svc/labels"
+func Valid(s string) bool { return labels.Valid(s) }
+`,
+	"svc/indirect/wrap.go": `package indirect
+import "example.com/svc/direct"
+func Valid(s string) bool { return direct.Valid(s) }
+`,
+	"svc/indirect/wrap_test.go": `package indirect
+import "testing"
+func TestIndirect(t *testing.T) { if !Valid("12345-123") { t.Fail() } }
+`,
+	"svc/external/ext_test.go": `package external_test
+import ("testing"; "example.com/svc/labels")
+func TestExternal(t *testing.T) { if !labels.Valid("23456-123") { t.Fail() } }
+`,
+	"svc/direct/broken_test.go": `//go:build broken && race
+
+package direct
+import "testing"
+func TestBroken(t *testing.T) { t.Fatal("broken baseline") }
+`,
 	"svc/go.mod":           "module example.com/svc\n\ngo 1.27\n",
 	"svc/main.go":          "package main\n\nimport \"example.com/svc/labels\"\n\nfunc main() { println(labels.Valid(\"\")) }\n",
 	"svc/labels/labels.go": labelsSource,
@@ -72,7 +99,7 @@ func init() {
 type permissive struct{}
 
 func (permissive) Check(verify.Patch, fs.FS) verify.ScopeDecision {
-	return verify.ScopeDecision{Allowed: true, Reason: verify.ReasonAccepted}
+	return verify.ScopeDecision{Allowed: true, Reason: verify.ReasonAccepted, Changed: map[string][]int{"labels/labels.go": {}}}
 }
 
 // diffTo returns the diff of labels.go to the version with the replacements.
@@ -179,6 +206,8 @@ func TestIntegrationVerify(t *testing.T) {
 			`regexp.MustCompile("^[0-9]{5}-?[0-9]{3}$").Match`, `postalCode.Match`,
 			"// Valid", "var postalCode = regexp.MustCompile(\"^[0-9]{5}-?[0-9]{3}$\")\n\n// Valid",
 		}, verify.ReasonAccepted, "BenchmarkValid"},
+		{"indirect only", false, []string{"[0-9]{5}", "[2-9][0-9]{4}"}, verify.ReasonTestsFailed, "TestIndirect"},
+		{"external test only", false, []string{"[0-9]{5}", "[13-9][0-9]{4}"}, verify.ReasonTestsFailed, "TestExternal"},
 		{"breaks a test", false, []string{"[0-9]{5}-?", "[0-9]{5}-"}, verify.ReasonTestsFailed, "TestValid/_88010120_"},
 		// From here on the scope check says yes to everything, to prove that the
 		// later layers hold without it.
@@ -210,6 +239,9 @@ func TestIntegrationVerify(t *testing.T) {
 			accepted := tt.want == verify.ReasonAccepted
 			if res.Reason != tt.want || res.Accepted != accepted || !strings.Contains(res.Detail, tt.detail) {
 				t.Errorf("accepted %t, reason %s: %s", res.Accepted, res.Reason, res.Detail)
+			}
+			if accepted && (res.Packages == nil || !slices.Equal(res.Packages.Excluded, []string{"example.com/svc/unrelated"}) || len(res.Packages.Tested) != 5) {
+				t.Errorf("test packages = %+v", res.Packages)
 			}
 			if accepted && err != nil || !accepted && !errors.Is(err, errRejected) {
 				t.Errorf("error = %v", err)
@@ -273,5 +305,13 @@ func TestIntegrationVerifyInterrupted(t *testing.T) {
 	out, err := verifyForReal(ctx, t, interrupt, diffTo(t, "[0-9]{5}-?", "[0-9]{5}-"))
 	if !errors.Is(err, context.Canceled) || errors.Is(err, errRejected) || !strings.Contains(out, `"accepted": false`) {
 		t.Errorf("%v: %s", err, out)
+	}
+}
+
+func TestIntegrationBrokenDependent(t *testing.T) {
+	out, err := verifyForReal(t.Context(), t, nil, diffTo(t, "[0-9]{5}-?", "[0-9]{5}-"), "-tags", "broken")
+	var r verify.Result
+	if json.Unmarshal([]byte(out), &r) != nil || !errors.Is(err, errRejected) || r.Reason != verify.ReasonBaselineUnreliable || !strings.Contains(r.Detail, "TestBroken") {
+		t.Fatalf("%v: %s", err, out)
 	}
 }

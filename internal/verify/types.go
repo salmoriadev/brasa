@@ -105,8 +105,16 @@ type Environment struct {
 	MemoryMB  int64   `json:"memory_mb"`
 }
 
+// TestPackages records the common go test arguments and the rest of ./...
+type TestPackages struct {
+	Tested        []string `json:"tested"`
+	Excluded      []string `json:"excluded"`
+	ExcludedCount int      `json:"excluded_count"`
+}
+
 // Result is the verdict of the gate.
 type Result struct {
+	Packages    *TestPackages    `json:"test_packages,omitempty"`
 	Accepted    bool             `json:"accepted"`
 	Reason      Reason           `json:"reason"`
 	Detail      string           `json:"detail,omitempty"`
