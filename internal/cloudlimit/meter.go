@@ -18,13 +18,14 @@ import (
 type Meter struct {
 	path    string
 	cleanup bool
+	opened  time.Time
 	limits  cloudlab.Limits
 }
 
 type ledger struct {
-	Version       int
-	Work, Cleanup time.Time
-	Usage         []cloudlab.Usage
+	Version int
+	Work    time.Time
+	Usage   []cloudlab.Usage
 }
 
 // Open uses the OS account's home, independent of the working directory,
@@ -44,7 +45,7 @@ func Open(t cloudlab.Target, cleanup bool) (*Meter, error) {
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return nil, err
 	}
-	m := &Meter{path: filepath.Join(dir, t.Run), cleanup: cleanup, limits: cloudlab.Budget(cleanup)}
+	m := &Meter{path: filepath.Join(dir, t.Run), cleanup: cleanup, opened: time.Now(), limits: cloudlab.Budget(cleanup)}
 	_, err = m.Usage()
 	return m, err
 }
@@ -105,7 +106,7 @@ func (m *Meter) reserve(u cloudlab.Usage) (time.Time, error) {
 		start := &l.Work
 		maxNano := int64(cloudlab.MaxUSD * 900_000_000)
 		if m.cleanup {
-			start = &l.Cleanup
+			start = &m.opened
 			maxNano = cloudlab.MaxUSD * 100_000_000
 		}
 		now := time.Now()

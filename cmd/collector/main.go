@@ -21,7 +21,9 @@ import (
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/rest"
 
+	"github.com/salmoriadev/brasa/internal/cloudlab"
 	"github.com/salmoriadev/brasa/internal/collect"
+	"github.com/salmoriadev/brasa/internal/store/aws"
 )
 
 const (
@@ -41,7 +43,7 @@ func main() {
 }
 
 type config struct {
-	moto           string
+	target         cloudlab.Target
 	schedule       collect.Schedule
 	limits         collect.FetchLimits
 	namespaces     []string
@@ -63,7 +65,7 @@ func parse(args []string, getenv func(string) string, stderr io.Writer) (config,
 	flags.IntVar(&c.schedule.Concurrency, "concurrency", c.schedule.Concurrency, "services collected at the same time")
 	flags.DurationVar(&c.limits.CPUDuration, "cpu-duration", c.limits.CPUDuration, "length of a CPU profile, in whole seconds")
 	flags.StringVar(&c.leaseName, "lease", "brasa-collector", "name of the Lease used to elect the leader")
-	flags.StringVar(&c.moto, "moto-endpoint", "", "local S3 and SQS emulator (http://IP:port)")
+	aws.StorageFlags(flags, &c.target)
 	flags.StringVar(&c.testStorage, "test-storage", "", "`directory` for the profiles, for tests only: the messages stay in this process and are lost with it")
 	kubelet := collect.DefaultKubeletOptions()
 	measure := flags.Bool("kubelet-metrics", false, "measure how much the CPU limits hold back the services, which needs \"get\" on \"nodes/metrics\"")
@@ -71,6 +73,9 @@ func parse(args []string, getenv func(string) string, stderr io.Writer) (config,
 	flags.BoolVar(&kubelet.InsecureSkipVerify, "kubelet-insecure-tls", false, "accept any certificate from a kubelet: whoever answers at the address of a node gets the token of the collector and can invent the metrics")
 	namespaces := flags.String("namespaces", "", "namespaces to search, separated by commas (default all)")
 	if err := flags.Parse(args); err != nil {
+		return config{}, err
+	}
+	if err := aws.ValidateFlags(flags, c.target); err != nil {
 		return config{}, err
 	}
 	if *namespaces != "" {
@@ -87,7 +92,9 @@ func parse(args []string, getenv func(string) string, stderr io.Writer) (config,
 
 	invalidName := func(name string) bool { return len(validation.IsDNS1123Label(name)) > 0 }
 	switch {
-	case c.testStorage != "" && c.moto != "":
+	case c.target.Run == "" && c.target.Dynamo != "":
+		return config{}, errors.New("-dynamodb-endpoint requires -run")
+	case c.testStorage != "" && c.target.Moto != "":
 		return config{}, errors.New("-moto-endpoint cannot be combined with -test-storage")
 	case flags.NArg() > 0:
 		return config{}, fmt.Errorf("unexpected argument %q", flags.Arg(0))

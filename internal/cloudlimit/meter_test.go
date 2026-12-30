@@ -232,3 +232,26 @@ func TestTransportAndLedgerErrors(t *testing.T) {
 		t.Fatal("lost settlement error")
 	}
 }
+
+// A cleanup that failed must be able to run again the next day. Only its time
+// starts again: the requests of the run still add up.
+func TestCleanupCanBeRepeatedLater(t *testing.T) {
+	path := testMeter(t).path
+	next := fake(func(*http.Request) (*http.Response, error) { return ok(""), nil })
+	limits := cloudlab.Budget(true)
+	limits.Requests["S3"] = 2
+	cleanup := func(opened time.Time) error {
+		return attempt(t.Context(), &Meter{path: path, cleanup: true, opened: opened, limits: limits}, next, "DeleteObject")
+	}
+	if err := cleanup(time.Now().Add(-time.Hour)); err == nil || !strings.Contains(err.Error(), "time limit") {
+		t.Fatal("a cleanup cannot run forever", err)
+	}
+	for range 2 {
+		if err := cleanup(time.Now()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := cleanup(time.Now()); err == nil || !strings.Contains(err.Error(), "request limit") {
+		t.Fatal("the requests of all cleanups must add up", err)
+	}
+}

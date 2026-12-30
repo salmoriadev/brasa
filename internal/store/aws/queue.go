@@ -74,13 +74,20 @@ func (q *queue) Receive(ctx context.Context, visibility time.Duration) (store.De
 		return d, err
 	}
 	for {
-		// Short polls bound the conservative local deadline by the start of the request.
+		// Avoid orphaned long polls when the caller only wants a quick peek.
+		wait := int32(20)
+		if end, ok := ctx.Deadline(); ok && time.Until(end) < time.Second {
+			wait = 0
+		}
 		until := time.Now().Add(visibility)
-		out, err := q.client.ReceiveMessage(ctx, &sqs.ReceiveMessageInput{QueueUrl: q.url, VisibilityTimeout: v, MaxNumberOfMessages: 1, MessageSystemAttributeNames: []types.MessageSystemAttributeName{types.MessageSystemAttributeNameApproximateReceiveCount}})
+		out, err := q.client.ReceiveMessage(ctx, &sqs.ReceiveMessageInput{QueueUrl: q.url, WaitTimeSeconds: wait, VisibilityTimeout: v, MaxNumberOfMessages: 1, MessageSystemAttributeNames: []types.MessageSystemAttributeName{types.MessageSystemAttributeNameApproximateReceiveCount}})
 		if err != nil {
 			return d, err
 		}
 		if len(out.Messages) == 0 {
+			if wait > 0 {
+				continue
+			}
 			select {
 			case <-ctx.Done():
 				return d, ctx.Err()
@@ -97,6 +104,21 @@ func (q *queue) Receive(ctx context.Context, visibility time.Duration) (store.De
 			return d, err
 		}
 		d.Receipt = aws.ToString(m.ReceiptHandle)
+		// SQS does not tell us when during the poll visibility started.
+		// Renew slow deliveries before handing them to a worker. Anchor both
+		// deadlines before sending, never at the time we got the response.
+		if time.Until(until) < visibility/2 {
+			until = time.Now().Add(visibility)
+			_, err = q.client.ChangeMessageVisibility(ctx, &sqs.ChangeMessageVisibilityInput{
+				QueueUrl: q.url, ReceiptHandle: &d.Receipt, VisibilityTimeout: v,
+			})
+			if err != nil {
+				return store.Delivery{}, leaseError(err)
+			}
+			if !time.Now().Before(until) {
+				return store.Delivery{}, store.ErrLeaseLost
+			}
+		}
 		q.mu.Lock()
 		now := time.Now()
 		for receipt, expiry := range q.expires {
