@@ -3,8 +3,10 @@ package aws
 import (
 	"crypto/rand"
 	"encoding/hex"
+	"encoding/json"
 	"io"
 	"net/http"
+	"net/http/httptest"
 	"slices"
 	"strings"
 	"testing"
@@ -30,6 +32,7 @@ func TestConnectGuards(t *testing.T) {
 	t.Setenv("AWS_REGION", "us-west-2")
 	t.Setenv("AWS_PROFILE", "")
 	var calls []string
+	owner := target.Run
 	fake := transportFunc(func(r *http.Request) (*http.Response, error) {
 		op := middleware.GetOperationName(r.Context())
 		calls = append(calls, op)
@@ -39,14 +42,21 @@ func TestConnectGuards(t *testing.T) {
 			body = "<GetCallerIdentityResponse><GetCallerIdentityResult><Account>123456789012</Account></GetCallerIdentityResult></GetCallerIdentityResponse>"
 		case "GetAccountPlanState":
 			body = `{"accountId":"123456789012","accountPlanExpirationDate":"2099-01-01T00:00:00Z","accountPlanRemainingCredits":{"amount":1,"unit":"USD"},"accountPlanStatus":"ACTIVE","accountPlanType":"FREE"}`
-		case "HeadBucket":
+		case "GetBucketTagging":
+			body = "<Tagging><TagSet><Tag><Key>brasa-run</Key><Value>" + owner + "</Value></Tag></TagSet></Tagging>"
 			if r.Header.Get("x-amz-expected-bucket-owner") != target.Account {
 				t.Fatal("missing bucket owner")
 			}
 		case "GetQueueUrl":
-			body = `{"QueueUrl":"https://sqs.us-east-1.amazonaws.com/123456789012/q"}`
-		case "DescribeTable":
-			body = "{}"
+			var q struct{ QueueName string }
+			if err := json.NewDecoder(r.Body).Decode(&q); err != nil {
+				t.Fatal(err)
+			}
+			body = `{"QueueUrl":"https://sqs.us-east-1.amazonaws.com/123456789012/` + q.QueueName + `"}`
+		case "ListQueueTags":
+			body = `{"Tags":{"brasa-run":"` + owner + `"}}`
+		case "ListTagsOfResource":
+			body = `{"Tags":[{"Key":"brasa-run","Value":"` + owner + `"}]}`
 		default:
 			t.Fatal("unexpected operation", op)
 		}
@@ -59,14 +69,28 @@ func TestConnectGuards(t *testing.T) {
 	if _, _, _, err = s.Open(t.Context()); err != nil {
 		t.Fatal(err, calls)
 	}
-	if !slices.Equal(calls, []string{"GetCallerIdentity", "GetAccountPlanState", "HeadBucket", "DescribeTable", "GetQueueUrl", "GetQueueUrl"}) {
+	if !slices.Equal(calls, []string{"GetCallerIdentity", "GetAccountPlanState", "GetBucketTagging", "ListTagsOfResource", "GetQueueUrl", "ListQueueTags", "GetQueueUrl", "ListQueueTags"}) {
 		t.Fatal(calls)
 	}
 	rows, err := s.Meter.Usage()
-	if err != nil || len(rows) != 5 {
+	if err != nil || len(rows) != 6 {
 		t.Fatal("missing metered operations", rows, err)
 	}
 	calls = nil
+	owner = "another-run"
+	if _, _, _, err = s.Open(t.Context()); err == nil || !slices.Equal(calls, []string{"GetBucketTagging"}) {
+		t.Fatal("wrong bucket tag", calls)
+	}
+	calls = nil
+	redirect := transportFunc(func(r *http.Request) (*http.Response, error) {
+		if r.URL.Host != "sts.us-east-1.amazonaws.com" {
+			t.Fatal("followed redirect")
+		}
+		return &http.Response{StatusCode: http.StatusTemporaryRedirect, Request: r, Header: http.Header{"Location": []string{"https://example.invalid/"}}, Body: http.NoBody}, nil
+	})
+	if _, err = connect(t.Context(), target, false, redirect); err == nil {
+		t.Fatal("accepted STS redirect")
+	}
 	target.Account = "000000000000"
 	if _, err = connect(t.Context(), target, false, fake); err == nil || !slices.Equal(calls, []string{"GetCallerIdentity"}) {
 		t.Fatal("account mismatch", calls)
@@ -85,5 +109,37 @@ func TestConnectGuards(t *testing.T) {
 	t.Setenv("AWS_SESSION_TOKEN", "")
 	if _, err = connect(t.Context(), target, false, fake); err == nil || len(calls) != 0 {
 		t.Fatal("missing session token", calls)
+	}
+}
+
+func TestLabEmulatorsMetered(t *testing.T) {
+	t.Setenv("AWS_ACCESS_KEY_ID", "ambient")
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !strings.Contains(r.Header.Get("Authorization"), "Credential=fake/") {
+			t.Error("expected emulator identity")
+		}
+		switch r.Header.Get("X-Amz-Target") {
+		case "AmazonSQS.GetQueueUrl":
+			_, _ = io.WriteString(w, `{"QueueUrl":"http://127.0.0.1:1234/q"}`)
+		case "DynamoDB_20120810.DescribeTable":
+			_, _ = io.WriteString(w, "{}")
+		default:
+			if r.Method != "HEAD" {
+				t.Error("unexpected resource operation")
+			}
+		}
+	}))
+	defer server.Close()
+	target := cloudlab.Target{Run: labTarget(t).Run, Moto: server.URL, Dynamo: server.URL}
+	s, err := Connect(t.Context(), target, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, _, err = s.Open(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	rows, err := s.Meter.Usage()
+	if err != nil || len(rows) != 3 {
+		t.Fatal("missing emulator operation", rows, err)
 	}
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -12,6 +13,7 @@ import (
 	sdkconfig "github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/dynamodb"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
+	s3types "github.com/aws/aws-sdk-go-v2/service/s3/types"
 	"github.com/aws/aws-sdk-go-v2/service/sqs"
 
 	"github.com/salmoriadev/brasa/internal/cloudlab"
@@ -90,7 +92,11 @@ func connect(ctx context.Context, t cloudlab.Target, cleanup bool, transport htt
 			return nil, err
 		}
 		client := pinned{&http.Client{Timeout: 30 * time.Second, Transport: transport, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
-		cfg, err = cloudlab.Verify(ctx, aws.Config{Region: t.Region, Credentials: provider, HTTPClient: meter.Wrap(client)}, t)
+		cfg, err = cloudlab.Verify(ctx, aws.Config{
+			Region: t.Region, Credentials: provider, HTTPClient: meter.Wrap(client),
+			// Otherwise DynamoDB switches hosts for requests containing a table ARN.
+			AccountIDEndpointMode: aws.AccountIDEndpointModeDisabled,
+		}, t)
 		if err != nil {
 			return nil, err
 		}
@@ -113,15 +119,19 @@ func connect(ctx context.Context, t cloudlab.Target, cleanup bool, transport htt
 // Open looks up existing resources only. Provisioning belongs to awslab.
 func (s *Session) Open(ctx context.Context) (store.Profiles, store.Queue, store.Findings, error) {
 	name := s.target.Name()
-	head := &s3.HeadBucketInput{Bucket: &name}
+	p := &profiles{client: s.S3, bucket: name}
 	if s.target.Live {
-		head.ExpectedBucketOwner = &s.target.Account
-	}
-	if _, err := s.S3.HeadBucket(ctx, head); err != nil {
-		return nil, nil, nil, err
-	}
-	if _, err := s.Dynamo.DescribeTable(ctx, &dynamodb.DescribeTableInput{TableName: &name}); err != nil {
-		return nil, nil, nil, err
+		p.owner = &s.target.Account
+		if err := s.checkOwners(ctx); err != nil {
+			return nil, nil, nil, err
+		}
+	} else {
+		if _, err := s.S3.HeadBucket(ctx, &s3.HeadBucketInput{Bucket: &name}); err != nil {
+			return nil, nil, nil, err
+		}
+		if _, err := s.Dynamo.DescribeTable(ctx, &dynamodb.DescribeTableInput{TableName: &name}); err != nil {
+			return nil, nil, nil, err
+		}
 	}
 	main, err := s.queueURL(ctx, name)
 	if err != nil {
@@ -132,7 +142,7 @@ func (s *Session) Open(ctx context.Context) (store.Profiles, store.Queue, store.
 		return nil, nil, nil, err
 	}
 	q := &queue{client: s.SQS, url: main, dead: dead, expires: make(map[string]time.Time)}
-	return &profiles{s.S3, name}, q, dynamo.NewFindings(s.Dynamo, name, time.Now), nil
+	return p, q, dynamo.NewFindings(s.Dynamo, name, time.Now), nil
 }
 
 func (s *Session) queueURL(ctx context.Context, name string) (*string, error) {
@@ -143,5 +153,42 @@ func (s *Session) queueURL(ctx context.Context, name string) (*string, error) {
 	if aws.ToString(out.QueueUrl) == "" {
 		return nil, errors.New("missing queue URL")
 	}
+	if s.target.Live {
+		if *out.QueueUrl != "https://sqs."+s.target.Region+".amazonaws.com/"+s.target.Account+"/"+name {
+			return nil, errors.New("unexpected queue URL")
+		}
+		tags, err := s.SQS.ListQueueTags(ctx, &sqs.ListQueueTagsInput{QueueUrl: out.QueueUrl})
+		if err != nil {
+			return nil, err
+		}
+		if tags.Tags[cloudlab.Tag] != s.target.Run {
+			return nil, errors.New("queue run tag mismatch")
+		}
+	}
 	return out.QueueUrl, nil
+}
+
+// Reading the tags also confirms that the bucket and table already exist.
+func (s *Session) checkOwners(ctx context.Context) error {
+	t := s.target
+	bucket, err := s.S3.GetBucketTagging(ctx, &s3.GetBucketTaggingInput{Bucket: new(t.Name()), ExpectedBucketOwner: &t.Account})
+	if err != nil {
+		return err
+	}
+	if !slices.ContainsFunc(bucket.TagSet, func(tag s3types.Tag) bool {
+		return aws.ToString(tag.Key) == cloudlab.Tag && aws.ToString(tag.Value) == t.Run
+	}) {
+		return errors.New("bucket run tag mismatch")
+	}
+	arn := "arn:aws:dynamodb:" + t.Region + ":" + t.Account + ":table/" + t.Name()
+	table, err := s.Dynamo.ListTagsOfResource(ctx, &dynamodb.ListTagsOfResourceInput{ResourceArn: &arn})
+	if err != nil {
+		return err
+	}
+	for _, tag := range table.Tags {
+		if aws.ToString(tag.Key) == cloudlab.Tag && aws.ToString(tag.Value) == t.Run {
+			return nil
+		}
+	}
+	return errors.New("table run tag mismatch")
 }
