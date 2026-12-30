@@ -73,6 +73,7 @@
 | 67 | O nome é Brasa | Em 29/12/2026, uma busca no GitHub, npm, PyPI, crates.io, Homebrew e na web não achou outro Brasa que analise desempenho de código. O nome não é exclusivo: a [brasa.ai](https://github.com/brasa-ai) tem ferramentas em Go. O registro de marcas não foi consultado |
 | 68 | A compilação guarda os arquivos temporários no disco do espaço de trabalho, e `-memory` aumenta a memória dos contêineres | Em 30/12/2026 a trava não conseguiu compilar o Thanos: o espaço temporário padrão, de 1 GB na memória, acabou. Compilar não executa código do módulo. Isolamento, testes exigidos e critério de ganho não mudam |
 | 69 | `-tags` passa as etiquetas de compilação do projeto para as duas versões, e o resultado e o PR mostram quais foram | O Thanos só é testado com `slicelabels`; sem ela, a versão original falha. A opção é de quem roda a trava, nunca do patch |
+| 70 | Com ganho claro e válido no alvo, dobrar o limite de ruído dos demais tempos e dividir o alfa de piora pelo número deles. Sempre vetar mediana fora do alvo pelo menos 5% mais lenta e mostrar incertezas. Substitui em parte 20, 21 e 27 | [Simulação](results/2026-12-30-noise-rule/): 3 aprovações falsas em 16.000 nas duas regras, 8.046 ganhos detectados contra 5.754. Nenhuma piora de 20% passou em 12.000, mas passaram 731 de 5% contra 28. Não garante o mesmo risco em dados reais |
 
 ## Em aberto
 
