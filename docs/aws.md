@@ -128,6 +128,7 @@ substitua a linha do piloto por:
 go run ./cmd/awslab destroy -aws -account ACCOUNT_ID -region us-east-1 -run RUN_ID
 ```
 
-Se a conta, plano, saldo ou propriedade não puderem ser provados, ou a
-reserva de limpeza acabar, pare e confira no console os nomes e etiquetas
+A limpeza pode ser repetida em outro dia e não depende do plano nem do saldo.
+Se a conta ou a propriedade não puderem ser provadas, ou os pedidos reservados
+para a limpeza acabarem, pare e confira no console os nomes e etiquetas
 antes de remover manualmente qualquer sobra. Não faça upgrade.
