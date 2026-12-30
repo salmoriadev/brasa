@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/salmoriadev/brasa/internal/analyze"
+	"github.com/salmoriadev/brasa/internal/cloudlab"
 	"github.com/salmoriadev/brasa/internal/collect"
 	"github.com/salmoriadev/brasa/internal/finding"
 	"github.com/salmoriadev/brasa/internal/fleet"
@@ -31,6 +32,8 @@ const maxAttempts = 5
 const maxRecords = 1_000_000
 
 type config struct {
+	target       cloudlab.Target
+	crashes      bool
 	root         string // of the repository
 	storage      string // directory of the profiles
 	moto, dynamo string // disposable endpoints, empty for the original storage
@@ -196,6 +199,17 @@ func serviceName(service int) string { return "simulated-" + padded(service) }
 
 // openStorage changes only the stores under the counter and interruption hooks.
 func (c config) openStorage(ctx context.Context) (analyze.Storage, func() error, error) {
+	if c.target.Run != "" {
+		session, err := aws.Connect(ctx, c.target, false)
+		if err != nil {
+			return analyze.Storage{}, nil, err
+		}
+		p, q, f, err := session.Open(ctx)
+		if err != nil {
+			return analyze.Storage{}, nil, err
+		}
+		return analyze.Storage{Profiles: p, Queue: q, Findings: f}, func() error { return nil }, nil
+	}
 	if c.moto != "" || c.dynamo != "" {
 		p, q, err := aws.Open(ctx, c.moto)
 		if err != nil {
@@ -280,6 +294,13 @@ func simulate(ctx context.Context, c config) (r report, count *counter, err erro
 		plan.every = int64(max(c.services*c.rounds/(c.workerStops+1), 1))
 	}
 
+	if c.crashes {
+		if err := crashRound(ctx, c, fleetServices); err != nil {
+			return report{}, nil, err
+		}
+		r.Killed = true
+		plan.count(afterRecord)
+	}
 	workCtx, stopWorkers := context.WithCancel(ctx)
 	defer stopWorkers()
 	var workers sync.WaitGroup
@@ -333,6 +354,9 @@ func simulate(ctx context.Context, c config) (r report, count *counter, err erro
 	}
 	r.Collecting = time.Since(start)
 	r.CollectorStops = collectors - 1
+	if c.crashes {
+		r.CollectorStops++
+	}
 
 	for {
 		dead, err := storage.Queue.DeadLetters(ctx, maxRecords)
@@ -347,7 +371,11 @@ func simulate(ctx context.Context, c config) (r report, count *counter, err erro
 			r.TimedOut = true
 			break
 		}
-		wait(ctx, 20*time.Millisecond)
+		pause := 20 * time.Millisecond
+		if c.target.Run != "" {
+			pause = time.Second
+		}
+		wait(ctx, pause)
 	}
 	r.Total = time.Since(start)
 	stopWorkers()
