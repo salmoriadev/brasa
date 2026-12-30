@@ -1,4 +1,4 @@
-// Package aws connects the local cluster to emulators only.
+// Package aws connects storage to local emulators or an explicitly verified lab.
 package aws
 
 import (
