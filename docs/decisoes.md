@@ -69,6 +69,7 @@
 | 63 | `concat-loop` mantém 2% e exige que a atribuição no laço reutilize o texto do destino, inclusive em campo ou valor de mapa | Antes, a regra acusou as três coletas de [chaves independentes](results/2026-12-29-stock-total/). O custo da concatenação por si só não mostra que o texto cresce |
 | 64 | Moto 5.2.7 para S3 e SQS, DynamoDB Local para achados. SDK Go com credenciais falsas e destino HTTP fixo em IP privado ou de loopback, com porta explícita | Um [servidor Moto](https://docs.getmoto.org/en/latest/docs/server_mode.html) cobre os dois protocolos. O cliente recusa outro destino mesmo se o SDK mudar a URL. Substitui a limitação da decisão 50 |
 | 65 | Quem publica o PR confere também o ruído, com a mesma função e o limite padrão da trava. Subteste que a segunda execução ignorou tem nome estável e não pode sumir. Perfil com mais de 1.048.576 frames somados é recusado | Comentários de revisão dos PRs 28, 26 e 20, reproduzidos com testes. Um perfil de 165 bytes fazia o analisador alocar 1,3 GB. O maior perfil guardado no repositório tem 15.478 frames |
+| 66 | Licença Apache-2.0 | Permite uso amplo e inclui concessão de patentes. Todas as dependências, diretas e indiretas, têm licenças permissivas: Apache-2.0, MIT, BSD e ISC |
 
 ## Em aberto
 
@@ -76,7 +77,6 @@
 |---|---|---|
 | Por que o benchmark do `invoice-export` varia tanto | Investigar o coletor de lixo. Até lá, ganho pequeno nesse serviço é recusado | Etapa 6 |
 | Nome definitivo | Manter Brasa, após checar conflitos | Etapa 3 |
-| Licença | Apache-2.0 | Publicação |
 | Dois programas do mesmo módulo com `main.handler` têm a mesma impressão digital | Incluir a pasta do pacote principal | Etapa 6 |
 | Um serviço corrigido continua no relatório, com a data em que o achado foi visto, porque uma coleta sem achado não deixa rastro | Guardar a última coleta de cada serviço | Issue 16 |
 | Cinco tentativas toleram uma queda do armazenamento de cerca de 7,5 minutos; depois, mensagens boas vão para as mortas | Mais tentativas e um comando para reenviar as mortas | Issue 16 |
