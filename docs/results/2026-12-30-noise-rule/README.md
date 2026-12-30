@@ -28,3 +28,25 @@ It cannot establish how often this happens in real packages.
 Run from the repository root with the heavy-work lock held:
 
     BRASA_NOISE=1 go test -count=1 -v -run '^TestNoiseRule$' ./internal/verify/bench
+
+## Thanos replay after selection
+
+This reuses saved samples and coverage labels. It recomputes comparisons
+from samples without running Thanos or the gate. **No patch was approved.**
+The original tests failed before the change.
+
+| Comparison | Attempt | Off-target slowdowns at raw p < 0.05 | A ignoring noise | C benchmark only | Uncertain off-target times |
+|---|---:|---:|---|---|---:|
+| Handler settings | 1 | 6 | trade-off | pass | 32/70 |
+| | 2 | 4 | trade-off | pass | 50/70 |
+| Handler settings, idle | 1 | 9 | trade-off | trade-off | 21/70 |
+| | 2 | 11 | trade-off | trade-off | 34/70 |
+| Project benchmarks | 1 | 7 | trade-off | noisy | 16/16 |
+| | 2 | 4 | trade-off | noisy | 16/16 |
+
+C would stop after attempt 1 in both handler comparisons. Attempt 2 is
+shown only because it was recorded under A. On the idle Mac, one off-target
+time was 1.09% slower in attempt 1 with p about 0.000043, below 0.05/70.
+In the project comparison, C would retry once and still refuse for noise.
+
+    BRASA_REPLAY="$PWD/docs/results/2026-12-30-thanos/raw" go test -count=1 -v -run '^TestReplay$' ./internal/verify/bench

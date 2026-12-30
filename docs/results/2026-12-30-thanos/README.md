@@ -47,6 +47,10 @@ when there is noise. **All of these comparisons were refused with `benchmark_noi
 
 With the handler settings, allocated bytes fell by about 74% and 44%. Some benchmarks
 that do not reach the code were 0.5% to 2.2% slower, and none that reaches it was.
+Even without the noise veto, significant off-target slowdowns would have
+blocked all six attempts under the original rule. A later [replay](../2026-12-30-noise-rule/)
+shows the effect of the new rule on the saved samples. It does not approve the patch.
+
 Light work ran on the Mac during the first and the last comparison. The repetition
 was decided before it ran, and no other was made.
 
@@ -77,7 +81,7 @@ They were discarded.
 - It refuses a patch because of tests that cannot run and do not touch the change.
   Open.
 - One noisy benchmark among 72 refuses the patch, even when it does not reach the
-  changed code. Open. The limit was not changed to accept this case.
+  changed code. The later rule was chosen by simulation before replaying this case.
 
 ## Files
 
