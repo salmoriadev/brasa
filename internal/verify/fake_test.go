@@ -248,7 +248,7 @@ func TestPackageUnion(t *testing.T) {
 }
 
 func TestUncertainDependenciesRunEverything(t *testing.T) {
-	for _, field := range []string{`"CgoFiles":["native.go"]`, `"TestEmbedFiles":["p/p.go"]`, `"XTestEmbedFiles":["p/p.go"]`, `"EmbedFiles":["p/p.go"]`, `"GoFiles":["other.go"]`} {
+	for _, field := range []string{`"CgoFiles":["native.go"],"Imports":["C"]`, `"TestEmbedFiles":["p/p.go"]`, `"XTestEmbedFiles":["p/p.go"]`, `"EmbedFiles":["p/p.go"]`, `"GoFiles":["other.go"]`} {
 		graph := fakeList + `{"Dir":"/src","ImportPath":"q","Match":["./..."],` + field + "}"
 		if strings.HasPrefix(field, `"GoFiles"`) {
 			graph = strings.Replace(graph, `"p.go"`, `"ignored.go"`, 1)
@@ -257,5 +257,14 @@ func TestUncertainDependenciesRunEverything(t *testing.T) {
 		if err != nil || !got["p"] || !got["q"] {
 			t.Errorf("%s: %v %v", field, got, err)
 		}
+	}
+}
+
+func TestMissingPackageResult(t *testing.T) {
+	f := newFake(t)
+	f.answer("test patched", Execution{Stdout: events("run TestA", "pass TestA", "run TestB", "run TestB/x", "pass TestB/x", "pass TestB")})
+	r, err := f.pipeline().Verify(t.Context(), testSource(), testPatch())
+	if err != nil || r.Reason != ReasonTestsMissing || !strings.Contains(r.Detail, "package p") {
+		t.Errorf("%v %v", r, err)
 	}
 }

@@ -29,7 +29,8 @@ type listedPackage struct {
 func affected(data []byte, changed map[string][]int) (map[string]bool, error) {
 	dec := json.NewDecoder(bytes.NewReader(data))
 	packages := map[string]bool{}
-	depends := map[string]bool{}
+	// "C" is a pseudo-package and has no go list record of its own.
+	depends := map[string]bool{"C": false}
 	tests := map[string]bool{}
 	found := map[string]bool{}
 	all := len(changed) == 0

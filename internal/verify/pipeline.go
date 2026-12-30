@@ -374,7 +374,7 @@ func (g *gate) originalTests(ctx context.Context) (testRun, error) {
 	if err != nil {
 		return testRun{}, err
 	}
-	run, err := readTests(exec)
+	run, err := readTests(exec, g.result.Packages.Tested...)
 	return run, baseline(err)
 }
 
@@ -387,7 +387,7 @@ func (g *gate) test(ctx context.Context) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	run, err := readTests(exec)
+	run, err := readTests(exec, g.result.Packages.Tested...)
 	if err != nil {
 		return "", err
 	}
