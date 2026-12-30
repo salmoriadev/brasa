@@ -108,7 +108,7 @@ func (t *Tester) test(ctx context.Context, ws verify.Workspace, changed map[stri
 
 	timeout := map[string]time.Duration{}
 	for i, pkg := range b.packages {
-		took, err := t.baseline(ctx, b, i, pkg)
+		took, err := t.baseline(ctx, b, i, pkg, deadline)
 		if err != nil {
 			return none, err
 		}
@@ -162,17 +162,26 @@ func (t *Tester) test(ctx context.Context, ws verify.Workspace, changed map[stri
 	return report, nil
 }
 
-// baseline runs the tests without mutation and returns how long they took.
-func (t *Tester) baseline(ctx context.Context, b *build, index int, pkg string) (time.Duration, error) {
+// baseline runs the tests without mutation, until deadline at most, and returns
+// how long they took.
+func (t *Tester) baseline(ctx context.Context, b *build, index int, pkg string, deadline time.Time) (time.Duration, error) {
 	switch b.state[index] {
 	case failed:
 		return 0, unavailable(fmt.Sprintf("package %s has no tests or does not compile without mutation", pkg))
 	case unknown:
 		return 0, unavailable(fmt.Sprintf("compiling package %s took more than %s", pkg, t.cfg.TotalTimeout/2))
 	}
-	exec, err := b.run(ctx, index, pkg, t.cfg.MaxTimeout)
+	late := unavailable(fmt.Sprintf("the tests of package %s without mutation did not end within the total time of %s", pkg, t.cfg.TotalTimeout))
+	left := time.Until(deadline)
+	if left <= 0 {
+		return 0, late
+	}
+	exec, err := b.run(ctx, index, pkg, min(left, t.cfg.MaxTimeout))
 	if err != nil {
 		return 0, err
+	}
+	if exec.TimedOut && left < t.cfg.MaxTimeout {
+		return 0, late
 	}
 	if !passed(exec) {
 		return 0, unavailable(fmt.Sprintf("the tests of package %s fail without mutation (exit %d, timed out %t, out of memory %t)",

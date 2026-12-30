@@ -116,6 +116,9 @@ func provenGain(comparisons []verify.Comparison) error {
 	if !gain {
 		return errors.New("no benchmark of the function has a proven gain in time")
 	}
+	if found := verify.Noisy(comparisons, limits.MaxNoise, limits.ClearGain); len(found) > 0 {
+		return fmt.Errorf("too much noise in %.200q", found[0])
+	}
 	return nil
 }
 
