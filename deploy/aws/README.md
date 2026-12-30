@@ -16,8 +16,9 @@ go run ./cmd/awslab destroy "${args[@]}" -usage "usage-$run.json"
 Local check validates configuration only. The optional usage file must be new.
 It includes the run ID, cumulative usage across processes and both budgets,
 and the rounded estimate in USD. A repeated destroy needs a different output
-path or no file. A standalone list uses the work budget. Only destroy and
-its final verification use the cleanup reserve. Keep the same run ID even if creation failed.
+path or no file. Only list and destroy use the cleanup reserve. They check the
+account and the run, but not the plan or the credits, so they still work after
+the time for the work or the credits run out. Keep the same run ID even if creation failed.
 
 ## Ownership and cleanup
 
@@ -41,8 +42,8 @@ and deletion are separate calls. The account must be dedicated to the lab.
 - An unverified owner, a failed final lookup or remaining resources require
   inspection. Check permissions, session validity, plan, and the cleanup
   allowance before retrying. Never retag an unknown resource to force deletion.
-  If credentials or eligibility cannot be verified, the CLI stops even during
-  cleanup. The account owner must then check the resources in the console.
+  If the credentials or the account cannot be verified, the CLI stops even
+  during cleanup. The account owner must then check the resources in the console.
 
 Moto 5.2.7 ignored create-time bucket tags in the local smoke test. The local
 path sets them immediately after creation. A crash in that gap leaves an

@@ -96,7 +96,7 @@ func connect(ctx context.Context, t cloudlab.Target, cleanup bool, transport htt
 			Region: t.Region, Credentials: provider, HTTPClient: meter.Wrap(client),
 			// Otherwise DynamoDB switches hosts for requests containing a table ARN.
 			AccountIDEndpointMode: aws.AccountIDEndpointModeDisabled,
-		}, t)
+		}, t, cleanup)
 		if err != nil {
 			return nil, err
 		}

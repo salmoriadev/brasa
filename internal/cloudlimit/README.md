@@ -8,8 +8,9 @@ A process crash leaves a valid reservation. Power loss, disk failure, hostile
 local users, clock changes and splitting a run across hosts are outside this
 model. No credentials, bodies, URLs or account IDs go in the ledger.
 
-The first attempted request starts a shared wall clock for that budget.
-Cleanup has its own clock, request and byte limits, and $0.10 of the $1
+The first attempted request of the work starts a wall clock shared by the run.
+Cleanup has a clock for each command, so a failed one can be repeated the next
+day. It has its own request and byte limits, shared by the whole run, and $0.10 of the $1
 estimate. The workload gets $0.90. Both enforce [Budget](../cloudlab/lab.go)
 and the estimate before transport. No billing alert is involved. Cleanup
 is finite too. If it fails or runs out, verify and remove remaining resources
