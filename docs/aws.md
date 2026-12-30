@@ -58,3 +58,76 @@ Isso pode interromper a limpeza. O laboratório usa o Mac. Não comprovamos
 acesso ao CloudShell pelo plano Free, compatibilidade com o ambiente de
 compilação ou tempos de dentro da região. O tempo por pedido inclui rede,
 espera do servidor e atendimento. Ele não isola o tempo da internet.
+
+## Rodar e conferir
+
+Na raiz do Brasa, com Python 3, Go e as imagens locais já disponíveis,
+use um diretório de saída novo. Estes comandos usam só emuladores.
+
+```sh
+scripts/aws-pilot.sh 10 .tmp/local-10
+scripts/aws-pilot.sh 1000 .tmp/local-1000
+```
+
+O script confere o destino, cria os recursos, executa a carga, apaga e
+confere os quatro nomes de novo. Nos emuladores o coletor e um worker
+rodam em processos filhos na primeira rodada parcial. O simulador mata
+o coletor após metade dos envios e mata o worker entre gravar e confirmar.
+Depois retoma no processo principal com as interrupções habituais.
+
+Leia `report.txt` para perdas, duplicatas e tempos do sistema. Veja em
+`latency.csv` a média por serviço até os cabeçalhos ou erro, incluindo
+a espera longa do SQS. Os pedidos se sobrepõem. Não subtraia essa média
+do tempo do sistema. Veja em `usage.json` as tentativas, bytes, tempos
+em nanossegundos e a [estimativa](../internal/cloudlimit/README.md).
+O relatório de memória cobre apenas o processo principal.
+
+### Somente depois de autorização para a fase real
+
+Use um identificador diferente para cada execução, gerado com
+`python3 -c 'import secrets; print(secrets.token_hex(8))'`. Substitua
+RUN_ID e ACCOUNT_ID na [política](../deploy/aws/policy.json) pelos
+valores exatos. Restrinja o usuário IAM a essa execução e ao login.
+Use sempre o mesmo Mac e usuário. Não altere o relógio ou os arquivos
+de contagem em `~/.brasa/runs`. A estimativa tem teto de US$ 1, incluindo
+US$ 0,10 reservados à limpeza. A cobrança zero depende do plano Free.
+
+Depois do login, numa sessão sem depuração do shell, use a
+[exportação temporária da CLI](https://docs.aws.amazon.com/cli/latest/reference/configure/export-credentials.html)
+em um subshell sem imprimir nem salvar a saída. Não execute o comando de
+exportação sozinho. O SDK usa o primeiro provedor da cadeia padrão e
+recusa chaves permanentes. Troque ACCOUNT_ID e RUN_ID antes de executar.
+
+```sh
+(
+  set +x
+  unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_PROFILE
+  session=$(aws configure export-credentials --profile brasa --format env) || exit 1
+  eval "$session"
+  unset session
+  scripts/aws-pilot.sh 10 .tmp/pilot-10 --aws --region us-east-1 --account ACCOUNT_ID --run RUN_ID
+)
+```
+
+O primeiro teste real usa 10 serviços simulados. Para 1.000 serviços
+simulados aguarde outra autorização, troque o identificador, a política,
+o tamanho e a pasta. No modo real as interrupções são dentro de um processo.
+
+## Se algo falhar
+
+Em erro, Ctrl+C ou tempo esgotado, espere o script concluir a limpeza.
+Confira `cleanup.txt`. O sucesso exige os quatro nomes ausentes.
+SIGKILL no próprio script impede a limpeza automática. Primeiro pare
+qualquer filho que ainda esteja trabalhando. Para emuladores use apenas
+os IDs exibidos pelo script com `docker --context colima-brasa rm -fv ID`.
+Para AWS use o comando mostrado antes da criação, na mesma sessão
+temporária ou renovando o login e a exportação acima. No subshell,
+substitua a linha do piloto por:
+
+```sh
+go run ./cmd/awslab destroy -aws -account ACCOUNT_ID -region us-east-1 -run RUN_ID
+```
+
+Se a conta, plano, saldo ou propriedade não puderem ser provados, ou a
+reserva de limpeza acabar, pare e confira no console os nomes e etiquetas
+antes de remover manualmente qualquer sobra. Não faça upgrade.

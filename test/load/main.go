@@ -90,8 +90,12 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) (err erro
 		if c.crashes && c.collectorStops != 1 {
 			return errors.New("process test requires one interrupted round")
 		}
+		args = []string{"-run", c.target.Run, "-services", fmt.Sprint(c.services)}
 		if c.target.Live {
-			args = []string{"-aws", "-run", c.target.Run, "-services", fmt.Sprint(c.services)}
+			args = append(args, "-aws")
+		}
+		if c.crashes {
+			args = append(args, "-kill-processes")
 		}
 	} else if given["moto-endpoint"] || given["dynamodb-endpoint"] {
 		if c.moto == "" || c.dynamo == "" {
