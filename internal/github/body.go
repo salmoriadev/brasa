@@ -209,6 +209,9 @@ func body(p Publication) (string, error) {
 	}
 	item("Limits", fmt.Sprintf("%s CPUs%s, %d MB of memory", number(env.CPUs), cpuset, env.MemoryMB))
 	item("Image", code(env.Image, 2*maxField))
+	if env.Tags != "" {
+		item("Build tags", code(env.Tags, maxField))
+	}
 	if !r.StartedAt.IsZero() {
 		item("Started at", code(r.StartedAt.UTC().Format("2006-01-02 15:04:05 UTC"), maxField))
 	}

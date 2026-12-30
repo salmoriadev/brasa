@@ -443,7 +443,7 @@ func TestEnvironment(t *testing.T) {
 // then build, vet, test and benchmark offline.
 func TestGoModule(t *testing.T) {
 	t.Parallel()
-	d := dockerSandbox(t, func(c *Config) { c.MemoryMB, c.TmpMB, c.CPUSet = 2048, 1024, "0-3" })
+	d := dockerSandbox(t, func(c *Config) { c.MemoryMB, c.TmpMB, c.CPUSet, c.Tags = 2048, 1024, "0-3", "one,two" })
 	repo, commit := gitRepo(t, fixture)
 	base, err := d.Prepare(t.Context(), verify.Source{RepoDir: repo, Commit: commit, ModuleDir: "svc"})
 	if err != nil {
@@ -464,6 +464,13 @@ func TestGoModule(t *testing.T) {
 		}
 	})
 
+	t.Run("build tags", func(t *testing.T) {
+		t.Parallel()
+		res := mustRun(t, d, base, verify.Command{Args: []string{"go", "env", "GOFLAGS"}})
+		if got := strings.TrimSpace(string(res.Stdout)); got != "-mod=readonly -tags=one,two" {
+			t.Errorf("GOFLAGS = %q", got)
+		}
+	})
 	t.Run("race with dependency", func(t *testing.T) {
 		t.Parallel()
 		res := mustRun(t, d, base, verify.Command{Args: []string{"go", "test", "-race", "."}, Timeout: 3 * time.Minute})

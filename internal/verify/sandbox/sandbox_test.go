@@ -99,6 +99,8 @@ func TestNewRefusesUnsafeConfig(t *testing.T) {
 		"image as a flag":   {WorkDir: dir, Image: "--privileged@sha256:" + strings.Repeat("0", 64)},
 		"CPU set":           {WorkDir: dir, CPUSet: "0;1"},
 		"name prefix":       {WorkDir: dir, NamePrefix: "--x"},
+		"flag in the tags":  {WorkDir: dir, Tags: "a -toolexec=x"},
+		"empty tag":         {WorkDir: dir, Tags: "a,"},
 		"unlimited memory":  {WorkDir: dir, MemoryMB: -1},
 		"unlimited pids":    {WorkDir: dir, Processes: -1},
 	}
