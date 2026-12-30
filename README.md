@@ -96,13 +96,17 @@ from a finding to a patch is started by a person, with `brasa propose` and then 
 order, the patch must:
 
 1. change only the code of the finding, never tests, benchmarks or dependencies;
-2. build and pass `go vet`;
-3. pass every test that passed before, with the race detector;
+2. build, pass `go vet` and compile all tests across the module in both versions;
+3. pass the race tests in changed packages and all direct and indirect importers,
+   including test-only imports, in the union of both versions;
 4. be at least 5% faster in a benchmark that already existed, with p < 0.05 in 10
    interleaved samples of each version;
 5. not make memory or another benchmark of the package significantly worse.
 
-It also changes the patched lines to see if the tests notice. That is a warning in
+The report and PR show which packages ran and which were excluded. A test that
+reads source files or starts a binary without an import can be missed.
+
+Brasa also changes patched lines to see if local package tests notice. That is a warning in
 the pull request, not a decision. The AI has no credentials and no vote.
 
 ## Results

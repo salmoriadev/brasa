@@ -47,13 +47,13 @@ No `pprof`, o pacote principal de todo serviço aparece como `main`. Por isso o 
 O patch só vira PR se passar em **tudo**, nesta ordem:
 
 1. **Escopo:** mexe só em arquivos `.go` de produção ligados ao achado, dentro do limite de linhas. Tocar em `_test.go`, benchmark, `go.mod`, `go.sum`, `vendor`, CI, diretivas `//go:` ou cgo é recusa automática. Acrescentar importação de rede, processo, sistema, `unsafe` ou `testing` também.
-2. **Compila** e passa no `go vet`.
-3. **Testes** passam com `-race`, antes e depois do patch. Se já falhavam antes, o resultado é "repositório sem base confiável". Todo teste que passava antes precisa aparecer e passar depois: código de saída 0 sozinho não basta.
+2. **Compila** o módulo e todos os testes e passa no `go vet` nas duas versões.
+3. **Testes** passam com `-race` nos pacotes alterados e em quem os importa, direta ou indiretamente, inclusive só pelos testes. A mesma lista vale antes e depois do patch (decisão 71). Se já falhavam antes, o resultado é "repositório sem base confiável". Todo teste que passava antes precisa aparecer e passar depois: código de saída 0 sozinho não basta.
 4. **Benchmark já existente** cobre a função. Sem ele, a recusa é "sem benchmark". A IA não escreve o benchmark que vai julgá-la.
 5. **Ganho:** pelo menos 10 repetições de cada versão, intercaladas, com p < 0,05 no `benchstat` e melhora mínima de 5% no tempo.
 6. **Sem troca ruim:** nenhuma piora significativa (p < 0,05) em `B/op` ou `allocs/op`, nem no tempo dos outros benchmarks do pacote. Com muitos benchmarks, essa regra recusa patch bom por acaso. O custo é aceito e medido em `avaliacao.md`.
 
-**Força dos testes:** gere mutações só nas linhas alteradas e veja se os testes as detectam. No começo o resultado apenas aparece no PR, como aviso. Vira bloqueio quando for confiável. Avalie o [Gremlins](https://github.com/go-gremlins/gremlins) antes de escrever algo próprio.
+**Força dos testes:** gere mutações só nas linhas alteradas e veja se os testes do próprio pacote as detectam. No começo o resultado apenas aparece no PR, como aviso. Vira bloqueio quando for confiável. Avalie o [Gremlins](https://github.com/go-gremlins/gremlins) antes de escrever algo próprio.
 
 Dúvida é recusa. Motivos de recusa têm código fixo, para virarem estatística. Não repita o benchmark até passar: no máximo uma nova medição, só por ruído alto, e ela fica registrada. O limite de ruído é fixado antes de medir, e a nova medição substitui a primeira inteira, sem juntar nem escolher amostras.
 
