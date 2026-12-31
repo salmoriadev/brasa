@@ -44,9 +44,9 @@
       "Resource": "arn:aws:sqs:us-east-1:ACCOUNT_ID:brasa-RUN_ID"
     },
     {
-      "Sid": "RedriveTarget",
+      "Sid": "DeadLetterQueue",
       "Effect": "Allow",
-      "Action": "sqs:GetQueueAttributes",
+      "Action": ["sqs:GetQueueAttributes", "sqs:DeleteMessage"],
       "Resource": "arn:aws:sqs:us-east-1:ACCOUNT_ID:brasa-RUN_ID-dlq"
     },
     {

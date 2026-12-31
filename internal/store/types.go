@@ -74,6 +74,10 @@ type Queue interface {
 	Ack(ctx context.Context, receipt string) error
 	// DeadLetters lists up to limit messages that were given up.
 	DeadLetters(ctx context.Context, limit int) ([]Collected, error)
+	// Resend moves up to limit messages that were given up back to the queue, as
+	// new ones, and says how many. None is lost if it stops halfway, but one may
+	// then be delivered twice, which Findings.Record already allows for.
+	Resend(ctx context.Context, limit int) (int, error)
 }
 
 // State is where a finding is on the way to a pull request.

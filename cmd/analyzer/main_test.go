@@ -15,6 +15,7 @@ import (
 
 	"github.com/salmoriadev/brasa/internal/finding"
 	"github.com/salmoriadev/brasa/internal/fleet"
+	"github.com/salmoriadev/brasa/internal/store"
 )
 
 const examplesModule = "github.com/salmoriadev/brasa/examples/"
@@ -183,6 +184,12 @@ func TestParseRefusesBadValues(t *testing.T) {
 		{"-concurrency=100"},
 		{"-visibility=1s"},
 		{"-visibility=2h"},
+		{"-resend-dead=0"},
+		{"-resend-dead=-1"},
+		{"-resend-dead=10001"},
+		{"-resend-dead=1", "-profiles=a"},
+		{"-resend-dead=1", "-test-storage=a"},
+		{"-resend-dead=1", "-concurrency=2"},
 	} {
 		if _, err := parse(args, io.Discard); err == nil {
 			t.Errorf("%v was accepted", args)
@@ -233,5 +240,35 @@ func TestLabFlags(t *testing.T) {
 		if _, err := parseArgs(args); err == nil {
 			t.Errorf("accepted %v", args)
 		}
+	}
+}
+
+// resender only knows how to resend.
+type resender struct {
+	store.Queue
+	n   int
+	err error
+}
+
+func (r resender) Resend(context.Context, int) (int, error) { return r.n, r.err }
+
+func TestResendSaysHowMany(t *testing.T) {
+	failed := errors.New("the service stopped")
+	for _, tt := range []struct {
+		queue resender
+		want  string
+	}{
+		{resender{}, "0 messages back in the queue\n"},
+		{resender{n: 3}, "3 messages back in the queue\n"},
+		{resender{n: 5}, "5 messages back in the queue. There may be more: run it again\n"},
+		{resender{n: 2, err: failed}, "2 messages back in the queue\n"},
+	} {
+		var out bytes.Buffer
+		if err := resend(t.Context(), tt.queue, 5, &out); !errors.Is(err, tt.queue.err) || out.String() != tt.want {
+			t.Errorf("got %q and error %v, want %q and %v", out.String(), err, tt.want, tt.queue.err)
+		}
+	}
+	if err := run(t.Context(), []string{"-resend-dead=1"}, io.Discard, io.Discard); !errors.Is(err, errNoStorage) {
+		t.Errorf("without storage: %v", err)
 	}
 }

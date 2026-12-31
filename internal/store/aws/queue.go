@@ -189,3 +189,42 @@ func (q *queue) DeadLetters(ctx context.Context, limit int) ([]store.Collected, 
 	}
 	return dead, nil
 }
+
+const (
+	// resendVisibility hides a batch of dead letters while it is sent again.
+	resendVisibility = 60
+	// resendWait makes SQS ask all its servers, so that an empty answer means
+	// that nothing is left, except for what another reader has hidden.
+	resendWait = 5
+)
+
+// Resend sends a copy first and only then deletes the dead letter. The body is
+// copied as it is, also when it is not a valid message.
+//
+// StartMessageMoveTask of SQS does not take a limit, and runs on its own after
+// the command ends.
+func (q *queue) Resend(ctx context.Context, limit int) (int, error) {
+	n := 0
+	for n < limit {
+		out, err := q.client.ReceiveMessage(ctx, &sqs.ReceiveMessageInput{
+			QueueUrl: q.dead, MaxNumberOfMessages: int32(min(limit-n, 10)), //nolint:gosec // 1..10
+			VisibilityTimeout: resendVisibility, WaitTimeSeconds: resendWait,
+		})
+		if err != nil {
+			return n, fmt.Errorf("read dead letters: %w", err)
+		}
+		if len(out.Messages) == 0 {
+			break
+		}
+		for _, m := range out.Messages {
+			if _, err := q.client.SendMessage(ctx, &sqs.SendMessageInput{QueueUrl: q.url, MessageBody: m.Body}); err != nil {
+				return n, fmt.Errorf("send again: %w", err)
+			}
+			n++
+			if _, err := q.client.DeleteMessage(ctx, &sqs.DeleteMessageInput{QueueUrl: q.dead, ReceiptHandle: m.ReceiptHandle}); err != nil {
+				return n, fmt.Errorf("sent again but still in the dead letters, so it may be delivered twice: %w", err)
+			}
+		}
+	}
+	return n, nil
+}
