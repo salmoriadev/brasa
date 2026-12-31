@@ -8,7 +8,6 @@ Atualizado em 31/12/2026. Cada item é uma entrega pequena, com o próprio PR. A
 |---|---|---|---|
 | 3 | O peso da coleta não foi comprovado. A única rodada final foi inválida e o p99 observado subiu 35,2%, cerca de 0,5 ms | Repetir com o Mac livre e na tomada, sem mudar a regra que invalida a rodada | Há uma rodada válida, qualquer que seja o número |
 | 4 | Só `regex-hot` e `concat-loop` geram patch | Uma terceira regra, escolhida pelo que aparece em projetos abertos, com calibração e avaliação próprias | Acha o defeito em serviços que não foram usados para calibrar, sem alarme falso |
-| 6 | Uma queda do armazenamento de mais de cerca de 7,5 minutos manda mensagens boas para a fila de mortas | Um comando que reenvia as mortas | Um teste com emulador derruba o armazenamento, reenvia e não perde nem duplica |
 | 7 | Um serviço corrigido continua no relatório | Guardar a última coleta de cada serviço | O relatório separa "corrigido" de "não visto" |
 | 8 | A IA empatou com o patch fixo nos dois casos medidos | Medir em casos que o patch fixo não sabe corrigir | A comparação mostra onde a IA ajuda, ou que não ajuda |
 
