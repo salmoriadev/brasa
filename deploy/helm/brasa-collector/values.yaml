@@ -13,7 +13,7 @@ namespaces: []
 collector:
   interval: 5m
   spread: 1m
-  concurrency: 8
+  concurrency: 24
   cpuDuration: 5s
 
 # Measures how much the CPU limit holds back each service, with the metrics of
@@ -39,8 +39,9 @@ testStorage: false
 # Explicit local S3/SQS server. Allow its port in networkPolicy.extraEgress.
 motoEndpoint: ""
 
-# The worst profile found that the limits of the fetcher accept took 325 MB to
-# parse, and one is parsed at a time. goMemLimit makes the garbage of one be
+# With 24 services at the same time, and each one with the worst profile found that
+# the limits accept, the collector used up to 379 MiB: test/load/memory measures it.
+# Measure again before raising the concurrency. goMemLimit makes the garbage of one be
 # collected before the next: keep it below the memory limit.
 goMemLimit: 400MiB
 resources:

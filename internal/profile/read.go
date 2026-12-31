@@ -26,9 +26,10 @@ type Limits struct {
 	FileBytes int64
 	// DecodedBytes is the size after decompression.
 	DecodedBytes int64
-	// Records is the number of top-level protobuf fields: samples, locations,
-	// functions, strings and so on. A two-byte record becomes a much larger
-	// struct in memory, so limiting bytes alone is not enough.
+	// Records is the number of protobuf fields that become a struct: samples,
+	// locations, functions and so on, and the lines and labels inside them. A
+	// two-byte record becomes a much larger struct in memory, so limiting bytes
+	// alone is not enough.
 	Records int
 	// Frames is the sum of the stack depths of all samples. A location is stored
 	// once and used by many samples, so a tiny file can have huge stacks.
@@ -84,7 +85,7 @@ func read(r io.Reader, limits Limits) (*pprof.Profile, error) {
 	} else if int64(len(data)) > limits.DecodedBytes {
 		return nil, fmt.Errorf("%w: more than %d bytes", ErrTooLarge, limits.DecodedBytes)
 	}
-	if err := checkRecords(data, limits.Records); err != nil {
+	if err := checkRecords(data, limits); err != nil {
 		return nil, err
 	}
 	// ParseUncompressed, unlike Parse, does not decompress again and does not
@@ -124,43 +125,116 @@ func readAtMost(r io.Reader, limit int64) ([]byte, error) {
 	return data, err
 }
 
-// checkRecords walks the top-level protobuf fields without allocating.
-func checkRecords(data []byte, limit int) error {
-	for n := 0; len(data) > 0; n++ {
-		if n >= limit {
-			return fmt.Errorf("%w: more than %d records", ErrTooLarge, limit)
+// checkRecords refuses, without allocating, a profile that the parser would turn
+// into something much larger than its bytes. It counts what becomes a struct or a
+// number in a list, at the top level and inside samples and locations, which are
+// the only messages with lists of their own.
+func checkRecords(data []byte, limits Limits) error {
+	records, numbers := 0, 0
+	// Go profiles have at most 4 values for each sample.
+	maxNumbers := limits.Frames + 4*limits.Records
+	for len(data) > 0 {
+		top, rest, err := nextField(data)
+		if err != nil {
+			return err
 		}
-		tag, size := binary.Uvarint(data)
-		if size <= 0 {
-			return fmt.Errorf("%w: bad field tag", ErrMalformed)
-		}
-		data = data[size:]
-		var skip uint64
-		switch tag & 7 {
-		case 0:
-			_, size := binary.Uvarint(data)
-			if size <= 0 {
-				return fmt.Errorf("%w: bad varint", ErrMalformed)
+		data = rest
+		records++
+		switch top.number {
+		case fieldSample, fieldLocation:
+			// Another wire type is not a message, and the parser refuses it.
+			for inner := top.content; len(inner) > 0 && top.wire == wireBytes; {
+				f, rest, err := nextField(inner)
+				if err != nil {
+					return err
+				}
+				inner = rest
+				if top.number == fieldSample && f.number != fieldLabel {
+					numbers += f.varints()
+				} else {
+					records++
+				}
+				if records > limits.Records || numbers > maxNumbers {
+					return tooMany(limits)
+				}
 			}
-			skip = uint64(size)
-		case 1:
-			skip = 8
-		case 2:
-			length, size := binary.Uvarint(data)
-			if size <= 0 {
-				return fmt.Errorf("%w: bad field length", ErrMalformed)
-			}
-			data = data[size:]
-			skip = length
-		case 5:
-			skip = 4
-		default:
-			return fmt.Errorf("%w: unknown wire type %d", ErrMalformed, tag&7)
+		case fieldComment:
+			numbers += top.varints()
 		}
-		if skip > uint64(len(data)) {
-			return fmt.Errorf("%w: truncated field", ErrMalformed)
+		if records > limits.Records || numbers > maxNumbers {
+			return tooMany(limits)
 		}
-		data = data[skip:]
 	}
 	return nil
+}
+
+func tooMany(limits Limits) error {
+	return fmt.Errorf("%w: more than %d records, or too many numbers in them", ErrTooLarge, limits.Records)
+}
+
+// Numbers of profile.proto and of the protobuf encoding.
+const (
+	fieldSample   = 2  // in a profile
+	fieldLocation = 4  // in a profile
+	fieldComment  = 13 // in a profile
+	fieldLabel    = 3  // in a sample
+
+	wireVarint  = 0
+	wireFixed64 = 1
+	wireBytes   = 2
+	wireFixed32 = 5
+)
+
+type field struct {
+	number  uint64
+	wire    uint64
+	content []byte
+}
+
+// varints is how many numbers the field has: one, or a packed list.
+func (f field) varints() int {
+	n := 0
+	for _, b := range f.content {
+		if b < 0x80 { // the last byte of a number
+			n++
+		}
+	}
+	return n
+}
+
+// nextField splits the first protobuf field from the rest of data.
+func nextField(data []byte) (f field, rest []byte, err error) {
+	tag, size := binary.Uvarint(data)
+	if size <= 0 {
+		return field{}, nil, fmt.Errorf("%w: bad field tag", ErrMalformed)
+	}
+	data = data[size:]
+	f.number, f.wire = tag>>3, tag&7
+	var length uint64
+	switch f.wire {
+	case wireVarint:
+		_, size := binary.Uvarint(data)
+		if size <= 0 {
+			return field{}, nil, fmt.Errorf("%w: bad varint", ErrMalformed)
+		}
+		length = uint64(size)
+	case wireFixed64:
+		length = 8
+	case wireBytes:
+		n, size := binary.Uvarint(data)
+		if size <= 0 {
+			return field{}, nil, fmt.Errorf("%w: bad field length", ErrMalformed)
+		}
+		data = data[size:]
+		length = n
+	case wireFixed32:
+		length = 4
+	default:
+		return field{}, nil, fmt.Errorf("%w: unknown wire type %d", ErrMalformed, f.wire)
+	}
+	if length > uint64(len(data)) {
+		return field{}, nil, fmt.Errorf("%w: truncated field", ErrMalformed)
+	}
+	f.content = data[:length]
+	return f, data[length:], nil
 }

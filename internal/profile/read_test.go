@@ -3,6 +3,7 @@ package profile
 import (
 	"bytes"
 	"compress/gzip"
+	"encoding/binary"
 	"errors"
 	"os"
 	"path/filepath"
@@ -93,6 +94,28 @@ func TestReadAcceptsProfileWithoutSamples(t *testing.T) {
 	}
 }
 
+// message returns a protobuf field with content, such as a sample.
+func message(number uint64, content []byte) []byte {
+	data := binary.AppendUvarint(nil, number<<3|2)
+	return append(binary.AppendUvarint(data, uint64(len(content))), content...)
+}
+
+// The count must accept what a real profile has: a line for each inlined call
+// and the values of every sample.
+func TestRecordLimitCountsWhatIsInside(t *testing.T) {
+	// 4 strings or more, 2 sample types, a mapping at most: the lines dominate.
+	data := encode(t, sharedStack(1, 500))
+	limits := DefaultLimits()
+	limits.Records = 600
+	if _, err := Read(bytes.NewReader(data), limits); err != nil {
+		t.Errorf("500 lines: %v", err)
+	}
+	limits.Records = 500
+	if _, err := Read(bytes.NewReader(data), limits); !errors.Is(err, ErrTooLarge) {
+		t.Errorf("500 lines and the rest of the profile in 500 records: error = %v", err)
+	}
+}
+
 func TestReadRefuses(t *testing.T) {
 	good := encode(t, small())
 	var plain bytes.Buffer
@@ -113,6 +136,14 @@ func TestReadRefuses(t *testing.T) {
 		"file too large":      {make([]byte, 1<<20+1), ErrTooLarge},
 		"decompression bomb":  {compress(t, make([]byte, 64<<20)), ErrTooLarge},
 		"too many records":    {compress(t, bytes.Repeat([]byte{0x12, 0}, 1001)), ErrTooLarge},
+		"too many lines":      {compress(t, message(4, bytes.Repeat([]byte{4<<3 | 2, 0}, 1000))), ErrTooLarge},
+		"too many labels":     {compress(t, message(2, bytes.Repeat([]byte{3<<3 | 2, 0}, 1000))), ErrTooLarge},
+		"too many frames":     {compress(t, message(2, message(1, bytes.Repeat([]byte{1}, 5001)))), ErrTooLarge},
+		"unpacked frames":     {compress(t, message(2, bytes.Repeat([]byte{1 << 3, 1}, 5001))), ErrTooLarge},
+		"too many values":     {compress(t, message(2, message(2, bytes.Repeat([]byte{1}, 5001)))), ErrTooLarge},
+		"too many comments":   {compress(t, message(13, bytes.Repeat([]byte{1}, 5001))), ErrTooLarge},
+		"many small samples":  {compress(t, bytes.Repeat(message(2, message(1, bytes.Repeat([]byte{1}, 60))), 90)), ErrTooLarge},
+		"bad field in sample": {message(2, []byte{0x0a, 0x05}), ErrMalformed},
 		"shared deep stack":   {encode(t, sharedStack(11, 100)), ErrTooLarge},
 		"field length beyond": {[]byte{0x12, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01}, ErrMalformed},
 	}
@@ -177,7 +208,7 @@ func FuzzRead(f *testing.F) {
 	for _, seed := range [][]byte{nil, good, good[:len(good)/2], plain.Bytes(), encode(f, heap), {0x12, 0}, {0x1f, 0x8b}} {
 		f.Add(seed)
 	}
-	limits := Limits{FileBytes: 1 << 20, DecodedBytes: 4 << 20, Records: 1 << 16}
+	limits := Limits{FileBytes: 1 << 20, DecodedBytes: 4 << 20, Records: 1 << 16, Frames: 1 << 16}
 	f.Fuzz(func(t *testing.T, data []byte) {
 		p, err := read(bytes.NewReader(data), limits)
 		if err != nil {
