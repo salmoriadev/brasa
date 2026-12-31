@@ -73,6 +73,7 @@ k3d cluster create "$cluster" --agents 2 --no-lb --wait --timeout 180s --kubecon
 	--k3s-arg '--node-taint=node-role.kubernetes.io/control-plane:NoSchedule@server:0'
 k3d kubeconfig get "$cluster" >"$KUBECONFIG"
 k3d image import --cluster "$cluster" "${images[@]}"
+"$root/deploy/helm/wait-ready.sh"
 
 echo "== services"
 kubectl create namespace shop

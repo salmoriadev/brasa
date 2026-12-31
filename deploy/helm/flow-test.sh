@@ -72,6 +72,7 @@ k3d kubeconfig get "$cluster" >"$KUBECONFIG"
 for ref in "$image" "$moto" "$ddb"; do
  docker image save "$ref" | docker exec -i "$node" ctr -n k8s.io images import -
 done
+"$root/deploy/helm/wait-ready.sh"
 kubectl create namespace shop
 kubectl create namespace brasa
 k() { kubectl -n brasa "$@"; }
