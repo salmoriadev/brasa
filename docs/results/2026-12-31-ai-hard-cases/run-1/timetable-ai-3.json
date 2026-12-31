@@ -1,0 +1,506 @@
+{
+  "author": "ai",
+  "finding": {
+    "rule": "concat-loop",
+    "service": "timetable",
+    "module": "github.com/salmoriadev/brasa/examples/eval2",
+    "function": "github.com/salmoriadev/brasa/examples/eval2/timetable.Boards",
+    "file": "timetable/timetable.go",
+    "line": 30,
+    "fingerprint": "7f6511d45beafb01bb3e2ffc9a61a11cd67ab96ca3242485fbdd8501b7cb5ad2",
+    "resource": "cpu",
+    "share": 0,
+    "samples": 0
+  },
+  "commit": "a74640ede194a344803bd968d3a322c2eacca6ca",
+  "outcome": "accepted",
+  "detail": "gain: BenchmarkBoards ns/op -55.33% (p=1.08e-05)",
+  "proposal_duration_ns": 16726027541,
+  "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.6-flash",
+    "calls": 1,
+    "input_tokens": 425,
+    "output_tokens": 2038,
+    "thinking_tokens": 1760,
+    "cost_usd": 0.00796125
+  },
+  "result": {
+    "test_packages": {
+      "tested": [
+        "github.com/salmoriadev/brasa/examples/eval2",
+        "github.com/salmoriadev/brasa/examples/eval2/timetable"
+      ],
+      "excluded": [
+        "github.com/salmoriadev/brasa/examples/eval2/backups",
+        "github.com/salmoriadev/brasa/examples/eval2/calendars",
+        "github.com/salmoriadev/brasa/examples/eval2/customs",
+        "github.com/salmoriadev/brasa/examples/eval2/genes",
+        "github.com/salmoriadev/brasa/examples/eval2/glossary",
+        "github.com/salmoriadev/brasa/examples/eval2/logsearch",
+        "github.com/salmoriadev/brasa/examples/eval2/orgchart",
+        "github.com/salmoriadev/brasa/examples/eval2/plates",
+        "github.com/salmoriadev/brasa/examples/eval2/recipes",
+        "github.com/salmoriadev/brasa/examples/eval2/subtitles",
+        "github.com/salmoriadev/brasa/examples/eval2/subway",
+        "github.com/salmoriadev/brasa/examples/eval2/thumbnails",
+        "github.com/salmoriadev/brasa/examples/eval2/tracks",
+        "github.com/salmoriadev/brasa/examples/eval2/vitals",
+        "github.com/salmoriadev/brasa/examples/eval2/weather",
+        "github.com/salmoriadev/brasa/examples/eval2/wildfire"
+      ],
+      "excluded_count": 16
+    },
+    "accepted": true,
+    "reason": "accepted",
+    "detail": "gain: BenchmarkBoards ns/op -55.33% (p=1.08e-05)",
+    "patch": {
+      "diff": "--- a/timetable/timetable.go\n+++ b/timetable/timetable.go\n@@ -22,13 +22,27 @@\n // Boards returns the text of the board of each platform. The departures must be\n // in order.\n func Boards(departures []Departure, from int) map[string]string {\n-\tboards := map[string]string{}\n+\tbuilders := map[string]*strings.Builder{}\n \tfor _, d := range departures {\n \t\tif d.Minute \u003c from {\n \t\t\tcontinue\n \t\t}\n-\t\tboards[d.Platform] += hour(d.Minute) + \" \" + strconv.Itoa(d.Line) + \" \" + d.Destination + \"\\n\"\n+\t\tb := builders[d.Platform]\n+\t\tif b == nil {\n+\t\t\tb = \u0026strings.Builder{}\n+\t\t\tbuilders[d.Platform] = b\n+\t\t}\n+\t\tb.WriteString(hour(d.Minute))\n+\t\tb.WriteByte(' ')\n+\t\tb.WriteString(strconv.Itoa(d.Line))\n+\t\tb.WriteByte(' ')\n+\t\tb.WriteString(d.Destination)\n+\t\tb.WriteByte('\\n')\n \t}\n+\tboards := make(map[string]string, len(builders))\n+\tfor k, b := range builders {\n+\t\tboards[k] = b.String()\n+\t}\n \treturn boards\n }\n \n",
+      "finding": {
+        "rule": "concat-loop",
+        "service": "timetable",
+        "module": "github.com/salmoriadev/brasa/examples/eval2",
+        "function": "github.com/salmoriadev/brasa/examples/eval2/timetable.Boards",
+        "file": "timetable/timetable.go",
+        "line": 30,
+        "fingerprint": "7f6511d45beafb01bb3e2ffc9a61a11cd67ab96ca3242485fbdd8501b7cb5ad2",
+        "resource": "cpu",
+        "share": 0,
+        "samples": 0
+      },
+      "author": "ai"
+    },
+    "steps": [
+      {
+        "name": "prepare",
+        "passed": true,
+        "duration_ns": 771488209
+      },
+      {
+        "name": "scope",
+        "passed": true,
+        "duration_ns": 9516292
+      },
+      {
+        "name": "baseline",
+        "passed": true,
+        "detail": "3 tests and subtests passed",
+        "commands": [
+          [
+            "go",
+            "test",
+            "-race",
+            "-vet=off",
+            "-c",
+            "-o",
+            "/dev/null",
+            "./..."
+          ],
+          [
+            "go",
+            "list",
+            "-race",
+            "-deps",
+            "-test",
+            "-json=Dir,ImportPath,Match,ForTest,Imports,GoFiles,CgoFiles,EmbedFiles,TestEmbedFiles,XTestEmbedFiles,Incomplete",
+            "./..."
+          ],
+          [
+            "sh",
+            "-c",
+            "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json \"$@\"",
+            "sh",
+            "github.com/salmoriadev/brasa/examples/eval2",
+            "github.com/salmoriadev/brasa/examples/eval2/timetable"
+          ]
+        ],
+        "duration_ns": 25643880334
+      },
+      {
+        "name": "build",
+        "passed": true,
+        "commands": [
+          [
+            "go",
+            "build",
+            "-o",
+            "/dev/null",
+            "./..."
+          ]
+        ],
+        "duration_ns": 23647776167
+      },
+      {
+        "name": "vet",
+        "passed": true,
+        "commands": [
+          [
+            "go",
+            "vet",
+            "./..."
+          ]
+        ],
+        "duration_ns": 6555452750
+      },
+      {
+        "name": "test",
+        "passed": true,
+        "detail": "all 3 tests and subtests of the original version passed",
+        "commands": [
+          [
+            "go",
+            "test",
+            "-race",
+            "-vet=off",
+            "-c",
+            "-o",
+            "/dev/null",
+            "./..."
+          ],
+          [
+            "sh",
+            "-c",
+            "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json \"$@\"",
+            "sh",
+            "github.com/salmoriadev/brasa/examples/eval2",
+            "github.com/salmoriadev/brasa/examples/eval2/timetable"
+          ]
+        ],
+        "duration_ns": 5851783292
+      },
+      {
+        "name": "benchmark",
+        "passed": true,
+        "detail": "gain: BenchmarkBoards ns/op -55.33% (p=1.08e-05)",
+        "commands": [
+          [
+            "go",
+            "test",
+            "-c",
+            "-o",
+            "/out/brasa-bench.test",
+            "./timetable"
+          ],
+          [
+            "go",
+            "test",
+            "-c",
+            "-o",
+            "/out/brasa-cover.test",
+            "-cover",
+            "-covermode=atomic",
+            "./timetable"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/timetable",
+            "/out/brasa-cover.test",
+            "-test.run=^$",
+            "-test.bench=.",
+            "-test.benchtime=1x",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/timetable",
+            "/out/brasa-cover.test",
+            "-test.run=^$",
+            "-test.bench=^$",
+            "-test.benchtime=1x",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true",
+            "-test.coverprofile=/dev/stdout"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/timetable",
+            "/out/brasa-cover.test",
+            "-test.run=^$",
+            "-test.bench=^BenchmarkBoards$",
+            "-test.benchtime=1x",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true",
+            "-test.coverprofile=/dev/stdout"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/timetable",
+            "/out/brasa-bench.test",
+            "-test.run=^$",
+            "-test.bench=.",
+            "-test.benchtime=200ms",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true"
+          ]
+        ],
+        "duration_ns": 15655565666
+      },
+      {
+        "name": "mutation",
+        "passed": true,
+        "commands": [
+          [
+            "sh",
+            "-c",
+            "in=$1; shift\nmkdir \"$in-bin\" || exit 1\ni=0\nfor pkg do\n\tbin=\"$in-bin/$i.test\"\n\tif go test -c -overlay \"$in/$i.json\" -o \"$bin\" \"$pkg\" \u003e\u00262 \u0026\u0026 [ -f \"$bin\" ]; then\n\t\techo \"$i compiled\"\n\telse\n\t\techo \"$i failed\"\n\tfi\n\ti=$((i+1))\ndone",
+            "sh",
+            "/out/brasa-mutation-to5mtult6vjjwj3s5plnfa7c67",
+            "./timetable",
+            "./timetable",
+            "./timetable",
+            "./timetable",
+            "./timetable",
+            "./timetable",
+            "./timetable",
+            "./timetable",
+            "./timetable",
+            "./timetable",
+            "./timetable",
+            "./timetable",
+            "./timetable"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./timetable",
+            "/out/brasa-mutation-to5mtult6vjjwj3s5plnfa7c67-bin/0.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./timetable",
+            "/out/brasa-mutation-to5mtult6vjjwj3s5plnfa7c67-bin/1.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./timetable",
+            "/out/brasa-mutation-to5mtult6vjjwj3s5plnfa7c67-bin/2.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./timetable",
+            "/out/brasa-mutation-to5mtult6vjjwj3s5plnfa7c67-bin/3.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./timetable",
+            "/out/brasa-mutation-to5mtult6vjjwj3s5plnfa7c67-bin/4.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./timetable",
+            "/out/brasa-mutation-to5mtult6vjjwj3s5plnfa7c67-bin/5.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./timetable",
+            "/out/brasa-mutation-to5mtult6vjjwj3s5plnfa7c67-bin/6.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./timetable",
+            "/out/brasa-mutation-to5mtult6vjjwj3s5plnfa7c67-bin/7.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./timetable",
+            "/out/brasa-mutation-to5mtult6vjjwj3s5plnfa7c67-bin/8.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./timetable",
+            "/out/brasa-mutation-to5mtult6vjjwj3s5plnfa7c67-bin/9.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./timetable",
+            "/out/brasa-mutation-to5mtult6vjjwj3s5plnfa7c67-bin/10.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./timetable",
+            "/out/brasa-mutation-to5mtult6vjjwj3s5plnfa7c67-bin/11.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./timetable",
+            "/out/brasa-mutation-to5mtult6vjjwj3s5plnfa7c67-bin/12.test"
+          ]
+        ],
+        "duration_ns": 9771449333
+      }
+    ],
+    "benchmark": {
+      "reason": "accepted",
+      "detail": "gain: BenchmarkBoards ns/op -55.33% (p=1.08e-05)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkBoards",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            121488,
+            115367,
+            119027,
+            117916,
+            125034,
+            116182,
+            120258,
+            122971,
+            118736,
+            121376
+          ],
+          "candidate": [
+            54037,
+            53377,
+            52865,
+            52715,
+            53643,
+            53755,
+            53515,
+            53202,
+            52530,
+            53607
+          ],
+          "base_median": 119642.5,
+          "candidate_median": 53446,
+          "delta": -0.5532858307039723,
+          "p": 0.00001082508822446903,
+          "significant": true
+        },
+        {
+          "benchmark": "BenchmarkBoards",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            478898,
+            478898,
+            478899,
+            478897,
+            478896,
+            478898,
+            478896,
+            478896,
+            478895,
+            478895
+          ],
+          "candidate": [
+            24618,
+            24619,
+            24618,
+            24618,
+            24619,
+            24618,
+            24618,
+            24618,
+            24618,
+            24618
+          ],
+          "base_median": 478896.5,
+          "candidate_median": 24618,
+          "delta": -0.9485943204846976,
+          "p": 0.00001082508822446903,
+          "significant": true
+        },
+        {
+          "benchmark": "BenchmarkBoards",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1498,
+            1498,
+            1498,
+            1498,
+            1498,
+            1498,
+            1498,
+            1498,
+            1498,
+            1498
+          ],
+          "candidate": [
+            546,
+            546,
+            546,
+            546,
+            546,
+            546,
+            546,
+            546,
+            546,
+            546
+          ],
+          "base_median": 1498,
+          "candidate_median": 546,
+          "delta": -0.6355140186915887,
+          "p": 0.00001082508822446903,
+          "significant": true
+        }
+      ]
+    },
+    "mutation": {
+      "available": true,
+      "total": 12,
+      "killed": 12
+    },
+    "environment": {
+      "commit": "a74640ede194a344803bd968d3a322c2eacca6ca",
+      "go_version": "go1.27.5",
+      "os": "linux",
+      "arch": "arm64",
+      "kernel": "6.8.0-117-generic",
+      "cpu": "Apple",
+      "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+      "cpuset": "0-1",
+      "cpus": 2,
+      "memory_mb": 2048
+    },
+    "started_at": "2026-12-31T22:28:31.775534Z"
+  }
+}

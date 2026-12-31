@@ -1,0 +1,26 @@
+{
+  "author": "fixed",
+  "finding": {
+    "rule": "regex-hot",
+    "service": "subtitles",
+    "module": "github.com/salmoriadev/brasa/examples/eval2",
+    "function": "github.com/salmoriadev/brasa/examples/eval2/subtitles.newShifter",
+    "file": "subtitles/subtitles.go",
+    "line": 25,
+    "fingerprint": "023ae2589b38e40f343eab61e56dee677656a31d19118a47adb7d28fa3a9f086",
+    "resource": "cpu",
+    "share": 0,
+    "samples": 0
+  },
+  "commit": "a74640ede194a344803bd968d3a322c2eacca6ca",
+  "outcome": "proposal_unsupported",
+  "detail": "no patch for this finding: the pattern depends on names of the function",
+  "proposal_duration_ns": 764917,
+  "usage": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "thinking_tokens": 0,
+    "cost_usd": 0
+  }
+}

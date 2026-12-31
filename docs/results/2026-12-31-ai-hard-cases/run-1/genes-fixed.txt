@@ -1,0 +1,7 @@
+NO PATCH: proposal_unsupported
+  | no patch for this finding: no local string grows in a loop
+
+finding  concat-loop in github.com/salmoriadev/brasa/examples/eval2/genes.Opposite
+commit   a74640ede194a344803bd968d3a322c2eacca6ca
+
+author   fixed, 0.0s to write the patch

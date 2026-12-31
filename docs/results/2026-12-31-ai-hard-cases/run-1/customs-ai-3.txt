@@ -1,0 +1,8 @@
+NO PATCH: proposal_unavailable
+  | the provider is unavailable: HTTP 429 (RESOURCE_EXHAUSTED)
+
+finding  regex-hot in github.com/salmoriadev/brasa/examples/eval2/customs.shape.check
+commit   a74640ede194a344803bd968d3a322c2eacca6ca
+
+author   ai, 0.2s to write the patch
+usage    gemini-3.6-flash, 1 calls, 0 input and 0 output tokens (0 of thinking), US$ 0.0000 at the paid price

@@ -1,0 +1,63 @@
+ACCEPTED: accepted
+  | gain: BenchmarkBoards ns/op -55.33% (p=1.08e-05)
+
+finding  concat-loop in github.com/salmoriadev/brasa/examples/eval2/timetable.Boards
+commit   a74640ede194a344803bd968d3a322c2eacca6ca
+machine  go1.27.5 linux/arm64, Apple, CPUs 0-1, 2048 MB
+
+prepare    0.8s   ok
+scope      0.0s   ok
+baseline   25.6s  ok
+build      23.6s  ok
+vet        6.6s   ok
+test       5.9s   ok
+benchmark  15.7s  ok
+mutation   9.8s   ok
+
+Race test selection (including packages without test files)
+Tested (2) github.com/salmoriadev/brasa/examples/eval2 github.com/salmoriadev/brasa/examples/eval2/timetable
+Excluded (16) github.com/salmoriadev/brasa/examples/eval2/backups github.com/salmoriadev/brasa/examples/eval2/calendars github.com/salmoriadev/brasa/examples/eval2/customs github.com/salmoriadev/brasa/examples/eval2/genes github.com/salmoriadev/brasa/examples/eval2/glossary github.com/salmoriadev/brasa/examples/eval2/logsearch github.com/salmoriadev/brasa/examples/eval2/orgchart github.com/salmoriadev/brasa/examples/eval2/plates github.com/salmoriadev/brasa/examples/eval2/recipes github.com/salmoriadev/brasa/examples/eval2/subtitles and 6 more
+
+benchmark          metric     original  patched  delta    p
+BenchmarkBoards *  ns/op      119642    53446    -55.33%  1.1e-05
+BenchmarkBoards *  B/op       478896    24618    -94.86%  1.1e-05
+BenchmarkBoards *  allocs/op  1498      546      -63.55%  1.1e-05
+* executes the function of the finding; ~ no significant difference
+
+Mutation (changed package only, warning): the tests detected 12 of 12 changes to the patched lines. 
+
+author   ai, 16.7s to write the patch
+usage    gemini-3.6-flash, 1 calls, 425 input and 2038 output tokens (1760 of thinking), US$ 0.0080 at the paid price
+
+  | --- a/timetable/timetable.go
+  | +++ b/timetable/timetable.go
+  | @@ -22,13 +22,27 @@
+  |  // Boards returns the text of the board of each platform. The departures must be
+  |  // in order.
+  |  func Boards(departures []Departure, from int) map[string]string {
+  | -    boards := map[string]string{}
+  | +    builders := map[string]*strings.Builder{}
+  |      for _, d := range departures {
+  |          if d.Minute < from {
+  |              continue
+  |          }
+  | -        boards[d.Platform] += hour(d.Minute) + " " + strconv.Itoa(d.Line) + " " + d.Destination + "\n"
+  | +        b := builders[d.Platform]
+  | +        if b == nil {
+  | +            b = &strings.Builder{}
+  | +            builders[d.Platform] = b
+  | +        }
+  | +        b.WriteString(hour(d.Minute))
+  | +        b.WriteByte(' ')
+  | +        b.WriteString(strconv.Itoa(d.Line))
+  | +        b.WriteByte(' ')
+  | +        b.WriteString(d.Destination)
+  | +        b.WriteByte('\n')
+  |      }
+  | +    boards := make(map[string]string, len(builders))
+  | +    for k, b := range builders {
+  | +        boards[k] = b.String()
+  | +    }
+  |      return boards
+  |  }
+  |  

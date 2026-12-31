@@ -1,0 +1,506 @@
+{
+  "author": "ai",
+  "finding": {
+    "rule": "concat-loop",
+    "service": "orgchart",
+    "module": "github.com/salmoriadev/brasa/examples/eval2",
+    "function": "github.com/salmoriadev/brasa/examples/eval2/orgchart.(*Person).Outline",
+    "file": "orgchart/orgchart.go",
+    "line": 21,
+    "fingerprint": "937959aee6e27cd86ecc6537a3906941917ba24db038dcd53cbb6e5a3df7ba6f",
+    "resource": "cpu",
+    "share": 0,
+    "samples": 0
+  },
+  "commit": "a74640ede194a344803bd968d3a322c2eacca6ca",
+  "outcome": "accepted",
+  "detail": "gain: BenchmarkOutline ns/op -69.65% (p=1.08e-05)",
+  "proposal_duration_ns": 61125525708,
+  "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.6-flash",
+    "calls": 2,
+    "input_tokens": 369,
+    "output_tokens": 3997,
+    "thinking_tokens": 3807,
+    "cost_usd": 0.0152655
+  },
+  "result": {
+    "test_packages": {
+      "tested": [
+        "github.com/salmoriadev/brasa/examples/eval2",
+        "github.com/salmoriadev/brasa/examples/eval2/orgchart"
+      ],
+      "excluded": [
+        "github.com/salmoriadev/brasa/examples/eval2/backups",
+        "github.com/salmoriadev/brasa/examples/eval2/calendars",
+        "github.com/salmoriadev/brasa/examples/eval2/customs",
+        "github.com/salmoriadev/brasa/examples/eval2/genes",
+        "github.com/salmoriadev/brasa/examples/eval2/glossary",
+        "github.com/salmoriadev/brasa/examples/eval2/logsearch",
+        "github.com/salmoriadev/brasa/examples/eval2/plates",
+        "github.com/salmoriadev/brasa/examples/eval2/recipes",
+        "github.com/salmoriadev/brasa/examples/eval2/subtitles",
+        "github.com/salmoriadev/brasa/examples/eval2/subway",
+        "github.com/salmoriadev/brasa/examples/eval2/thumbnails",
+        "github.com/salmoriadev/brasa/examples/eval2/timetable",
+        "github.com/salmoriadev/brasa/examples/eval2/tracks",
+        "github.com/salmoriadev/brasa/examples/eval2/vitals",
+        "github.com/salmoriadev/brasa/examples/eval2/weather",
+        "github.com/salmoriadev/brasa/examples/eval2/wildfire"
+      ],
+      "excluded_count": 16
+    },
+    "accepted": true,
+    "reason": "accepted",
+    "detail": "gain: BenchmarkOutline ns/op -69.65% (p=1.08e-05)",
+    "patch": {
+      "diff": "--- a/orgchart/orgchart.go\n+++ b/orgchart/orgchart.go\n@@ -14,15 +14,26 @@\n \tReports    []*Person\n }\n \n-// Outline returns one line per person, with two more spaces at each level.\n-func (p *Person) Outline(level int) string {\n-\ttext := strings.Repeat(\"  \", level) + p.Name + \", \" + p.Role + \"\\n\"\n+func (p *Person) writeOutline(b *strings.Builder, level int) {\n+\tfor i := 0; i \u003c level; i++ {\n+\t\tb.WriteString(\"  \")\n+\t}\n+\tb.WriteString(p.Name)\n+\tb.WriteString(\", \")\n+\tb.WriteString(p.Role)\n+\tb.WriteByte('\\n')\n \tfor _, report := range p.Reports {\n-\t\ttext += report.Outline(level + 1)\n+\t\treport.writeOutline(b, level+1)\n \t}\n-\treturn text\n }\n \n+// Outline returns one line per person, with two more spaces at each level.\n+func (p *Person) Outline(level int) string {\n+\tvar b strings.Builder\n+\tp.writeOutline(\u0026b, level)\n+\treturn b.String()\n+}\n+\n // find returns the person with the name, or nil.\n func (p *Person) find(name string) *Person {\n \tif p.Name == name {\n",
+      "finding": {
+        "rule": "concat-loop",
+        "service": "orgchart",
+        "module": "github.com/salmoriadev/brasa/examples/eval2",
+        "function": "github.com/salmoriadev/brasa/examples/eval2/orgchart.(*Person).Outline",
+        "file": "orgchart/orgchart.go",
+        "line": 21,
+        "fingerprint": "937959aee6e27cd86ecc6537a3906941917ba24db038dcd53cbb6e5a3df7ba6f",
+        "resource": "cpu",
+        "share": 0,
+        "samples": 0
+      },
+      "author": "ai"
+    },
+    "steps": [
+      {
+        "name": "prepare",
+        "passed": true,
+        "duration_ns": 576243000
+      },
+      {
+        "name": "scope",
+        "passed": true,
+        "duration_ns": 8700209
+      },
+      {
+        "name": "baseline",
+        "passed": true,
+        "detail": "3 tests and subtests passed",
+        "commands": [
+          [
+            "go",
+            "test",
+            "-race",
+            "-vet=off",
+            "-c",
+            "-o",
+            "/dev/null",
+            "./..."
+          ],
+          [
+            "go",
+            "list",
+            "-race",
+            "-deps",
+            "-test",
+            "-json=Dir,ImportPath,Match,ForTest,Imports,GoFiles,CgoFiles,EmbedFiles,TestEmbedFiles,XTestEmbedFiles,Incomplete",
+            "./..."
+          ],
+          [
+            "sh",
+            "-c",
+            "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json \"$@\"",
+            "sh",
+            "github.com/salmoriadev/brasa/examples/eval2",
+            "github.com/salmoriadev/brasa/examples/eval2/orgchart"
+          ]
+        ],
+        "duration_ns": 22162784541
+      },
+      {
+        "name": "build",
+        "passed": true,
+        "commands": [
+          [
+            "go",
+            "build",
+            "-o",
+            "/dev/null",
+            "./..."
+          ]
+        ],
+        "duration_ns": 22474326750
+      },
+      {
+        "name": "vet",
+        "passed": true,
+        "commands": [
+          [
+            "go",
+            "vet",
+            "./..."
+          ]
+        ],
+        "duration_ns": 7105547792
+      },
+      {
+        "name": "test",
+        "passed": true,
+        "detail": "all 3 tests and subtests of the original version passed",
+        "commands": [
+          [
+            "go",
+            "test",
+            "-race",
+            "-vet=off",
+            "-c",
+            "-o",
+            "/dev/null",
+            "./..."
+          ],
+          [
+            "sh",
+            "-c",
+            "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json \"$@\"",
+            "sh",
+            "github.com/salmoriadev/brasa/examples/eval2",
+            "github.com/salmoriadev/brasa/examples/eval2/orgchart"
+          ]
+        ],
+        "duration_ns": 5603639792
+      },
+      {
+        "name": "benchmark",
+        "passed": true,
+        "detail": "gain: BenchmarkOutline ns/op -69.65% (p=1.08e-05)",
+        "commands": [
+          [
+            "go",
+            "test",
+            "-c",
+            "-o",
+            "/out/brasa-bench.test",
+            "./orgchart"
+          ],
+          [
+            "go",
+            "test",
+            "-c",
+            "-o",
+            "/out/brasa-cover.test",
+            "-cover",
+            "-covermode=atomic",
+            "./orgchart"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/orgchart",
+            "/out/brasa-cover.test",
+            "-test.run=^$",
+            "-test.bench=.",
+            "-test.benchtime=1x",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/orgchart",
+            "/out/brasa-cover.test",
+            "-test.run=^$",
+            "-test.bench=^$",
+            "-test.benchtime=1x",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true",
+            "-test.coverprofile=/dev/stdout"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/orgchart",
+            "/out/brasa-cover.test",
+            "-test.run=^$",
+            "-test.bench=^BenchmarkOutline$",
+            "-test.benchtime=1x",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true",
+            "-test.coverprofile=/dev/stdout"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/orgchart",
+            "/out/brasa-bench.test",
+            "-test.run=^$",
+            "-test.bench=.",
+            "-test.benchtime=200ms",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true"
+          ]
+        ],
+        "duration_ns": 15998274084
+      },
+      {
+        "name": "mutation",
+        "passed": true,
+        "commands": [
+          [
+            "sh",
+            "-c",
+            "in=$1; shift\nmkdir \"$in-bin\" || exit 1\ni=0\nfor pkg do\n\tbin=\"$in-bin/$i.test\"\n\tif go test -c -overlay \"$in/$i.json\" -o \"$bin\" \"$pkg\" \u003e\u00262 \u0026\u0026 [ -f \"$bin\" ]; then\n\t\techo \"$i compiled\"\n\telse\n\t\techo \"$i failed\"\n\tfi\n\ti=$((i+1))\ndone",
+            "sh",
+            "/out/brasa-mutation-vd4dj4fygehdoh27ilrucvnl7w",
+            "./orgchart",
+            "./orgchart",
+            "./orgchart",
+            "./orgchart",
+            "./orgchart",
+            "./orgchart",
+            "./orgchart",
+            "./orgchart",
+            "./orgchart",
+            "./orgchart",
+            "./orgchart",
+            "./orgchart",
+            "./orgchart"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./orgchart",
+            "/out/brasa-mutation-vd4dj4fygehdoh27ilrucvnl7w-bin/0.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./orgchart",
+            "/out/brasa-mutation-vd4dj4fygehdoh27ilrucvnl7w-bin/1.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./orgchart",
+            "/out/brasa-mutation-vd4dj4fygehdoh27ilrucvnl7w-bin/2.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./orgchart",
+            "/out/brasa-mutation-vd4dj4fygehdoh27ilrucvnl7w-bin/3.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./orgchart",
+            "/out/brasa-mutation-vd4dj4fygehdoh27ilrucvnl7w-bin/4.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./orgchart",
+            "/out/brasa-mutation-vd4dj4fygehdoh27ilrucvnl7w-bin/5.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./orgchart",
+            "/out/brasa-mutation-vd4dj4fygehdoh27ilrucvnl7w-bin/6.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./orgchart",
+            "/out/brasa-mutation-vd4dj4fygehdoh27ilrucvnl7w-bin/7.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./orgchart",
+            "/out/brasa-mutation-vd4dj4fygehdoh27ilrucvnl7w-bin/8.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./orgchart",
+            "/out/brasa-mutation-vd4dj4fygehdoh27ilrucvnl7w-bin/9.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./orgchart",
+            "/out/brasa-mutation-vd4dj4fygehdoh27ilrucvnl7w-bin/10.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./orgchart",
+            "/out/brasa-mutation-vd4dj4fygehdoh27ilrucvnl7w-bin/11.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./orgchart",
+            "/out/brasa-mutation-vd4dj4fygehdoh27ilrucvnl7w-bin/12.test"
+          ]
+        ],
+        "duration_ns": 9637714375
+      }
+    ],
+    "benchmark": {
+      "reason": "accepted",
+      "detail": "gain: BenchmarkOutline ns/op -69.65% (p=1.08e-05)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkOutline",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            9002,
+            9365,
+            9954,
+            9204,
+            9262,
+            9065,
+            8712,
+            8570,
+            8786,
+            10794
+          ],
+          "candidate": [
+            2686,
+            2705,
+            3222,
+            2786,
+            2829,
+            2758,
+            2730,
+            2752,
+            2941,
+            2938
+          ],
+          "base_median": 9134.5,
+          "candidate_median": 2772,
+          "delta": -0.6965351141277574,
+          "p": 0.00001082508822446903,
+          "significant": true
+        },
+        {
+          "benchmark": "BenchmarkOutline",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            29120,
+            29120,
+            29120,
+            29120,
+            29120,
+            29120,
+            29120,
+            29120,
+            29120,
+            29120
+          ],
+          "candidate": [
+            8440,
+            8440,
+            8440,
+            8440,
+            8440,
+            8440,
+            8440,
+            8440,
+            8440,
+            8440
+          ],
+          "base_median": 29120,
+          "candidate_median": 8440,
+          "delta": -0.7101648351648352,
+          "p": 0.00001082508822446903,
+          "significant": true
+        },
+        {
+          "benchmark": "BenchmarkOutline",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            221,
+            221,
+            221,
+            221,
+            221,
+            221,
+            221,
+            221,
+            221,
+            221
+          ],
+          "candidate": [
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11,
+            11
+          ],
+          "base_median": 221,
+          "candidate_median": 11,
+          "delta": -0.9502262443438914,
+          "p": 0.00001082508822446903,
+          "significant": true
+        }
+      ]
+    },
+    "mutation": {
+      "available": true,
+      "total": 12,
+      "killed": 12
+    },
+    "environment": {
+      "commit": "a74640ede194a344803bd968d3a322c2eacca6ca",
+      "go_version": "go1.27.5",
+      "os": "linux",
+      "arch": "arm64",
+      "kernel": "6.8.0-117-generic",
+      "cpu": "Apple",
+      "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+      "cpuset": "0-1",
+      "cpus": 2,
+      "memory_mb": 2048
+    },
+    "started_at": "2026-12-31T22:14:21.681049Z"
+  }
+}

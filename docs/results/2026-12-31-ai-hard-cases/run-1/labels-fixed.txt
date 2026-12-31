@@ -1,0 +1,61 @@
+ACCEPTED: accepted
+  | gain: BenchmarkSheet ns/op -67.07% (p=1.08e-05)
+
+finding  concat-loop in github.com/salmoriadev/brasa/examples/eval/labels.join
+commit   a74640ede194a344803bd968d3a322c2eacca6ca
+machine  go1.27.5 linux/arm64, Apple, CPUs 0-1, 2048 MB
+
+prepare    0.6s   ok
+scope      0.0s   ok
+baseline   22.9s  ok
+build      21.8s  ok
+vet        17.7s  ok
+test       14.3s  ok
+benchmark  47.8s  ok
+mutation   2.8s   ok
+
+Race test selection (including packages without test files)
+Tested (2) github.com/salmoriadev/brasa/examples/eval github.com/salmoriadev/brasa/examples/eval/labels
+Excluded (16) github.com/salmoriadev/brasa/examples/eval/auditlog github.com/salmoriadev/brasa/examples/eval/badges github.com/salmoriadev/brasa/examples/eval/contacts github.com/salmoriadev/brasa/examples/eval/coupons github.com/salmoriadev/brasa/examples/eval/masks github.com/salmoriadev/brasa/examples/eval/nearby github.com/salmoriadev/brasa/examples/eval/postal github.com/salmoriadev/brasa/examples/eval/prices github.com/salmoriadev/brasa/examples/eval/receipts github.com/salmoriadev/brasa/examples/eval/routing and 6 more
+
+benchmark         metric     original  patched  delta    p
+BenchmarkSheet *  ns/op      110150    36276    -67.07%  1.1e-05
+BenchmarkSheet *  B/op       552881    40036    -92.76%  1.1e-05
+BenchmarkSheet *  allocs/op  1205      917      -23.90%  1.1e-05
+* executes the function of the finding; ~ no significant difference
+
+The first measurement was too noisy and was discarded.
+
+Mutation (changed package only, warning): the tests detected 2 of 2 changes to the patched lines. 
+
+author   fixed, 0.0s to write the patch
+
+  | --- a/labels/labels.go
+  | +++ b/labels/labels.go
+  | @@ -6,6 +6,7 @@
+  |      "io"
+  |      "net/http"
+  |      "strconv"
+  | +    "strings"
+  |  )
+  |  
+  |  // Label is one price tag.
+  | @@ -16,14 +17,14 @@
+  |  
+  |  // join writes every item with a separator between them.
+  |  func join[T any](items []T, separator string, write func(T) string) string {
+  | -    text := ""
+  | +    var text strings.Builder
+  |      for i := 0; i < len(items); i++ {
+  |          if i > 0 {
+  | -            text += separator
+  | +            text.WriteString(separator)
+  |          }
+  | -        text = text + write(items[i])
+  | +        text.WriteString(write(items[i]))
+  |      }
+  | -    return text
+  | +    return text.String()
+  |  }
+  |  
+  |  // Sheet returns the labels in rows of the given number of columns.

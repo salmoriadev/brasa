@@ -1,0 +1,20 @@
+commit a74640ede194a344803bd968d3a322c2eacca6ca
+go version go1.27.5 darwin/arm64
+Apple M3 Max
+docker 29.5.2 linux/arm64
+docker machine: 6 CPUs, 10404986880 bytes
+== start: 2026-12-31T21:49:17Z
+load averages: 7.30 6.01 9.02
+Now drawing from 'AC Power'
+== after the fixed patches: 2026-12-31T21:58:57Z
+load averages: 8.99 9.46 9.69
+Now drawing from 'AC Power'
+== after AI round 1: 2026-12-31T22:17:31Z
+load averages: 8.88 7.01 6.83
+Now drawing from 'AC Power'
+== after AI round 2: 2026-12-31T22:26:32Z
+load averages: 4.42 9.15 9.78
+Now drawing from 'AC Power'
+== after AI round 3: 2026-12-31T22:30:00Z
+load averages: 4.88 7.23 8.82
+Now drawing from 'AC Power'

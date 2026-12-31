@@ -1,0 +1,27 @@
+{
+  "author": "ai",
+  "finding": {
+    "rule": "concat-loop",
+    "service": "receipts",
+    "module": "github.com/salmoriadev/brasa/examples/eval",
+    "function": "github.com/salmoriadev/brasa/examples/eval/receipts.(*paper).row",
+    "file": "receipts/receipts.go",
+    "fingerprint": "d3f4c9e96ac69461112903ef94e6a541d112b6b70e7584932c422356c8b774c5",
+    "resource": "",
+    "share": 0,
+    "samples": 0
+  },
+  "commit": "a74640ede194a344803bd968d3a322c2eacca6ca",
+  "outcome": "proposal_unavailable",
+  "detail": "the provider is unavailable: HTTP 429 (RESOURCE_EXHAUSTED)",
+  "proposal_duration_ns": 119550542,
+  "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.6-flash",
+    "calls": 1,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "thinking_tokens": 0,
+    "cost_usd": 0
+  }
+}

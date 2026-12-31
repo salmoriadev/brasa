@@ -1,0 +1,26 @@
+{
+  "author": "fixed",
+  "finding": {
+    "rule": "concat-loop",
+    "service": "genes",
+    "module": "github.com/salmoriadev/brasa/examples/eval2",
+    "function": "github.com/salmoriadev/brasa/examples/eval2/genes.Opposite",
+    "file": "genes/genes.go",
+    "line": 22,
+    "fingerprint": "713e904b20a6d3b1967de9d2b838a1ca24639c9b31afb3390fa9ecb04e3f2adb",
+    "resource": "cpu",
+    "share": 0,
+    "samples": 0
+  },
+  "commit": "a74640ede194a344803bd968d3a322c2eacca6ca",
+  "outcome": "proposal_unsupported",
+  "detail": "no patch for this finding: no local string grows in a loop",
+  "proposal_duration_ns": 579541,
+  "usage": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "thinking_tokens": 0,
+    "cost_usd": 0
+  }
+}

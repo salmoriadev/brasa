@@ -55,3 +55,18 @@ Three proposals per case show what happened here. They are not a success rate.
 ```sh
 DOCKER_CONTEXT=colima-brasa docs/results/2026-12-31-ai-hard-cases/run.sh .tmp/ai-hard-cases
 ```
+
+## Second run, written after the first
+
+The [first run](run-1/) got an answer in 9 of the 30 proposals. The other 21
+were refused by the provider before any patch: 18 by the quota, 2 because it was
+unavailable and 1 by a timeout. The first run stays as it is.
+
+[complete.sh](complete.sh) asks once more only for those 21, in the same order,
+with the same model, limits and gate. None of them had shown a result, so this
+does not choose between results. A proposal that had an answer is never asked
+again, accepted or not.
+
+After a refusal by the quota or an unavailable provider, it waits 2 minutes and
+goes on with the next one. It passes over the list at most 3 times and stops
+after 100 minutes. What is left then is "not measured" for good.

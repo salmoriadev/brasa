@@ -1,0 +1,64 @@
+ACCEPTED: accepted
+  | gain: BenchmarkProblems ns/op -95.73% (p=1.08e-05)
+
+finding  regex-hot in github.com/salmoriadev/brasa/examples/eval2/customs.shape.check
+commit   a74640ede194a344803bd968d3a322c2eacca6ca
+machine  go1.27.5 linux/arm64, Apple, CPUs 0-1, 2048 MB
+
+prepare    0.6s   ok
+scope      0.0s   ok
+baseline   23.5s  ok
+build      23.0s  ok
+vet        6.7s   ok
+test       5.8s   ok
+benchmark  15.9s  ok
+mutation   8.0s   ok
+
+Race test selection (including packages without test files)
+Tested (2) github.com/salmoriadev/brasa/examples/eval2 github.com/salmoriadev/brasa/examples/eval2/customs
+Excluded (16) github.com/salmoriadev/brasa/examples/eval2/backups github.com/salmoriadev/brasa/examples/eval2/calendars github.com/salmoriadev/brasa/examples/eval2/genes github.com/salmoriadev/brasa/examples/eval2/glossary github.com/salmoriadev/brasa/examples/eval2/logsearch github.com/salmoriadev/brasa/examples/eval2/orgchart github.com/salmoriadev/brasa/examples/eval2/plates github.com/salmoriadev/brasa/examples/eval2/recipes github.com/salmoriadev/brasa/examples/eval2/subtitles github.com/salmoriadev/brasa/examples/eval2/subway and 6 more
+
+benchmark            metric     original  patched  delta     p
+BenchmarkProblems *  ns/op      11629     496.8    -95.73%   1.1e-05
+BenchmarkProblems *  B/op       27882     0        -100.00%  1.1e-05
+BenchmarkProblems *  allocs/op  329       0        -100.00%  1.1e-05
+* executes the function of the finding; ~ no significant difference
+
+Mutation (changed package only, warning): the tests detected 7 of 9 changes to the patched lines. 
+  not detected: customs/customs.go:39 condition is always true
+  not detected: customs/customs.go:42 condition is always true
+
+author   ai, 50.9s to write the patch
+usage    gemini-3.6-flash, 1 calls, 336 input and 2413 output tokens (2252 of thinking), US$ 0.0093 at the paid price
+
+  | --- a/customs/customs.go
+  | +++ b/customs/customs.go
+  | @@ -6,6 +6,7 @@
+  |      "net/http"
+  |      "regexp"
+  |      "strconv"
+  | +    "sync"
+  |      "unicode/utf8"
+  |  )
+  |  
+  | @@ -32,9 +33,18 @@
+  |  
+  |  type shape string
+  |  
+  | +var shapeRegexpCache sync.Map
+  | +
+  |  func (s shape) check(value string) string {
+  | -    if value != "" && !regexp.MustCompile(string(s)).MatchString(value) {
+  | -        return "has an unknown format"
+  | +    if value != "" {
+  | +        key := string(s)
+  | +        rx, ok := shapeRegexpCache.Load(key)
+  | +        if !ok {
+  | +            rx, _ = shapeRegexpCache.LoadOrStore(key, regexp.MustCompile(key))
+  | +        }
+  | +        if !rx.(*regexp.Regexp).MatchString(value) {
+  | +            return "has an unknown format"
+  | +        }
+  |      }
+  |      return ""
+  |  }
