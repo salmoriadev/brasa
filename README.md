@@ -101,7 +101,9 @@ order, the patch must:
    including test-only imports, in the union of both versions;
 4. be at least 5% faster in a benchmark that already existed, with p < 0.05 in 10
    interleaved samples of each version;
-5. not make memory or another benchmark of the package significantly worse.
+5. pass the regression checks on memory and time. With a clear target gain,
+   the gate [adjusts for multiple comparisons](docs/results/2026-12-30-noise-rule/)
+   outside the target. Small slowdowns can pass. Review uncertain timings in the PR.
 
 The report and PR show which packages ran and which were excluded. A test that
 reads source files or starts a binary without an import can be missed.

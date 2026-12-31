@@ -281,6 +281,8 @@ type Comparison struct {
 
 // BenchmarkReport is the evidence behind a benchmark decision.
 type BenchmarkReport struct {
+	// Uncertain lists off-target times that need review, even after acceptance.
+	Uncertain []string `json:"uncertain,omitempty"`
 	// Reason is ReasonAccepted when the gain is proven.
 	Reason      Reason       `json:"reason"`
 	Detail      string       `json:"detail,omitempty"`

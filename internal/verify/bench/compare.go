@@ -371,14 +371,7 @@ func (s *session) sampleCandidate(ctx context.Context) (output, error) {
 }
 
 func (s *session) judge(comparisons []verify.Comparison) verify.BenchmarkReport {
-	report := verify.BenchmarkReport{Comparisons: comparisons}
-	if found := verify.Noisy(comparisons, s.req.Config.MaxNoise, s.req.Config.ClearGain); len(found) > 0 {
-		report.Reason = verify.ReasonNoisy
-		report.Detail = fmt.Sprintf("spread above %.1f%%: %s", 100*s.req.Config.MaxNoise, strings.Join(found, ", "))
-		return report
-	}
-	report.Reason, report.Detail = decide(comparisons, s.req.Config.MinGain)
-	return report
+	return Judge(comparisons, s.req.Config)
 }
 
 // compile returns the command that builds the test binary of the package.

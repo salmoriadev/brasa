@@ -29,6 +29,7 @@ type AAResult struct {
 
 // AARun is one comparison.
 type AARun struct {
+	Uncertain []string `json:"uncertain,omitempty"`
 	// Outcome is OutcomeFalseGain or the Reason of the refusal.
 	Outcome     string        `json:"outcome"`
 	Detail      string        `json:"detail,omitempty"`
@@ -38,7 +39,7 @@ type AARun struct {
 }
 
 func newAARun(report BenchmarkReport) AARun {
-	run := AARun{Outcome: string(report.Reason), Detail: report.Detail, Comparisons: report.Comparisons}
+	run := AARun{Uncertain: report.Uncertain, Outcome: string(report.Reason), Detail: report.Detail, Comparisons: report.Comparisons}
 	if report.Reason == ReasonAccepted {
 		run.Outcome = OutcomeFalseGain
 	}

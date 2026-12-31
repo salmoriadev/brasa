@@ -21,6 +21,10 @@ PR 44, parte final da issue 18.
 - [Peso da coleta](results/2026-12-29-overhead/final/): rodada **inválida pela própria regra**, com 17 de cerca de 2,72 milhões de pedidos não enviados. A meta de 2% não foi comprovada. O p99 observado subiu 35,2%, cerca de 0,5 ms, durante a coleta. Não foi repetida.
 - [IA contra patch fixo](results/2026-12-29-ai-vs-fixed/): 2 de 2 fixos e 6 de 6 da IA aprovados, com o mesmo ganho. Nestes dois casos, a IA não trouxe vantagem. O Mac saiu da tomada durante a segunda metade.
 
+## Ruído fora do alvo
+
+[Simulação da decisão 70](results/2026-12-30-noise-rule/), PR 67. A regra nova detectou mais ganhos com as mesmas 3 aprovações falsas em 16.000 casos, mas deixou passar mais pioras pequenas. Falta validar em medições reais. A releitura do Thanos não muda a recusa original.
+
 ## Avaliação em projetos abertos
 
 [PR 68](https://github.com/salmoriadev/brasa/pull/68), decisão 71. A trava seleciona os testes pelo grafo de importações das duas versões e mostra os pacotes excluídos. O resultado anterior do Thanos é da trava que executava o módulo inteiro.
