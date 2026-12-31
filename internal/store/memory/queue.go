@@ -179,3 +179,24 @@ func (q *Queue) DeadLetters(ctx context.Context, limit int) ([]store.Collected, 
 	q.bury(q.clock.Now())
 	return slices.Clone(q.dead[:min(max(limit, 0), len(q.dead))]), nil
 }
+
+// Resend implements store.Queue.
+func (q *Queue) Resend(ctx context.Context, limit int) (int, error) {
+	if err := ctx.Err(); err != nil {
+		return 0, err
+	}
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	q.bury(q.clock.Now())
+	n := min(max(limit, 0), len(q.dead))
+	if n == 0 {
+		return 0, nil
+	}
+	for _, m := range q.dead[:n] {
+		q.messages = append(q.messages, &message{content: m})
+	}
+	q.dead = slices.Delete(q.dead, 0, n)
+	close(q.sent)
+	q.sent = make(chan struct{})
+	return n, nil
+}

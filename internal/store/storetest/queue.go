@@ -141,6 +141,49 @@ func TestQueue(t *testing.T, setup func(t *testing.T) QueueEnv) {
 		}
 	})
 
+	t.Run("resends the dead letters", func(t *testing.T) {
+		env := setup(t)
+		n, err := env.Queue.Resend(ctx, 10)
+		noError(t, err)
+		equal(t, n, 0)
+		for i := range 3 {
+			noError(t, env.Queue.Send(ctx, message(fmt.Sprint("m", i))))
+		}
+		for range env.MaxAttempts {
+			for range 3 {
+				receive(t, env)
+			}
+			env.Advance(env.Visibility)
+		}
+		nothing(t, env)
+		for limit, want := range map[int]int{0: 0, -1: 0} {
+			n, err := env.Queue.Resend(ctx, limit)
+			noError(t, err)
+			equal(t, n, want)
+		}
+		// Two calls, so that the limit is seen to hold and to be a new start.
+		seen := map[string]bool{}
+		for _, want := range []int{2, 1} {
+			n, err := env.Queue.Resend(ctx, 2)
+			noError(t, err)
+			equal(t, n, want)
+			for range want {
+				d := receive(t, env)
+				equal(t, d.Attempt, 1)
+				equal(t, d.Message, message(d.Message.ID))
+				noError(t, env.Queue.Ack(ctx, d.Receipt))
+				seen[d.Message.ID] = true
+			}
+			nothing(t, env)
+		}
+		equal(t, len(seen), 3)
+		dead, err := env.Queue.DeadLetters(ctx, 10)
+		noError(t, err)
+		equal(t, len(dead), 0)
+		_, err = env.Queue.Resend(canceled(), 1)
+		wantError(t, err, context.Canceled)
+	})
+
 	t.Run("concurrent consumers get different messages", func(t *testing.T) {
 		env := setup(t)
 		const n = 20
