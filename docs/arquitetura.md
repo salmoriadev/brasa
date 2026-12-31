@@ -88,7 +88,9 @@ Uma tabela, com um índice que tem chaves próprias:
 
 1. **Preparação, com rede e sem o patch:** baixa o commit exato e as dependências.
 2. **Execução, sem rede e com o patch:** contêiner sem segredos, usuário comum, sistema de arquivos somente leitura com área temporária, sem capabilities, `no-new-privileges`, limite de CPU, memória, processos e tempo. Nunca monta o socket do Docker.
-3. **Saída:** resultado em JSON com commit, versão do Go, máquina, comandos, amostras e motivo.
+3. **Saída:** resultado em JSON com commit, versão do Go, máquina, comandos, pacotes testados e excluídos, amostras e motivo.
+
+Dentro do isolamento, `go list -race -deps -test ./...` usa as mesmas etiquetas dos testes. A trava une os dependentes das duas versões. Se não localizar o arquivo ativo, encontrar cgo local ou o arquivo incorporado por `go:embed`, roda tudo. Inventário vazio ou incompleto impede aprovação. Testes que leem o código ou chamam um binário sem importação podem ficar de fora.
 
 As versões antes e depois rodam na mesma máquina, com os mesmos limites, cada execução em um contêiner novo que só enxerga a própria versão. No benchmark, prefira fixar CPUs (`cpuset`) a limitar por cota, que pausa o processo e distorce o tempo. Quem abre o PR é outro processo, que nunca executa o código do patch.
 

@@ -31,6 +31,7 @@ func compareIDs(a, b testID) int { return strings.Compare(a.String(), b.String()
 
 // testRun is what "go test -json" reported.
 type testRun struct {
+	ended map[string]bool
 	// outcome is "run" for a test that started and never ended.
 	outcome map[testID]string
 	output  map[testID]string
@@ -74,7 +75,7 @@ func (r testRun) passedUnder(top testID) int {
 // On error, the returned run has what was read until then.
 func parseTestRun(stdout []byte) (testRun, error) {
 	run := testRun{outcome: map[testID]string{}, output: map[testID]string{}}
-	ended := map[string]bool{}
+	run.ended = map[string]bool{}
 	for line := range bytes.Lines(stdout) {
 		var e struct{ Action, Package, Test, Output string }
 		if err := json.Unmarshal(line, &e); err != nil {
@@ -89,16 +90,16 @@ func parseTestRun(stdout []byte) (testRun, error) {
 				run.output[id] += e.Output
 			}
 		case "run":
-			if started || ended[e.Package] {
+			if started || run.ended[e.Package] {
 				return run, fmt.Errorf("%s started more than once or after its package ended", id)
 			}
 			run.outcome[id] = "run"
 		case "pass", "fail", "skip":
-			if ended[e.Package] {
+			if run.ended[e.Package] {
 				return run, fmt.Errorf("%s reported a result after its package ended", id)
 			}
 			if e.Test == "" {
-				ended[e.Package] = true
+				run.ended[e.Package] = true
 				if e.Action == "fail" {
 					run.outcome[id] = "fail"
 				}
@@ -115,7 +116,7 @@ func parseTestRun(stdout []byte) (testRun, error) {
 
 // readTests turns the execution of a test command into a run in which nothing
 // failed. Output that cannot be trusted counts as missing tests.
-func readTests(exec Execution) (testRun, error) {
+func readTests(exec Execution, expected ...string) (testRun, error) {
 	if err := limits(exec); err != nil {
 		return testRun{}, err
 	}
@@ -134,6 +135,14 @@ func readTests(exec Execution) (testRun, error) {
 		return testRun{}, reject(ReasonTestsMissing, "the test output was cut at the size limit")
 	case err != nil:
 		return testRun{}, reject(ReasonTestsMissing, "the test output is not reliable: %v", err)
+	}
+	for _, pkg := range expected {
+		if !run.ended[pkg] {
+			return testRun{}, reject(ReasonTestsMissing, "no result for package %s", pkg)
+		}
+	}
+	if len(expected) > 0 && len(run.ended) != len(expected) {
+		return testRun{}, reject(ReasonTestsMissing, "unexpected package in the test output")
 	}
 	return run, nil
 }

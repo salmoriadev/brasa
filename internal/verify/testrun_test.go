@@ -53,6 +53,9 @@ func TestForgedOutput(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			f := newFake(t)
+			for _, version := range []string{"original", "patched"} {
+				f.answer("list "+version, Execution{Stdout: []byte(strings.Replace(fakeList, `"ImportPath":"p"`, `"ImportPath":"x"`, 1))})
+			}
 			f.answer("test original", original)
 			f.answer("test patched", goTest(t, tt.code))
 			res, err := f.pipeline().Verify(t.Context(), testSource(), testPatch())

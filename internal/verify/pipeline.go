@@ -288,6 +288,13 @@ func (g *gate) scope(ctx context.Context) (string, error) {
 }
 
 func (g *gate) baseline(ctx context.Context) (string, error) {
+	cmd := Command{Args: compileTests, Timeout: orDefault(g.Config.BuildTimeout), WritableOut: true}
+	if err := compiled(ctx, g.Sandbox, g.base, cmd, ReasonBuildFailed); err != nil {
+		return "", baseline(err)
+	}
+	if err := g.selectTests(ctx); err != nil {
+		return "", err
+	}
 	run, err := g.originalTests(ctx)
 	if err != nil {
 		return "", err
@@ -301,25 +308,21 @@ func (g *gate) baseline(ctx context.Context) (string, error) {
 }
 
 func (g *gate) build(ctx context.Context) (string, error) {
-	if err := seedCache(g.base, g.patched); err != nil {
-		return "", fmt.Errorf("copying the build cache: %w", err)
-	}
 	// Without -o, a module with a single command would be written to the source
 	// directory, which is read-only.
-	return "", g.compile(ctx, ReasonBuildFailed, "go", "build", "-o", "/dev/null", "./...")
+	return "", g.checkBoth(ctx, ReasonBuildFailed, "go", "build", "-o", "/dev/null", "./...")
 }
 
 func (g *gate) vet(ctx context.Context) (string, error) {
-	return "", g.compile(ctx, ReasonVetFailed, "go", "vet", "./...")
+	return "", g.checkBoth(ctx, ReasonVetFailed, "go", "vet", "./...")
 }
 
-// compile runs a command that reads the patched version without executing it.
-// When it fails, the original version tells whether the patch is to blame.
-func (g *gate) compile(ctx context.Context, failed Reason, args ...string) error {
+// checkBoth checks the whole module even when the patch fixes a baseline failure.
+func (g *gate) checkBoth(ctx context.Context, failed Reason, args ...string) error {
 	cmd := Command{Args: args, Timeout: orDefault(g.Config.BuildTimeout), WritableOut: true}
 	err := compiled(ctx, g.Sandbox, g.patched, cmd, failed)
 	var r *rejection
-	if !errors.As(err, &r) || r.reason != failed {
+	if err != nil && (!errors.As(err, &r) || r.reason != failed) {
 		return err
 	}
 	if original := compiled(ctx, g.Sandbox, g.base, cmd, failed); original != nil {
@@ -356,38 +359,35 @@ var compileTests = []string{"go", "test", "-race", "-vet=off", "-c", "-o", "/dev
 // The tests have no timeout of their own, so that an infinite loop is stopped by
 // the sandbox and reported as such.
 var runTests = []string{"sh", "-c", "cp -rs " + OutMount + "/" + cacheName + " /tmp/" + cacheName + " 2>/dev/null; " +
-	"exec go test -race -vet=off -count=1 -timeout=0 -json ./..."}
+	"exec go test -race -vet=off -count=1 -timeout=0 -json \"$@\"", "sh"}
 
 func (g *gate) execTests(ctx context.Context, ws Workspace) (Execution, error) {
 	return g.Sandbox.Run(ctx, ws, Command{
-		Args:    runTests,
+		Args:    append(runTests, g.result.Packages.Tested...),
 		Env:     []string{"GOCACHE=/tmp/" + cacheName},
 		Timeout: orDefault(g.Config.TestTimeout),
 	})
 }
 
 func (g *gate) originalTests(ctx context.Context) (testRun, error) {
-	cmd := Command{Args: compileTests, Timeout: orDefault(g.Config.BuildTimeout), WritableOut: true}
-	if err := compiled(ctx, g.Sandbox, g.base, cmd, ReasonBuildFailed); err != nil {
-		return testRun{}, baseline(err)
-	}
 	exec, err := g.execTests(ctx, g.base)
 	if err != nil {
 		return testRun{}, err
 	}
-	run, err := readTests(exec)
+	run, err := readTests(exec, g.result.Packages.Tested...)
 	return run, baseline(err)
 }
 
 func (g *gate) test(ctx context.Context) (string, error) {
-	if err := g.compile(ctx, ReasonBuildFailed, compileTests...); err != nil {
+	cmd := Command{Args: compileTests, Timeout: orDefault(g.Config.BuildTimeout), WritableOut: true}
+	if err := compiled(ctx, g.Sandbox, g.patched, cmd, ReasonBuildFailed); err != nil {
 		return "", err
 	}
 	exec, err := g.execTests(ctx, g.patched)
 	if err != nil {
 		return "", err
 	}
-	run, err := readTests(exec)
+	run, err := readTests(exec, g.result.Packages.Tested...)
 	if err != nil {
 		return "", err
 	}

@@ -52,6 +52,7 @@ func (c *Client) Publish(ctx context.Context, p Publication) (PullRequest, error
 
 func (c *Client) publish(ctx context.Context, p Publication) (PullRequest, error) {
 	files, err := check(p)
+	err = checkTestPackages(p.Result.Packages, err)
 	if err != nil {
 		return PullRequest{}, err
 	}

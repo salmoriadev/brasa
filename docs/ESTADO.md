@@ -27,6 +27,8 @@ PR 44, parte final da issue 18.
 
 ## Avaliação em projetos abertos
 
+[PR 68](https://github.com/salmoriadev/brasa/pull/68), decisão 71. A trava seleciona os testes pelo grafo de importações das duas versões e mostra os pacotes excluídos. O resultado anterior do Thanos é da trava que executava o módulo inteiro.
+
 [Thanos](results/2026-12-30-thanos/), 30/12/2026: o Brasa achou expressões regulares compiladas a cada métrica e escreveu a correção sem IA. Ela foi mais rápida em todas as medições, mas a trava recusou, por ruído e por testes que já falham no isolamento. Nada foi enviado ao projeto. As próximas entregas estão em [limites.md](limites.md).
 
 [PR 43, parte da issue 18](results/2026-12-29-open-source/). Os 21 benchmarks em 10 pacotes de Chi, Goldmark e Miniflux rodaram sem falha. Nenhum achado de `regex-hot` ou `concat-loop`. Os dois de `gc-pressure` são inconclusivos e precisam de revisão humana. Nenhum caso de dados insuficientes. Um clone limpo reproduziu os 10 relatórios.

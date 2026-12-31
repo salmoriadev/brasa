@@ -53,6 +53,8 @@ func accepted(t *testing.T) verify.Result {
 	if err := json.Unmarshal(content, &r); err != nil {
 		t.Fatal(err)
 	}
+	// The recorded fixture predates package selection.
+	r.Packages = &verify.TestPackages{Tested: []string{r.Patch.Finding.Module + "/invoice"}, Excluded: []string{}}
 	r.Patch.Finding.Fingerprint = finding.Fingerprint(r.Patch.Finding)
 	return r
 }

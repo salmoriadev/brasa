@@ -152,6 +152,9 @@ func (f *fake) Run(_ context.Context, ws Workspace, cmd Command) (Execution, err
 		f.t.Errorf("%v: env %v, timeout %v", cmd.Args, cmd.Env, cmd.Timeout)
 	}
 	exec, err := f.call(kind + " " + ws.ID)
+	if kind == "list" && f.on[kind+" "+ws.ID] == nil {
+		exec.Stdout = []byte(fakeList)
+	}
 	if executes && f.on[kind+" "+ws.ID] == nil {
 		exec.Stdout = goodRun
 	}
@@ -185,3 +188,83 @@ func (f fakeMutation) Test(_ context.Context, patched Workspace, changed map[str
 }
 
 var errBroken = errors.New("sandbox broke")
+
+const fakeList = `{"Dir":"/src/p","ImportPath":"p","GoFiles":["p.go"],"Match":["./..."]}`
+
+func TestListFailureRefusesPatch(t *testing.T) {
+	for _, which := range []string{"list original", "list patched"} {
+		for _, bad := range []Execution{{}, {ExitCode: 1, Stdout: []byte(fakeList)}, {Truncated: true, Stdout: []byte(fakeList)}, {Stdout: []byte(fakeList + "{")}} {
+			f := newFake(t)
+			f.answer(which, bad)
+			r, _ := f.pipeline().Verify(t.Context(), testSource(), testPatch())
+			if r.Accepted || len(f.requests) > 0 {
+				t.Errorf("%s: accepted invalid list %+v", which, bad)
+			}
+		}
+	}
+}
+
+func TestBothVersionsChecked(t *testing.T) {
+	f := newFake(t)
+	r, err := f.pipeline().Verify(t.Context(), testSource(), testPatch())
+	if err != nil || !r.Accepted {
+		t.Fatalf("%+v, %v", r, err)
+	}
+	for _, kind := range []string{"build", "vet", "compile", "list", "test"} {
+		for _, version := range []string{"original", "patched"} {
+			if !slices.Contains(f.log, kind+" "+version) {
+				t.Error(f.log)
+			}
+		}
+	}
+}
+
+func TestPackageUnion(t *testing.T) {
+	const q = `{"Dir":"/src/q","ImportPath":"q","Match":["./..."]}`
+	const variant = `{"Dir":"/src/q","ImportPath":"q [q.test]","ForTest":"q","Imports":["p"]}`
+	for _, version := range []string{"original", "patched"} {
+		f := newFake(t)
+		for _, v := range []string{"original", "patched"} {
+			graph := fakeList + q
+			if v == version {
+				graph += variant
+			}
+			f.answer("list "+v, Execution{Stdout: []byte(graph)})
+			f.answer("test "+v, Execution{Stdout: append(slices.Clone(goodRun), []byte(`{"Package":"q","Action":"skip"}`)...)})
+		}
+		r, err := f.pipeline().Verify(t.Context(), testSource(), testPatch())
+		if err != nil || !r.Accepted || !slices.Equal(r.Packages.Tested, []string{"p", "q"}) {
+			t.Fatalf("%+v %v", r, err)
+		}
+		for _, step := range r.Steps {
+			if step.Name == StepTest || step.Name == StepBaseline {
+				args := step.Commands[len(step.Commands)-1]
+				if !slices.Equal(args[len(args)-2:], r.Packages.Tested) {
+					t.Errorf("%v", args)
+				}
+			}
+		}
+	}
+}
+
+func TestUncertainDependenciesRunEverything(t *testing.T) {
+	for _, field := range []string{`"CgoFiles":["native.go"],"Imports":["C"]`, `"TestEmbedFiles":["p/p.go"]`, `"XTestEmbedFiles":["p/p.go"]`, `"EmbedFiles":["p/p.go"]`, `"GoFiles":["other.go"]`} {
+		graph := fakeList + `{"Dir":"/src","ImportPath":"q","Match":["./..."],` + field + "}"
+		if strings.HasPrefix(field, `"GoFiles"`) {
+			graph = strings.Replace(graph, `"p.go"`, `"ignored.go"`, 1)
+		}
+		got, err := affected([]byte(graph), map[string][]int{"p/p.go": {}})
+		if err != nil || !got["p"] || !got["q"] {
+			t.Errorf("%s: %v %v", field, got, err)
+		}
+	}
+}
+
+func TestMissingPackageResult(t *testing.T) {
+	f := newFake(t)
+	f.answer("test patched", Execution{Stdout: events("run TestA", "pass TestA", "run TestB", "run TestB/x", "pass TestB/x", "pass TestB")})
+	r, err := f.pipeline().Verify(t.Context(), testSource(), testPatch())
+	if err != nil || r.Reason != ReasonTestsMissing || !strings.Contains(r.Detail, "package p") {
+		t.Errorf("%v %v", r, err)
+	}
+}
