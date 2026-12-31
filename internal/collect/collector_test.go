@@ -1,6 +1,7 @@
 package collect
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -8,6 +9,8 @@ import (
 	"net/http"
 	"reflect"
 	"slices"
+	"strconv"
+	"strings"
 	"sync"
 	"testing"
 	"testing/synctest"
@@ -281,6 +284,48 @@ func TestScheduleLimitsConcurrencyAndSpreadsTheRounds(t *testing.T) {
 			t.Error("the first collections started together")
 		}
 	})
+}
+
+// One service in 20 never answers, and holds its place until the time limits.
+func TestARoundOf1000ServicesFitsInTheInterval(t *testing.T) {
+	for concurrency, late := range map[int]bool{DefaultSchedule().Concurrency: false, 8: true} {
+		t.Run(fmt.Sprint(concurrency), func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				limits := DefaultFetchLimits()
+				fetch := func(ctx context.Context, target Target) ([]byte, []byte, error) {
+					if n, _ := strconv.Atoi(target.Service); n%20 == 0 {
+						sleep(ctx, limits.CPUDuration+2*limits.Grace)
+						return nil, nil, errors.New("timeout")
+					}
+					sleep(ctx, limits.CPUDuration+200*time.Millisecond)
+					return []byte("cpu"), []byte("heap"), nil
+				}
+				names := make([]string, 1000)
+				for i := range names {
+					names[i] = fmt.Sprintf("%04d", i)
+				}
+				var log bytes.Buffer
+				sink := &memory{}
+				c := collector(services(names...), fetchFunc(fetch), sink)
+				c.Schedule = DefaultSchedule()
+				c.Schedule.Concurrency = concurrency
+				c.Log = slog.New(slog.NewTextHandler(&log, &slog.HandlerOptions{Level: slog.LevelWarn}))
+				start := time.Now()
+				c.round(t.Context())
+				took := time.Since(start)
+				t.Logf("%d at the same time: %s", concurrency, took)
+				if got := len(sink.sent); got != 950 {
+					t.Errorf("%d services collected, want 950", got)
+				}
+				if (took > c.Schedule.Interval) != late {
+					t.Errorf("the round took %s", took)
+				}
+				if warned := strings.Contains(log.String(), "longer than the interval"); warned != late {
+					t.Errorf("warned = %t, want %t", warned, late)
+				}
+			})
+		})
+	}
 }
 
 type measureFunc func(context.Context, []Target) (map[string]finding.Throttling, error)

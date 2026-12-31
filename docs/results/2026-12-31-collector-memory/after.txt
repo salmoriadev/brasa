@@ -1,0 +1,12 @@
+linux, refused=false, 24 at the same time, 48 services, two profiles of 1.90 MiB each, GOMEMLIMIT=400MiB: peak of 372 MiB, limit of 512 MiB
+linux, refused=false, 24 at the same time, 48 services, two profiles of 1.90 MiB each, GOMEMLIMIT=400MiB: peak of 379 MiB, limit of 512 MiB
+linux, refused=false, 24 at the same time, 48 services, two profiles of 1.90 MiB each, GOMEMLIMIT=400MiB: peak of 358 MiB, limit of 512 MiB
+linux, refused=false, 64 at the same time, 128 services, two profiles of 1.90 MiB each, GOMEMLIMIT=400MiB: peak of 433 MiB, limit of 512 MiB
+linux, refused=false, 64 at the same time, 128 services, two profiles of 1.90 MiB each, GOMEMLIMIT=400MiB: peak of 430 MiB, limit of 512 MiB
+linux, refused=false, 64 at the same time, 128 services, two profiles of 1.90 MiB each, GOMEMLIMIT=400MiB: peak of 410 MiB, limit of 512 MiB
+linux, refused=false, 8 at the same time, 16 services, two profiles of 1.90 MiB each, GOMEMLIMIT=400MiB: peak of 249 MiB, limit of 512 MiB
+linux, refused=false, 8 at the same time, 16 services, two profiles of 1.90 MiB each, GOMEMLIMIT=400MiB: peak of 311 MiB, limit of 512 MiB
+linux, refused=false, 8 at the same time, 16 services, two profiles of 1.90 MiB each, GOMEMLIMIT=400MiB: peak of 274 MiB, limit of 512 MiB
+linux, refused=true, 24 at the same time, 48 services, two profiles of 1.90 MiB each, GOMEMLIMIT=400MiB: peak of 192 MiB, limit of 512 MiB
+linux, refused=true, 24 at the same time, 48 services, two profiles of 1.90 MiB each, GOMEMLIMIT=400MiB: peak of 178 MiB, limit of 512 MiB
+linux, refused=true, 24 at the same time, 48 services, two profiles of 1.90 MiB each, GOMEMLIMIT=400MiB: peak of 182 MiB, limit of 512 MiB

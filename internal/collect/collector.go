@@ -33,9 +33,11 @@ type Schedule struct {
 	Concurrency int
 }
 
-// DefaultSchedule returns the values used when none is chosen.
+// DefaultSchedule returns the values used when none is chosen. With 24 at the
+// same time, a round of 1,000 services fits in the interval, and the memory stays
+// below the limit of the chart: test/load/memory measures it.
 func DefaultSchedule() Schedule {
-	return Schedule{Interval: 5 * time.Minute, Spread: time.Minute, Concurrency: 8}
+	return Schedule{Interval: 5 * time.Minute, Spread: time.Minute, Concurrency: 24}
 }
 
 // Collector takes the profiles of every service, round after round.
@@ -62,6 +64,7 @@ func (c *Collector) Run(ctx context.Context) {
 }
 
 func (c *Collector) round(ctx context.Context) {
+	start := time.Now()
 	targets, err := c.Discoverer.Discover(ctx)
 	if ctx.Err() != nil {
 		return
@@ -90,7 +93,12 @@ func (c *Collector) round(ctx context.Context) {
 		})
 	}
 	wg.Wait()
-	c.Log.Info("round finished", "services", len(targets))
+	took := time.Since(start)
+	c.Log.Info("round finished", "services", len(targets), "took", took)
+	if took > c.Schedule.Interval && ctx.Err() == nil {
+		c.Log.Warn("the round took longer than the interval, so the next one is late: raise the concurrency or the interval",
+			"took", took, "interval", c.Schedule.Interval, "concurrency", c.Schedule.Concurrency)
+	}
 }
 
 // measure asks the meter about all the services. The profiles are collected
