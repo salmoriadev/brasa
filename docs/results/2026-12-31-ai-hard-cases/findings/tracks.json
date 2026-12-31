@@ -1,0 +1,9 @@
+{
+  "rule": "concat-loop",
+  "service": "tracks",
+  "module": "github.com/salmoriadev/brasa/examples/eval2",
+  "function": "github.com/salmoriadev/brasa/examples/eval2/tracks.Path",
+  "file": "tracks/tracks.go",
+  "line": 44,
+  "resource": "cpu"
+}

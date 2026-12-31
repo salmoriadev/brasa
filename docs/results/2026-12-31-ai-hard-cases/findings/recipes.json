@@ -1,0 +1,9 @@
+{
+  "rule": "regex-hot",
+  "service": "recipes",
+  "module": "github.com/salmoriadev/brasa/examples/eval2",
+  "function": "github.com/salmoriadev/brasa/examples/eval2/recipes.Scale.1",
+  "file": "recipes/recipes.go",
+  "line": 19,
+  "resource": "cpu"
+}

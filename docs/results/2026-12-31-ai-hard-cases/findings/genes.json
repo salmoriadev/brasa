@@ -1,0 +1,9 @@
+{
+  "rule": "concat-loop",
+  "service": "genes",
+  "module": "github.com/salmoriadev/brasa/examples/eval2",
+  "function": "github.com/salmoriadev/brasa/examples/eval2/genes.Opposite",
+  "file": "genes/genes.go",
+  "line": 22,
+  "resource": "cpu"
+}

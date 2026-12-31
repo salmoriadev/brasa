@@ -227,6 +227,19 @@ func TestFixedUnsure(t *testing.T) {
 	wantUnsupported(t, "directive before", oneFile(finding.RuleRegexHot, "Valid", directive))
 }
 
+// The profile names the closure, and the fix goes in the function around it.
+func TestFixedInAClosure(t *testing.T) {
+	src := "package main\n\nimport \"regexp\"\n\nfunc F() func(string) bool {\n" +
+		"\treturn func(s string) bool { return regexp.MustCompile(`^a+$`).MatchString(s) }\n}\n"
+	for _, name := range []string{"F.func1", "F.1"} {
+		p, err := Fixed{}.Propose(t.Context(), oneFile(finding.RuleRegexHot, name, src))
+		if err != nil || !strings.Contains(p.Patch.Diff, "+var fPattern = regexp.MustCompile(`^a+$`)") {
+			t.Errorf("%s: err = %v\n%s", name, err, p.Patch.Diff)
+		}
+	}
+	wantUnsupported(t, "closure of another function", oneFile(finding.RuleRegexHot, "G.func1", src))
+}
+
 func wantUnsupported(t *testing.T, name string, req Request) {
 	t.Helper()
 	if p, err := (Fixed{}).Propose(t.Context(), req); !errors.Is(err, ErrUnsupported) {

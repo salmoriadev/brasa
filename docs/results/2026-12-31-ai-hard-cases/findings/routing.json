@@ -1,0 +1,7 @@
+{
+  "rule": "regex-hot",
+  "service": "routing",
+  "module": "github.com/salmoriadev/brasa/examples/eval",
+  "function": "github.com/salmoriadev/brasa/examples/eval/routing.matches",
+  "file": "routing/routing.go"
+}

@@ -1,0 +1,7 @@
+{
+  "rule": "regex-hot",
+  "service": "auditlog",
+  "module": "github.com/salmoriadev/brasa/examples/eval",
+  "function": "github.com/salmoriadev/brasa/examples/eval/auditlog.(*Redactor).line",
+  "file": "auditlog/auditlog.go"
+}

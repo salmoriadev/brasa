@@ -1,0 +1,9 @@
+{
+  "rule": "regex-hot",
+  "service": "customs",
+  "module": "github.com/salmoriadev/brasa/examples/eval2",
+  "function": "github.com/salmoriadev/brasa/examples/eval2/customs.shape.check",
+  "file": "customs/customs.go",
+  "line": 36,
+  "resource": "cpu"
+}

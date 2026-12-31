@@ -1,0 +1,9 @@
+{
+  "rule": "concat-loop",
+  "service": "labels",
+  "module": "github.com/salmoriadev/brasa/examples/eval",
+  "function": "github.com/salmoriadev/brasa/examples/eval/labels.join",
+  "file": "labels/labels.go",
+  "line": 24,
+  "resource": "cpu"
+}
