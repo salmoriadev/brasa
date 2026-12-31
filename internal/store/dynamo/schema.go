@@ -21,6 +21,7 @@ import (
 //	Finding     FINDING#<fingerprint> META                STATE#<state>#<shard>  <fingerprint>
 //	Occurrence  FINDING#<fingerprint> SERVICE#<service>   SERVICE#<service>      <fingerprint>
 //	Attempt     FINDING#<fingerprint> ATTEMPT#<id>        -                      -
+//	Checks      SERVICE#<service>     CHECKS              -                      -
 //	Collection  COLLECTION#<id>       META                -                      -
 //
 // The index has its own attributes instead of inverting PK and SK. Inverted, the
@@ -49,7 +50,10 @@ const (
 	attrAttempt      = "attempt_json"
 	attrWriter       = "writer"
 
+	attrChecked = "checked_"
+
 	metaKey       = "META"
+	checksKey     = "CHECKS"
 	servicePrefix = "SERVICE#"
 	attemptPrefix = "ATTEMPT#"
 )
@@ -99,6 +103,16 @@ func findingKey(fingerprint, sk string) item {
 
 func collectionKey(id string) item {
 	return item{attrPK: &text{Value: "COLLECTION#" + id}, attrSK: &text{Value: metaKey}}
+}
+
+func checksOf(service string) item {
+	return item{attrPK: &text{Value: servicePrefix + service}, attrSK: &text{Value: checksKey}}
+}
+
+// checkedAttr is the attribute with the last answer of a rule. An expression
+// does not accept a hyphen in a name, and no rule has an underscore.
+func checkedAttr(rule finding.RuleID) string {
+	return attrChecked + strings.ReplaceAll(string(rule), "-", "_")
 }
 
 func stateKey(state store.State, shard uint32) string {

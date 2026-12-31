@@ -87,7 +87,7 @@ func (r ConcatLoop) Evaluate(in Input, limits Thresholds) Outcome {
 		detail = append(detail, "source not found for "+unconfirmed[0].Function)
 	}
 
-	out := Outcome{Rule: r.ID(), Status: StatusClean, Findings: found, Detail: strings.Join(detail, "; ")}
+	out := Outcome{Rule: r.ID(), Status: StatusClean, Findings: found, Detail: strings.Join(detail, "; "), Partial: len(detail) > 0}
 	switch {
 	case len(found) > 0:
 		out.Status = StatusFound

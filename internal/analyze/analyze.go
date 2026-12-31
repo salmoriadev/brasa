@@ -73,3 +73,14 @@ func FindingsOf(outcomes []rules.Outcome) []finding.Finding {
 	}
 	return all
 }
+
+// Answered lists the rules whose outcome is complete.
+func Answered(outcomes []rules.Outcome) []finding.RuleID {
+	var answered []finding.RuleID
+	for _, o := range outcomes {
+		if o.Complete() {
+			answered = append(answered, o.Rule)
+		}
+	}
+	return answered
+}

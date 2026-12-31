@@ -258,3 +258,80 @@ func TestEmptyReport(t *testing.T) {
 		t.Errorf("text\n%s", text)
 	}
 }
+
+func TestFixedIsNotTheSameAsNotSeen(t *testing.T) {
+	at := func(minutes int) time.Time { return day.Add(time.Duration(minutes) * time.Minute) }
+	const rule = finding.RuleRegexHot
+	for name, tt := range map[string]struct {
+		// checked is the last complete check, in minutes. The finding was last
+		// seen at 0.
+		checked int
+		now     int
+		want    string
+	}{
+		"just seen":                      {0, 5, "current"},
+		"missing in one round":           {5, 6, "current"},
+		"missing just under the limit":   {14, 15, "current"},
+		"missing for 3 rounds":           {15, 16, "fixed"},
+		"fixed, then the service left":   {30, 1000, "fixed"},
+		"no answer, still recent":        {0, 60, "current"},
+		"no answer anymore":              {0, 61, "not seen"},
+		"one missing round, then silent": {5, 100, "not seen"},
+		"never checked, recent":          {-1, 30, "current"},
+		"never checked, old":             {-1, 100, "not seen"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			s := newStore()
+			all := records(t, s, at(0), regex("a", "m", "m.F", 1), regex("other", "m", "m.F", 2))
+			// The other service has news all the time, and must not change.
+			checks := func(service string, minutes int) {
+				if err := s.SaveChecks(t.Context(), store.Collected{ID: "x", Service: service, CollectedAt: at(minutes)}, []finding.RuleID{rule}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if tt.checked >= 0 {
+				checks("a", tt.checked)
+			}
+			all = append(all, records(t, s, at(tt.now), regex("other", "m", "m.F", 2))...)
+			checks("other", tt.now)
+			loaded, err := LoadChecks(t.Context(), s, all)
+			if err != nil {
+				t.Fatal(err)
+			}
+			report := NewAt(all, loaded, at(tt.now))
+			got := "current"
+			switch {
+			case len(report.Fixed) == 1 && len(report.NotSeen) == 0:
+				got = "fixed"
+			case len(report.NotSeen) == 1 && len(report.Fixed) == 0:
+				got = "not seen"
+			case len(report.Fixed)+len(report.NotSeen) > 0:
+				t.Fatalf("fixed %+v, not seen %+v", report.Fixed, report.NotSeen)
+			}
+			if got != tt.want {
+				t.Errorf("%s, want %s", got, tt.want)
+			}
+			cores := 2.0
+			if tt.want == "current" {
+				cores = 3
+			}
+			if len(report.SameCode) != 1 || !near(report.SameCode[0].KnownCores, cores) || !near(report.SamePattern[0].KnownCores, cores) {
+				t.Errorf("groups %+v, want %v cores", report.SameCode, cores)
+			}
+			for text, want := range map[string]bool{"Fixed: ": got == "fixed", "Not seen: ": got == "not seen"} {
+				if strings.Contains(string(report.Text()), text) != want {
+					t.Errorf("text %q shown = %t:\n%s", text, !want, report.Text())
+				}
+			}
+		})
+	}
+}
+
+func TestACheckOfAnotherRuleSaysNothing(t *testing.T) {
+	s := newStore()
+	all := records(t, s, day, regex("a", "m", "m.F", 1))
+	checks := Checks{"a": {finding.RuleGCPressure: day.Add(30 * time.Minute)}}
+	if r := NewAt(all, checks, day.Add(31*time.Minute)); len(r.Fixed)+len(r.NotSeen) != 0 || len(r.SameCode) != 1 {
+		t.Errorf("report %+v", r)
+	}
+}

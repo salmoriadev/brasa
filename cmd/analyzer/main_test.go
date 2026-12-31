@@ -16,6 +16,7 @@ import (
 	"github.com/salmoriadev/brasa/internal/finding"
 	"github.com/salmoriadev/brasa/internal/fleet"
 	"github.com/salmoriadev/brasa/internal/store"
+	"github.com/salmoriadev/brasa/internal/store/memory"
 )
 
 const examplesModule = "github.com/salmoriadev/brasa/examples/"
@@ -184,6 +185,12 @@ func TestParseRefusesBadValues(t *testing.T) {
 		{"-concurrency=100"},
 		{"-visibility=1s"},
 		{"-visibility=2h"},
+		{"-report", "-profiles=a"},
+		{"-report", "-test-storage=a"},
+		{"-report", "-resend-dead=1"},
+		{"-report", "-concurrency=2"},
+		{"-report", "-format=xml"},
+		{"-report", "-module=a=b"},
 		{"-resend-dead=0"},
 		{"-resend-dead=-1"},
 		{"-resend-dead=10001"},
@@ -269,6 +276,31 @@ func TestResendSaysHowMany(t *testing.T) {
 		}
 	}
 	if err := run(t.Context(), []string{"-resend-dead=1"}, io.Discard, io.Discard); !errors.Is(err, errNoStorage) {
+		t.Errorf("without storage: %v", err)
+	}
+}
+
+func TestStoredFleet(t *testing.T) {
+	s := memory.NewFindings(time.Now)
+	seen := time.Date(2026, 1, 2, 0, 0, 0, 0, time.UTC)
+	f := finding.Finding{Rule: finding.RuleRegexHot, Service: "a", Function: "m.F", Fingerprint: "f1", Resource: finding.ResourceCPU, Share: 0.5, Cores: 1}
+	if _, err := s.Record(t.Context(), store.Collected{ID: "1", Service: "a", CollectedAt: seen}, []finding.Finding{f}); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SaveChecks(t.Context(), store.Collected{ID: "2", Service: "a", CollectedAt: seen.Add(time.Hour)}, []finding.RuleID{f.Rule}); err != nil {
+		t.Fatal(err)
+	}
+	report, err := storedFleet(t.Context(), s, seen.Add(time.Hour))
+	if err != nil || len(report.Fixed) != 1 || len(report.SameCode) != 0 {
+		t.Fatalf("report %+v, error %v", report, err)
+	}
+	for format, want := range map[string]string{"text": "Fixed: ", "json": `"last_checked": "2026-01-02T01:00:00Z"`} {
+		var out bytes.Buffer
+		if err := printReport(report, format, &out); err != nil || !strings.Contains(out.String(), want) {
+			t.Errorf("%s: error %v\n%s", format, err, out.String())
+		}
+	}
+	if err := run(t.Context(), []string{"-report"}, io.Discard, io.Discard); !errors.Is(err, errNoStorage) {
 		t.Errorf("without storage: %v", err)
 	}
 }

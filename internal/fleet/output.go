@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"time"
 	"unicode"
 	"unicode/utf16"
 	"unicode/utf8"
@@ -86,6 +87,25 @@ func (r Report) Text() []byte {
 		}
 	}
 
+	gone := func(title string, list []Gone) {
+		if len(list) == 0 {
+			return
+		}
+		line("")
+		line("%s", title)
+		for _, g := range list {
+			checked := "never"
+			if !g.LastChecked.IsZero() {
+				checked = moment(g.LastChecked)
+			}
+			line("  %s, %s in %s, last checked %s", Printable(string(g.Rule)), Printable(cmp.Or(g.Function, "the whole process")),
+				Printable(cmp.Or(g.Module, "an unknown module")), checked)
+			line("     %s", g.text(g.Rule))
+		}
+	}
+	gone("Fixed: a later check did not find it. The code may also be called less now.", r.Fixed)
+	gone("Not seen: no recent answer about the service. This does not mean fixed.", r.NotSeen)
+
 	if len(r.Undecided) > 0 {
 		line("")
 		line("Insufficient data. This is not a clean result.")
@@ -130,8 +150,10 @@ func (o Occurrence) text(rule finding.RuleID) string {
 		cores = fmt.Sprintf("%.3f cores", *o.Cores)
 	}
 	return fmt.Sprintf("- %s: %s, %.1f%% of %s, last seen %s",
-		Printable(o.Service), cores, 100*o.Share, resourceName(o.Resource), o.LastSeen.UTC().Format("2006-01-02 15:04:05Z"))
+		Printable(o.Service), cores, 100*o.Share, resourceName(o.Resource), moment(o.LastSeen))
 }
+
+func moment(t time.Time) string { return t.UTC().Format("2006-01-02 15:04:05Z") }
 
 func resourceName(r finding.Resource) string {
 	switch r {

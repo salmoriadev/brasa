@@ -14,6 +14,7 @@ import (
 	"fmt"
 	"slices"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/service/dynamodb"
@@ -142,6 +143,63 @@ func (s *Findings) finishCollection(ctx context.Context, c store.Collected) (boo
 		return holds(refused.Item, attrWriter, writer), nil
 	}
 	return err == nil, err
+}
+
+// SaveChecks implements store.Findings. It takes one write, unless a collection
+// arrives out of order: then each rule may have another time, and goes alone.
+func (s *Findings) SaveChecks(ctx context.Context, c store.Collected, rules []finding.RuleID) error {
+	if err := store.CheckRules(c, rules); err != nil || len(rules) == 0 {
+		return err
+	}
+	save := func(rules []finding.RuleID) error {
+		var set, condition []string
+		for _, rule := range rules {
+			name := checkedAttr(rule)
+			set = append(set, name+" = :at")
+			condition = append(condition, "(attribute_not_exists("+name+") OR "+name+" < :at)")
+		}
+		return s.update(ctx, &dynamodb.UpdateItemInput{
+			Key:                       checksOf(c.Service),
+			UpdateExpression:          new("SET " + strings.Join(set, ", ")),
+			ConditionExpression:       new(strings.Join(condition, " AND ")),
+			ExpressionAttributeValues: item{":at": moment(c.CollectedAt)},
+		})
+	}
+	// Twice the same name is not a valid expression.
+	rules = slices.Compact(slices.Sorted(slices.Values(rules)))
+	err := save(rules)
+	if !errors.As(err, new(*types.ConditionalCheckFailedException)) {
+		return err
+	}
+	for _, rule := range rules {
+		if err := ignoreCondition(save([]finding.RuleID{rule})); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Checks implements store.Findings.
+func (s *Findings) Checks(ctx context.Context, service string) (map[finding.RuleID]time.Time, error) {
+	out, err := s.client.GetItem(ctx, &dynamodb.GetItemInput{
+		TableName: new(s.table), Key: checksOf(service), ConsistentRead: new(true),
+	})
+	if err != nil {
+		return nil, fmt.Errorf("get the checks of a service: %w", err)
+	}
+	checks := map[finding.RuleID]time.Time{}
+	for name := range out.Item {
+		rule, ok := strings.CutPrefix(name, attrChecked)
+		if !ok {
+			continue
+		}
+		at, err := readMoment(out.Item, name)
+		if err != nil {
+			return nil, err
+		}
+		checks[finding.RuleID(strings.ReplaceAll(rule, "_", "-"))] = at
+	}
+	return checks, nil
 }
 
 // Get implements store.Findings.

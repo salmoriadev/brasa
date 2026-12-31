@@ -54,7 +54,14 @@ type Outcome struct {
 	// Detail explains the status in one sentence.
 	Detail   string            `json:"detail,omitempty"`
 	Findings []finding.Finding `json:"findings,omitempty"`
+	// Partial means that something the rule needs was missing, so a finding that
+	// is not here may still exist.
+	Partial bool `json:"partial,omitempty"`
 }
+
+// Complete says whether a finding that is not in the outcome was really not
+// there, among what the profile sampled.
+func (o Outcome) Complete() bool { return o.Status != StatusInsufficientData && !o.Partial }
 
 // Rule evaluates one waste pattern. Implementations are pure: same input, same
 // outcome.

@@ -3,6 +3,7 @@ package memory
 import (
 	"context"
 	"crypto/rand"
+	"errors"
 	"fmt"
 	"maps"
 	"slices"
@@ -20,6 +21,7 @@ type Findings struct {
 	mu          sync.Mutex
 	collections map[string]bool
 	entries     map[string]*entry
+	checks      map[string]map[finding.RuleID]time.Time
 }
 
 var _ store.Findings = (*Findings)(nil)
@@ -33,7 +35,7 @@ type entry struct {
 
 // NewFindings creates an empty store that reads the time from now.
 func NewFindings(now func() time.Time) *Findings {
-	return &Findings{now: now, collections: map[string]bool{}, entries: map[string]*entry{}}
+	return &Findings{now: now, collections: map[string]bool{}, entries: map[string]*entry{}, checks: map[string]map[finding.RuleID]time.Time{}}
 }
 
 // Record implements store.Findings.
@@ -88,6 +90,39 @@ func (s *Findings) Get(ctx context.Context, fingerprint string) (store.Record, e
 		return store.Record{}, err
 	}
 	return e.record(fingerprint), nil
+}
+
+// SaveChecks implements store.Findings.
+func (s *Findings) SaveChecks(ctx context.Context, c store.Collected, rules []finding.RuleID) error {
+	if err := errors.Join(ctx.Err(), store.CheckRules(c, rules)); err != nil {
+		return err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	checks := s.checks[c.Service]
+	if checks == nil {
+		checks = map[finding.RuleID]time.Time{}
+		s.checks[c.Service] = checks
+	}
+	at := c.CollectedAt.Round(0).UTC()
+	for _, rule := range rules {
+		if at.After(checks[rule]) {
+			checks[rule] = at
+		}
+	}
+	return nil
+}
+
+// Checks implements store.Findings.
+func (s *Findings) Checks(ctx context.Context, service string) (map[finding.RuleID]time.Time, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	checks := map[finding.RuleID]time.Time{}
+	maps.Copy(checks, s.checks[service])
+	return checks, nil
 }
 
 // ByService implements store.Findings.

@@ -219,6 +219,11 @@ func (w *Worker) process(ctx context.Context, m store.Collected, log *slog.Logge
 	if err != nil {
 		return fmt.Errorf("record: %w", err)
 	}
+	// After the findings, so that none of them looks fixed for a moment. A
+	// repeated message does it again, in case the first one stopped here.
+	if err := w.findings.SaveChecks(ctx, m, Answered(outcomes)); err != nil {
+		return fmt.Errorf("save the checks: %w", err)
+	}
 	for _, o := range outcomes {
 		if o.Status == rules.StatusInsufficientData {
 			// Only the log has this: the storage keeps findings.
