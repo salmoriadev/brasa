@@ -29,6 +29,10 @@ jobs:
   integration:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [cli, gate, rest]
     services:
       moto:
         image: motoserver/moto:5.2.7@sha256:9d6a02f85c40484818cece7a5f54cb27ca4a5eabcfe395c8da1462dcd4997219
@@ -51,7 +55,7 @@ jobs:
           curl -fsS --retry 30 --retry-delay 1 --retry-all-errors "$BRASA_MOTO_ENDPOINT/moto-api/" >/dev/null
           # Any answer will do: without a signature, DynamoDB Local answers 400.
           curl -sS --retry 30 --retry-delay 1 --retry-all-errors "$BRASA_DYNAMODB_ENDPOINT" >/dev/null
-      - run: make test-integration
+      - run: make test-integration PART=${{ matrix.part }}
 
   # Each test creates its own k3d cluster.
   cluster:

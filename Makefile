@@ -24,5 +24,13 @@ vuln:
 	@set -e; for m in $(MODULES); do echo "vuln $$m"; (cd $$m && $(VULN) ./...); done
 
 # Needs Docker. Locally: DOCKER_CONTEXT=colima-brasa make test-integration
+# CI runs the parts on separate machines. Together they are every package: "rest"
+# is whatever the other two leave out.
+PART := all
+PACKAGES_all := ./...
+PACKAGES_cli := ./cmd/brasa
+PACKAGES_gate := ./internal/verify/...
+PACKAGES_rest = $(shell go list ./... | grep -vE '/(cmd/brasa|internal/verify|internal/verify/.*)$$')
 test-integration:
-	go test -race -tags=integration ./...
+	$(if $(strip $(PACKAGES_$(PART))),,$(error no packages for PART=$(PART)))
+	go test -race -tags=integration -timeout=15m $(PACKAGES_$(PART))
