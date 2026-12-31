@@ -309,6 +309,7 @@ func TestIntegrationVerifyInterrupted(t *testing.T) {
 }
 
 func TestIntegrationBrokenDependent(t *testing.T) {
+	t.Parallel()
 	out, err := verifyForReal(t.Context(), t, nil, diffTo(t, "[0-9]{5}-?", "[0-9]{5}-"), "-tags", "broken")
 	var r verify.Result
 	if json.Unmarshal([]byte(out), &r) != nil || !errors.Is(err, errRejected) || r.Reason != verify.ReasonBaselineUnreliable || !strings.Contains(r.Detail, "TestBroken") {

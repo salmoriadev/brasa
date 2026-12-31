@@ -61,10 +61,14 @@ func main() {
 	}
 	once()
 	r := &report[int]{rows: make([]int, 2000)}
-	for start := time.Now(); time.Since(start) < time.Second; {
+	// Time alone is not enough: on a busy machine, a second may pass with almost
+	// no CPU, and then hot does not show up in the profile.
+	const minRounds = 20
+	start := time.Now()
+	for round := 0; round < minRounds || time.Since(start) < time.Second; round++ {
 		sink = r.build()
 		sink = clean(20000)
-		for range 200 {
+		for range 2000 {
 			hot("some-words")
 		}
 	}
