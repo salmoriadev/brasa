@@ -55,3 +55,14 @@ func Noisy(comparisons []Comparison, limit, clearGain float64) []string {
 func clearlyFaster(c Comparison, gain float64) bool {
 	return slices.Max(c.Candidate) < slices.Min(c.Base) && -c.Delta >= gain
 }
+
+// TimeSpread returns the larger relative spread of the two versions.
+func TimeSpread(c Comparison) float64 {
+	return max(spread(c.Base), spread(c.Candidate))
+}
+
+// ClearTimeGain checks separation and size relative to noise. The caller
+// still checks coverage, significance and the minimum gain.
+func ClearTimeGain(c Comparison, factor float64) bool {
+	return clearlyFaster(c, factor*TimeSpread(c))
+}

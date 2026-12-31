@@ -192,6 +192,7 @@ func body(p Publication) (string, error) {
 	b.WriteString("| Benchmark | Covers the function | Metric | Samples | Original | Patched | Change | p |\n")
 	b.WriteString("|---|---|---|---|---:|---:|---:|---:|\n")
 	b.WriteString(list(rows(r.Benchmark.Comparisons), maxTable, "\n%d more rows are not shown."))
+	writeNoise(&b, r.Benchmark.Comparisons)
 	if r.Benchmark.Discarded != nil {
 		b.WriteString("\nThis is the second measurement. The first one was discarded whole: " +
 			code(r.Benchmark.Discarded.Detail, maxDetail) + "\n")

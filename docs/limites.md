@@ -6,7 +6,6 @@ Atualizado em 30/12/2026. Cada item é uma entrega pequena, com o próprio PR. A
 
 | # | Limite | Próxima entrega | Pronto quando |
 |---|---|---|---|
-| 1 | Um benchmark instável recusa o patch, mesmo sem passar pelo código alterado. No [Thanos](results/2026-12-30-thanos/), 3 de 72 bastaram | Simular critérios que cobrem ruído só do que decide, antes de medir de novo. Não vale escolher o que aprova o Thanos | A decisão está em `decisoes.md`, com a chance de aceitar um patch sem ganho |
 | 2 | A trava roda todos os testes do módulo. Se um falha antes do patch, tudo é recusado, mesmo que o teste não use o código alterado. Foi o que aconteceu no Thanos | Estudar testar só os pacotes que dependem do arquivo alterado e mostrar no PR o que ficou de fora | A decisão está em `decisoes.md`, com o risco, e há teste de um patch que quebra um pacote dependente |
 | 3 | O peso da coleta não foi comprovado. A única rodada final foi inválida e o p99 observado subiu 35,2%, cerca de 0,5 ms | Repetir com o Mac livre e na tomada, sem mudar a regra que invalida a rodada | Há uma rodada válida, qualquer que seja o número |
 | 4 | Só `regex-hot` e `concat-loop` geram patch | Uma terceira regra, escolhida pelo que aparece em projetos abertos, com calibração e avaliação próprias | Acha o defeito em serviços que não foram usados para calibrar, sem alarme falso |
