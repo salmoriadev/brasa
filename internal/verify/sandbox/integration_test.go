@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -74,6 +75,8 @@ func TestRace(t *testing.T) {
 // parallel tests.
 var slots = make(chan struct{}, 4)
 
+var pulling sync.Mutex
+
 // dockerSandbox creates a sandbox with its own container prefix and checks at
 // the end that it left nothing behind.
 func dockerSandbox(t testing.TB, change func(*Config)) *Docker {
@@ -94,6 +97,13 @@ func dockerSandbox(t testing.TB, change func(*Config)) *Docker {
 		change(&cfg)
 	}
 	d, err := New(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Most tests skip Prepare, which is what downloads the image.
+	pulling.Lock()
+	err = d.ensureImage(t.Context())
+	pulling.Unlock()
 	if err != nil {
 		t.Fatal(err)
 	}
