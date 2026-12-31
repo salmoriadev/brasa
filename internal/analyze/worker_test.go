@@ -517,7 +517,7 @@ func TestPanicDoesNotStopTheWorker(t *testing.T) {
 			if in.Service == "bad" {
 				panic("bug in a rule")
 			}
-			return rules.Outcome{Status: rules.StatusClean}
+			return rules.Outcome{Rule: "test-rule", Status: rules.StatusClean}
 		}))
 		runFor(t, w, time.Hour)
 		if len(e.records(t)) != 2 || !slices.Equal(e.dead(t), []string{"bad"}) {
@@ -640,4 +640,74 @@ func TestRulesReceiveEverything(t *testing.T) {
 	if err != nil || FindingsOf(outcomes)[2].Cores != 0 {
 		t.Errorf("cores without a profile: %+v, %v", outcomes, err)
 	}
+}
+
+// One service is fixed, one stops being collected and one is not enough to tell.
+func TestReportAfterAFix(t *testing.T) {
+	bubble(t, func(t *testing.T) {
+		e := newEnv(t)
+		for _, s := range []string{"fixed", "stopped", "idle", "same"} {
+			e.send(t, e.message(t, s+"-1", s, collected))
+		}
+		runFor(t, e.worker(), time.Minute)
+		later := collected.Add(20 * time.Minute)
+		clean := profiletest.CPU(profiletest.S(400, "main.work", "main.main"))
+		few := profiletest.CPU(profiletest.S(2, "main.work", "main.main"))
+		e.send(t,
+			store.Collected{ID: "fixed-2", Service: "fixed", CPU: e.put(t, clean), CollectedAt: later},
+			store.Collected{ID: "idle-2", Service: "idle", CPU: e.put(t, few), CollectedAt: later},
+			e.message(t, "same-2", "same", later))
+		runFor(t, e.worker(), time.Minute)
+
+		records := e.records(t)
+		checks, err := fleet.LoadChecks(t.Context(), e.findings, records)
+		if err != nil {
+			t.Fatal(err)
+		}
+		services := func(list []fleet.Gone) (names []string) {
+			for _, g := range list {
+				if g.Rule == finding.RuleRegexHot {
+					names = append(names, g.Service)
+				}
+			}
+			slices.Sort(names)
+			return slices.Compact(names)
+		}
+		report := fleet.NewAt(records, checks, later.Add(50*time.Minute))
+		if got := services(report.Fixed); !slices.Equal(got, []string{"fixed"}) {
+			t.Errorf("fixed %v", got)
+		}
+		if got := services(report.NotSeen); !slices.Equal(got, []string{"idle", "stopped"}) {
+			t.Errorf("not seen %v", got)
+		}
+		if len(report.SamePattern) != 1 || !slices.Equal(report.SamePattern[0].Services, []string{"same"}) {
+			t.Errorf("current %+v", report.SamePattern)
+		}
+	})
+}
+
+// uncheckable fails to save the checks once.
+type uncheckable struct {
+	store.Findings
+	failed atomic.Bool
+}
+
+func (u *uncheckable) SaveChecks(ctx context.Context, c store.Collected, r []finding.RuleID) error {
+	if !u.failed.Swap(true) {
+		return errors.New("busy")
+	}
+	return u.Findings.SaveChecks(ctx, c, r)
+}
+
+func TestChecksAreSavedOnTheNextAttempt(t *testing.T) {
+	bubble(t, func(t *testing.T) {
+		e := newEnv(t)
+		e.findings = &uncheckable{Findings: e.findings}
+		e.send(t, e.message(t, "1", "a", collected))
+		runFor(t, e.worker(), time.Hour)
+		checks, err := e.findings.Checks(t.Context(), "a")
+		if err != nil || !checks[finding.RuleRegexHot].Equal(collected) || len(e.dead(t)) != 0 {
+			t.Errorf("checks %v, dead letters %v, error %v", checks, e.dead(t), err)
+		}
+	})
 }

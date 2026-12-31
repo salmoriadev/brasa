@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"regexp"
 	"slices"
 	"time"
 	"unicode/utf8"
@@ -54,6 +55,19 @@ func CheckCollection(c Collected, findings []finding.Finding) ([]finding.Finding
 	return slices.CompactFunc(sorted, func(a, b finding.Finding) bool {
 		return a.Fingerprint == b.Fingerprint
 	}), nil
+}
+
+var ruleName = regexp.MustCompile(`^[a-z]+(-[a-z]+)*$`)
+
+// CheckRules validates the arguments of SaveChecks.
+func CheckRules(c Collected, rules []finding.RuleID) error {
+	for _, rule := range rules {
+		if len(rule) > 64 || !ruleName.MatchString(string(rule)) {
+			return fmt.Errorf("invalid rule %q", rule)
+		}
+	}
+	_, err := CheckCollection(c, nil)
+	return err
 }
 
 // CheckMove validates what can be known before looking at the stored finding.

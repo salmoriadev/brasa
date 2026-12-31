@@ -83,6 +83,7 @@ Uma tabela, com um índice que tem chaves próprias:
 - Perfil ausente ou estragado vai para as mensagens mortas sem travar as outras.
 - `analyzer -resend-dead 100` devolve à fila até 100 mensagens mortas, por exemplo depois de uma queda do armazenamento.
 - `analyzer -profiles <pasta>` imprime o relatório da frota sem fila nem armazenamento.
+- `analyzer -report` imprime o relatório do que os workers gravaram, com "corrigido" separado de "não visto".
 - Nomes vindos dos perfis não são confiáveis e são escapados antes de ir para o terminal.
 
 ## Verificador

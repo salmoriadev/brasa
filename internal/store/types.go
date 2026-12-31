@@ -157,6 +157,13 @@ type Findings interface {
 	// collection never replaces a newer occurrence.
 	Record(ctx context.Context, c Collected, findings []finding.Finding) (recorded bool, err error)
 	Get(ctx context.Context, fingerprint string) (Record, error)
+	// SaveChecks remembers that these rules had a complete answer about the
+	// service at the time of the collection, with findings or not. Without it, a
+	// service that was fixed looks the same as one that is not collected anymore.
+	// It can be repeated, and an older collection never replaces a newer one.
+	SaveChecks(ctx context.Context, c Collected, rules []finding.RuleID) error
+	// Checks returns the last time of each rule for a service, empty when unknown.
+	Checks(ctx context.Context, service string) (map[finding.RuleID]time.Time, error)
 	// ByService lists the findings of a service, ordered by fingerprint.
 	ByService(ctx context.Context, service string) ([]Record, error)
 	// ByState lists up to limit findings, ordered by fingerprint.

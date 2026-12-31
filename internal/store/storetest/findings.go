@@ -33,6 +33,7 @@ func TestFindings(t *testing.T, setup func(t *testing.T, now func() time.Time) s
 		"one winner of a transition":   oneTransition,
 		"refuses a wrong transition":   wrongTransition,
 		"keeps the state when seen":    keepsState,
+		"remembers the checks":         remembersChecks,
 		"unknown finding":              unknownFinding,
 		"attempts are ordered":         ordersAttempts,
 		"refused move saves nothing":   refusedMove,
@@ -537,4 +538,47 @@ func servicesWhileWorking(t *testing.T, s store.Findings, _ *Clock) {
 	r := get(t, s, "aa")
 	equal(t, r.State, store.StateVerifying)
 	equal(t, len(r.Occurrences), n+1)
+}
+
+func remembersChecks(t *testing.T, s store.Findings, _ *Clock) {
+	ctx := context.Background()
+	checks := func(service string) map[finding.RuleID]time.Time {
+		t.Helper()
+		got, err := s.Checks(ctx, service)
+		noError(t, err)
+		return got
+	}
+	save := func(at time.Time, rules ...finding.RuleID) {
+		t.Helper()
+		// The same call again changes nothing.
+		for range 2 {
+			noError(t, s.SaveChecks(ctx, Collection("c"+at.String(), "checkout", at), rules))
+		}
+	}
+	equal(t, len(checks("checkout")), 0)
+	later, latest := Start.Add(time.Hour), Start.Add(2*time.Hour)
+	save(later, finding.RuleRegexHot, finding.RuleGCPressure, finding.RuleRegexHot)
+	want := map[finding.RuleID]time.Time{finding.RuleRegexHot: later, finding.RuleGCPressure: later}
+	equal(t, checks("checkout"), want)
+	save(latest, finding.RuleRegexHot)
+	save(latest)
+	want[finding.RuleRegexHot] = latest
+	equal(t, checks("checkout"), want)
+	// Out of order: news for one rule, old for another.
+	save(later.Add(time.Minute), finding.RuleRegexHot, finding.RuleGCPressure, finding.RuleConcatLoop)
+	want[finding.RuleGCPressure], want[finding.RuleConcatLoop] = later.Add(time.Minute), later.Add(time.Minute)
+	equal(t, checks("checkout"), want)
+	equal(t, len(checks("check")), 0)
+	// It is not a finding.
+	records, err := s.ByService(ctx, "checkout")
+	noError(t, err)
+	equal(t, len(records), 0)
+	for _, rule := range []finding.RuleID{"", "a_b", "A", "a = b"} {
+		if err := s.SaveChecks(ctx, Collection("c", "checkout", Start), []finding.RuleID{rule}); err == nil {
+			t.Errorf("the rule %q was accepted", rule)
+		}
+	}
+	if err := s.SaveChecks(ctx, Collection("c", "", Start), nil); err == nil {
+		t.Error("a collection without a service was accepted")
+	}
 }

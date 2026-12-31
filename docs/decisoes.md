@@ -78,6 +78,7 @@
 | 72 | Coletar 24 serviços ao mesmo tempo, e não 8, e avisar no log quando a rodada passar do intervalo | [Medição](results/2026-12-31-collector-memory/): uma rodada simulada de 1.000 serviços cai de 12 min 56 s para 4 min 34 s, com intervalo de 5 min. No pior caso encontrado, a memória foi de no máximo 379 MiB, de 512 |
 | 73 | O limite de registros de um perfil conta também o que está dentro de amostras e localizações, antes de interpretar | Um perfil pequeno com milhões de linhas vazias em uma só localização passava pela contagem e usava 706 MiB só para ser recusado, o bastante para derrubar o coletor |
 | 74 | `analyzer -resend-dead N` devolve à fila até N mensagens mortas e termina. Quem decide quando é uma pessoa, depois de corrigir a causa. Continuam 5 tentativas. A cópia é enviada antes de apagar a morta | Uma queda do armazenamento de mais de cerca de 7,5 minutos mandava mensagens boas para as mortas e ninguém as devolvia. Enviar antes de apagar pode duplicar, nunca perder, e gravar a mesma coleta de novo não muda nada. Reenviar sozinho faria uma mensagem estragada circular para sempre. O `StartMessageMoveTask` do SQS não aceita limite e continua depois que o comando termina |
+| 75 | Guardar, por serviço, a última resposta completa de cada regra. `analyzer -report` lê o armazenamento e tira do desperdício atual o que foi corrigido (a regra respondeu pelo menos 15 min depois e não achou) e o que não foi visto (nenhuma resposta há mais de 1 h) | Uma coleta sem achado não deixava rastro, então "corrigido" e "parou de ser coletado" pareciam iguais. São 3 rodadas porque um perfil curto pode não pegar código perto do limiar. "Corrigido" também pode ser código menos chamado, e o relatório diz isso. Resposta parcial, como sem o perfil de heap, não conta. Custa uma escrita a mais por coleta |
 
 ## Em aberto
 
@@ -85,5 +86,4 @@
 |---|---|---|
 | Por que o benchmark do `invoice-export` varia tanto | Investigar o coletor de lixo. Até lá, ganho pequeno nesse serviço é recusado | Etapa 6 |
 | Dois programas do mesmo módulo com `main.handler` têm a mesma impressão digital | Incluir a pasta do pacote principal | Etapa 6 |
-| Um serviço corrigido continua no relatório, com a data em que o achado foi visto, porque uma coleta sem achado não deixa rastro | Guardar a última coleta de cada serviço | Issue 16 |
 | Isolamento além de contêiner | Só se rodar código de terceiros | Etapa 6 |

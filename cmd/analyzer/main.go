@@ -47,6 +47,7 @@ type config struct {
 	concurrency int
 	visibility  time.Duration
 	resend      int
+	report      bool
 }
 
 func parse(args []string, stderr io.Writer) (config, error) {
@@ -54,12 +55,13 @@ func parse(args []string, stderr io.Writer) (config, error) {
 	flags := flag.NewFlagSet("analyzer", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	flags.StringVar(&c.profiles, "profiles", "", "analyze a `directory` with one subdirectory per service, print the report and stop")
-	flags.StringVar(&c.format, "format", "text", "`format` of the report: text or json, only with -profiles")
+	flags.StringVar(&c.format, "format", "text", "`format` of the report: text or json, only with -profiles or -report")
 	aws.StorageFlags(flags, &c.target)
 	flags.StringVar(&c.testStorage, "test-storage", "", "run the worker with the profiles of a `directory`, for tests only: the queue is in this process and starts empty, and a collector cannot send to it")
 	flags.IntVar(&c.concurrency, "concurrency", 2, "messages processed at the same time by the worker")
 	flags.DurationVar(&c.visibility, "visibility", time.Minute, "time a message stays hidden if the worker stops without warning")
 	flags.IntVar(&c.resend, "resend-dead", 0, "put up to `n` messages that were given up back in the queue and stop. Do it after fixing what made them fail")
+	flags.BoolVar(&c.report, "report", false, "print the report of the fleet from the storage and stop")
 	flags.Func("source", "module root of a service, a `directory`; concat-loop needs it. It should be the deployed version, which is not checked. Can be repeated", func(dir string) error {
 		c.sources = append(c.sources, dir)
 		return nil
@@ -96,8 +98,12 @@ func parse(args []string, stderr io.Writer) (config, error) {
 		return config{}, fmt.Errorf("-resend-dead must be between 1 and %d", maxResend)
 	case given["profiles"] && c.profiles == "":
 		return config{}, errors.New("-profiles is empty")
-	case !given["profiles"] && (given["format"] || given["module"]):
-		return config{}, errors.New("-format and -module need -profiles")
+	case c.report && (given["profiles"] || given["test-storage"] || given["resend-dead"] || given["concurrency"] || given["visibility"] || given["source"]):
+		return config{}, errors.New("-report only takes -format and the flags of the storage")
+	case !given["profiles"] && given["module"]:
+		return config{}, errors.New("-module needs -profiles")
+	case !given["profiles"] && !c.report && given["format"]:
+		return config{}, errors.New("-format needs -profiles or -report")
 	case c.format != "text" && c.format != "json":
 		return config{}, fmt.Errorf("unknown format %q, want text or json", c.format)
 	case c.concurrency < 1 || c.concurrency > 64:
@@ -131,6 +137,13 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) (err erro
 	if c.resend > 0 {
 		return resend(ctx, s.Queue, c.resend, stdout)
 	}
+	if c.report {
+		report, err := storedFleet(ctx, s.Findings, time.Now())
+		if err != nil {
+			return err
+		}
+		return printReport(report, c.format, stdout)
+	}
 	log := slog.New(slog.NewJSONHandler(stderr, nil))
 	if c.testStorage != "" {
 		log.Warn("test storage: the queue is empty and only this process can send to it")
@@ -161,14 +174,34 @@ func printFleet(ctx context.Context, a analyze.Analyzer, c config, stdout io.Wri
 	if err != nil {
 		return err
 	}
+	return errors.Join(append(failures, printReport(report, c.format, stdout))...)
+}
+
+func printReport(report fleet.Report, format string, stdout io.Writer) error {
 	out := report.Text()
-	if c.format == "json" {
+	if format == "json" {
+		var err error
 		if out, err = report.JSON(); err != nil {
 			return err
 		}
 	}
 	if _, err := stdout.Write(out); err != nil {
-		failures = append(failures, fmt.Errorf("write the report: %w", err))
+		return fmt.Errorf("write the report: %w", err)
 	}
-	return errors.Join(failures...)
+	return nil
+}
+
+// storedFleet reads what the workers recorded.
+func storedFleet(ctx context.Context, findings store.Findings, now time.Time) (fleet.Report, error) {
+	records, truncated, err := fleet.Load(ctx, findings, reportLimit)
+	if err != nil {
+		return fleet.Report{}, err
+	}
+	checks, err := fleet.LoadChecks(ctx, findings, records)
+	if err != nil {
+		return fleet.Report{}, err
+	}
+	report := fleet.NewAt(records, checks, now)
+	report.Truncated = truncated
+	return report, nil
 }
