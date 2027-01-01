@@ -1,0 +1,423 @@
+{
+  "author": "ai",
+  "finding": {
+    "rule": "regex-hot",
+    "service": "contacts",
+    "module": "github.com/salmoriadev/brasa/examples/eval",
+    "function": "github.com/salmoriadev/brasa/examples/eval/contacts.(*Book).Closest",
+    "file": "contacts/contacts.go",
+    "fingerprint": "3b133a02c0ed62af9d7cb8eaa0a33f6464e616c732787f9065366b4b2b8937ca",
+    "resource": "",
+    "share": 0,
+    "samples": 0
+  },
+  "commit": "a74640ede194a344803bd968d3a322c2eacca6ca",
+  "outcome": "accepted",
+  "detail": "gain: BenchmarkClosest ns/op -26.47% (p=1.08e-05)",
+  "proposal_duration_ns": 211601334709,
+  "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.6-flash",
+    "calls": 2,
+    "input_tokens": 477,
+    "output_tokens": 2296,
+    "thinking_tokens": 2091,
+    "cost_usd": 0.00896775
+  },
+  "result": {
+    "test_packages": {
+      "tested": [
+        "github.com/salmoriadev/brasa/examples/eval",
+        "github.com/salmoriadev/brasa/examples/eval/contacts"
+      ],
+      "excluded": [
+        "github.com/salmoriadev/brasa/examples/eval/auditlog",
+        "github.com/salmoriadev/brasa/examples/eval/badges",
+        "github.com/salmoriadev/brasa/examples/eval/coupons",
+        "github.com/salmoriadev/brasa/examples/eval/labels",
+        "github.com/salmoriadev/brasa/examples/eval/masks",
+        "github.com/salmoriadev/brasa/examples/eval/nearby",
+        "github.com/salmoriadev/brasa/examples/eval/postal",
+        "github.com/salmoriadev/brasa/examples/eval/prices",
+        "github.com/salmoriadev/brasa/examples/eval/receipts",
+        "github.com/salmoriadev/brasa/examples/eval/routing",
+        "github.com/salmoriadev/brasa/examples/eval/search",
+        "github.com/salmoriadev/brasa/examples/eval/sessions",
+        "github.com/salmoriadev/brasa/examples/eval/sitemap",
+        "github.com/salmoriadev/brasa/examples/eval/slugs",
+        "github.com/salmoriadev/brasa/examples/eval/stock",
+        "github.com/salmoriadev/brasa/examples/eval/tariffs"
+      ],
+      "excluded_count": 16
+    },
+    "accepted": true,
+    "reason": "accepted",
+    "detail": "gain: BenchmarkClosest ns/op -26.47% (p=1.08e-05)",
+    "patch": {
+      "diff": "--- a/contacts/contacts.go\n+++ b/contacts/contacts.go\n@@ -15,10 +15,12 @@\n // Book has the names already known.\n type Book struct{ names []string }\n \n+var phoneRegexp = regexp.MustCompile(`^\\+[1-9]\\d{1,2} ?\\d{8,11}$`)\n+\n // Closest checks the contact and returns the most similar name in the book, with\n // the number of letters that differ.\n func (b *Book) Closest(name, phone string) (string, int, error) {\n-\tif ok, err := regexp.MatchString(`^\\+[1-9]\\d{1,2} ?\\d{8,11}$`, phone); err != nil || !ok {\n+\tif !phoneRegexp.MatchString(phone) {\n \t\treturn \"\", 0, ErrPhone\n \t}\n \tname = strings.ToLower(name)\n",
+      "finding": {
+        "rule": "regex-hot",
+        "service": "contacts",
+        "module": "github.com/salmoriadev/brasa/examples/eval",
+        "function": "github.com/salmoriadev/brasa/examples/eval/contacts.(*Book).Closest",
+        "file": "contacts/contacts.go",
+        "fingerprint": "3b133a02c0ed62af9d7cb8eaa0a33f6464e616c732787f9065366b4b2b8937ca",
+        "resource": "",
+        "share": 0,
+        "samples": 0
+      },
+      "author": "ai"
+    },
+    "steps": [
+      {
+        "name": "prepare",
+        "passed": true,
+        "duration_ns": 556121042
+      },
+      {
+        "name": "scope",
+        "passed": true,
+        "duration_ns": 9574500
+      },
+      {
+        "name": "baseline",
+        "passed": true,
+        "detail": "3 tests and subtests passed",
+        "commands": [
+          [
+            "go",
+            "test",
+            "-race",
+            "-vet=off",
+            "-c",
+            "-o",
+            "/dev/null",
+            "./..."
+          ],
+          [
+            "go",
+            "list",
+            "-race",
+            "-deps",
+            "-test",
+            "-json=Dir,ImportPath,Match,ForTest,Imports,GoFiles,CgoFiles,EmbedFiles,TestEmbedFiles,XTestEmbedFiles,Incomplete",
+            "./..."
+          ],
+          [
+            "sh",
+            "-c",
+            "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json \"$@\"",
+            "sh",
+            "github.com/salmoriadev/brasa/examples/eval",
+            "github.com/salmoriadev/brasa/examples/eval/contacts"
+          ]
+        ],
+        "duration_ns": 20079861625
+      },
+      {
+        "name": "build",
+        "passed": true,
+        "commands": [
+          [
+            "go",
+            "build",
+            "-o",
+            "/dev/null",
+            "./..."
+          ]
+        ],
+        "duration_ns": 20290781875
+      },
+      {
+        "name": "vet",
+        "passed": true,
+        "commands": [
+          [
+            "go",
+            "vet",
+            "./..."
+          ]
+        ],
+        "duration_ns": 5815048333
+      },
+      {
+        "name": "test",
+        "passed": true,
+        "detail": "all 3 tests and subtests of the original version passed",
+        "commands": [
+          [
+            "go",
+            "test",
+            "-race",
+            "-vet=off",
+            "-c",
+            "-o",
+            "/dev/null",
+            "./..."
+          ],
+          [
+            "sh",
+            "-c",
+            "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json \"$@\"",
+            "sh",
+            "github.com/salmoriadev/brasa/examples/eval",
+            "github.com/salmoriadev/brasa/examples/eval/contacts"
+          ]
+        ],
+        "duration_ns": 5035512917
+      },
+      {
+        "name": "benchmark",
+        "passed": true,
+        "detail": "gain: BenchmarkClosest ns/op -26.47% (p=1.08e-05)",
+        "commands": [
+          [
+            "go",
+            "test",
+            "-c",
+            "-o",
+            "/out/brasa-bench.test",
+            "./contacts"
+          ],
+          [
+            "go",
+            "test",
+            "-c",
+            "-o",
+            "/out/brasa-cover.test",
+            "-cover",
+            "-covermode=atomic",
+            "./contacts"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/contacts",
+            "/out/brasa-cover.test",
+            "-test.run=^$",
+            "-test.bench=.",
+            "-test.benchtime=1x",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/contacts",
+            "/out/brasa-cover.test",
+            "-test.run=^$",
+            "-test.bench=^$",
+            "-test.benchtime=1x",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true",
+            "-test.coverprofile=/dev/stdout"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/contacts",
+            "/out/brasa-cover.test",
+            "-test.run=^$",
+            "-test.bench=^BenchmarkClosest$",
+            "-test.benchtime=1x",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true",
+            "-test.coverprofile=/dev/stdout"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/contacts",
+            "/out/brasa-bench.test",
+            "-test.run=^$",
+            "-test.bench=.",
+            "-test.benchtime=200ms",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true"
+          ]
+        ],
+        "duration_ns": 14631995583
+      },
+      {
+        "name": "mutation",
+        "passed": true,
+        "commands": [
+          [
+            "sh",
+            "-c",
+            "in=$1; shift\nmkdir \"$in-bin\" || exit 1\ni=0\nfor pkg do\n\tbin=\"$in-bin/$i.test\"\n\tif go test -c -overlay \"$in/$i.json\" -o \"$bin\" \"$pkg\" \u003e\u00262 \u0026\u0026 [ -f \"$bin\" ]; then\n\t\techo \"$i compiled\"\n\telse\n\t\techo \"$i failed\"\n\tfi\n\ti=$((i+1))\ndone",
+            "sh",
+            "/out/brasa-mutation-cwzbys3c6dmzbwe4tcv5t5rylv",
+            "./contacts",
+            "./contacts",
+            "./contacts",
+            "./contacts"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./contacts",
+            "/out/brasa-mutation-cwzbys3c6dmzbwe4tcv5t5rylv-bin/0.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./contacts",
+            "/out/brasa-mutation-cwzbys3c6dmzbwe4tcv5t5rylv-bin/1.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./contacts",
+            "/out/brasa-mutation-cwzbys3c6dmzbwe4tcv5t5rylv-bin/2.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./contacts",
+            "/out/brasa-mutation-cwzbys3c6dmzbwe4tcv5t5rylv-bin/3.test"
+          ]
+        ],
+        "duration_ns": 2930035208
+      }
+    ],
+    "benchmark": {
+      "reason": "accepted",
+      "detail": "gain: BenchmarkClosest ns/op -26.47% (p=1.08e-05)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkClosest",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            52754,
+            52496,
+            51852,
+            52099,
+            51833,
+            52958,
+            53297,
+            52312,
+            52316,
+            52741
+          ],
+          "candidate": [
+            38349,
+            40858,
+            38041,
+            38757,
+            37739,
+            38564,
+            37609,
+            38527,
+            38539,
+            38640
+          ],
+          "base_median": 52406,
+          "candidate_median": 38533,
+          "delta": -0.26472159676372936,
+          "p": 0.00001082508822446903,
+          "significant": true
+        },
+        {
+          "benchmark": "BenchmarkClosest",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            9130,
+            9129,
+            9129,
+            9144,
+            9121,
+            9129,
+            9139,
+            9137,
+            9113,
+            9143
+          ],
+          "candidate": [
+            5,
+            6,
+            12,
+            11,
+            12,
+            12,
+            5,
+            6,
+            0,
+            0
+          ],
+          "base_median": 9129.5,
+          "candidate_median": 6,
+          "delta": -0.9993427898570568,
+          "p": 0.00001082508822446903,
+          "significant": true
+        },
+        {
+          "benchmark": "BenchmarkClosest",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            74,
+            74,
+            74,
+            74,
+            74,
+            74,
+            74,
+            74,
+            74,
+            74
+          ],
+          "candidate": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "base_median": 74,
+          "candidate_median": 0,
+          "delta": -1,
+          "p": 0.00001082508822446903,
+          "significant": true
+        }
+      ]
+    },
+    "mutation": {
+      "available": true,
+      "total": 3,
+      "killed": 3
+    },
+    "environment": {
+      "commit": "a74640ede194a344803bd968d3a322c2eacca6ca",
+      "go_version": "go1.27.5",
+      "os": "linux",
+      "arch": "arm64",
+      "kernel": "6.8.0-117-generic",
+      "cpu": "Apple",
+      "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+      "cpuset": "0-1",
+      "cpus": 2,
+      "memory_mb": 2048
+    },
+    "started_at": "2026-12-31T22:04:58.739166Z"
+  }
+}

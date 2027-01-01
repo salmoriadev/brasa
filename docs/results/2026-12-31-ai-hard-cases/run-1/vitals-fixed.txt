@@ -1,0 +1,46 @@
+ACCEPTED: accepted
+  | gain: BenchmarkReport ns/op -93.03% (p=1.08e-05)
+
+finding  regex-hot in github.com/salmoriadev/brasa/examples/eval2/vitals.(*Reading).UnmarshalText
+commit   a74640ede194a344803bd968d3a322c2eacca6ca
+machine  go1.27.5 linux/arm64, Apple, CPUs 0-1, 2048 MB
+
+prepare    0.5s   ok
+scope      0.0s   ok
+baseline   26.2s  ok
+build      22.5s  ok
+vet        6.4s   ok
+test       5.4s   ok
+benchmark  15.3s  ok
+mutation   1.6s   ok
+
+Race test selection (including packages without test files)
+Tested (2) github.com/salmoriadev/brasa/examples/eval2 github.com/salmoriadev/brasa/examples/eval2/vitals
+Excluded (16) github.com/salmoriadev/brasa/examples/eval2/backups github.com/salmoriadev/brasa/examples/eval2/calendars github.com/salmoriadev/brasa/examples/eval2/customs github.com/salmoriadev/brasa/examples/eval2/genes github.com/salmoriadev/brasa/examples/eval2/glossary github.com/salmoriadev/brasa/examples/eval2/logsearch github.com/salmoriadev/brasa/examples/eval2/orgchart github.com/salmoriadev/brasa/examples/eval2/plates github.com/salmoriadev/brasa/examples/eval2/recipes github.com/salmoriadev/brasa/examples/eval2/subtitles and 6 more
+
+benchmark          metric     original  patched  delta    p
+BenchmarkReport *  ns/op      14480     1009     -93.03%  1.1e-05
+BenchmarkReport *  B/op       35360     840      -97.62%  1.1e-05
+BenchmarkReport *  allocs/op  403       10       -97.52%  1.1e-05
+* executes the function of the finding; ~ no significant difference
+
+Mutation (changed package only, warning): the tests detected 1 of 1 changes to the patched lines. 
+
+author   fixed, 0.0s to write the patch
+
+  | --- a/vitals/vitals.go
+  | +++ b/vitals/vitals.go
+  | @@ -16,9 +16,12 @@
+  |  // Reading is one measure and the minute of the day when it was taken.
+  |  type Reading struct{ Systolic, Diastolic, Minute int }
+  |  
+  | +// unmarshalTextPattern is compiled once. It is safe for concurrent use.
+  | +var unmarshalTextPattern = regexp.MustCompile(`^(\d{2,3})/(\d{2,3})@([01]\d|2[0-3]):([0-5]\d)$`)
+  | +
+  |  // UnmarshalText reads the format of the monitors.
+  |  func (r *Reading) UnmarshalText(text []byte) error {
+  | -    reading := regexp.MustCompile(`^(\d{2,3})/(\d{2,3})@([01]\d|2[0-3]):([0-5]\d)$`)
+  | +    reading := unmarshalTextPattern
+  |      parts := reading.FindSubmatch(text)
+  |      if parts == nil {
+  |          return ErrReading

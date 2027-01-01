@@ -1,0 +1,9 @@
+{
+  "rule": "concat-loop",
+  "service": "timetable",
+  "module": "github.com/salmoriadev/brasa/examples/eval2",
+  "function": "github.com/salmoriadev/brasa/examples/eval2/timetable.Boards",
+  "file": "timetable/timetable.go",
+  "line": 30,
+  "resource": "cpu"
+}

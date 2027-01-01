@@ -1,0 +1,9 @@
+{
+  "rule": "concat-loop",
+  "service": "slugs",
+  "module": "github.com/salmoriadev/brasa/examples/eval",
+  "function": "github.com/salmoriadev/brasa/examples/eval/slugs.fold",
+  "file": "slugs/slugs.go",
+  "line": 32,
+  "resource": "alloc_space"
+}

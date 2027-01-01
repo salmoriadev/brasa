@@ -22,18 +22,21 @@ func External()
 	}
 	const path = "gopkg.in/yaml.v3"
 	tests := map[string]bool{
-		"gopkg.in/yaml.v3.Func":         true,
-		"gopkg.in/yaml%2ev3.Func":       true,
-		"gopkg.in/yaml.v3.T.Value":      true,
-		"gopkg.in/yaml.v3.(*T).Value":   true,
-		"gopkg.in/yaml.v3.(*T).Pointer": true,
-		"gopkg.in/yaml.v3.(*G).Get":     true,
-		"gopkg.in/yaml.v3.Generic":      true,
-		"gopkg.in/yaml.v3.External":     false, // no body in Go
-		"gopkg.in/yaml.v3.Missing":      false,
-		"gopkg.in/yaml.v3.Pointer":      false,
-		"main.Func":                     false,
-		"other/yaml.v3.Func":            false,
+		"gopkg.in/yaml.v3.Func":                 true,
+		"gopkg.in/yaml%2ev3.Func":               true,
+		"gopkg.in/yaml.v3.T.Value":              true,
+		"gopkg.in/yaml.v3.(*T).Value":           true,
+		"gopkg.in/yaml.v3.(*T).Pointer":         true,
+		"gopkg.in/yaml.v3.(*G).Get":             true,
+		"gopkg.in/yaml.v3.Generic":              true,
+		"gopkg.in/yaml.v3.Func.func1":           true,
+		"gopkg.in/yaml.v3.(*T).Pointer.func2.1": true,
+		"gopkg.in/yaml.v3.Missing.func1":        false,
+		"gopkg.in/yaml.v3.External":             false, // no body in Go
+		"gopkg.in/yaml.v3.Missing":              false,
+		"gopkg.in/yaml.v3.Pointer":              false,
+		"main.Func":                             false,
+		"other/yaml.v3.Func":                    false,
 	}
 	for name, want := range tests {
 		if got := src.find(name, path) != nil; got != want {

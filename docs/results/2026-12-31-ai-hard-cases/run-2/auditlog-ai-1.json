@@ -1,0 +1,27 @@
+{
+  "author": "ai",
+  "finding": {
+    "rule": "regex-hot",
+    "service": "auditlog",
+    "module": "github.com/salmoriadev/brasa/examples/eval",
+    "function": "github.com/salmoriadev/brasa/examples/eval/auditlog.(*Redactor).line",
+    "file": "auditlog/auditlog.go",
+    "fingerprint": "e4383e409a3d5fe42f711c803bc2799ef81f419625307ef18b2bf32a7e2a17a5",
+    "resource": "",
+    "share": 0,
+    "samples": 0
+  },
+  "commit": "31bf33e129906ccc8ed86d3502b42b6724bf564b",
+  "outcome": "proposal_unavailable",
+  "detail": "the provider is unavailable: HTTP 429 (RESOURCE_EXHAUSTED)",
+  "proposal_duration_ns": 1141328375,
+  "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.6-flash",
+    "calls": 1,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "thinking_tokens": 0,
+    "cost_usd": 0
+  }
+}

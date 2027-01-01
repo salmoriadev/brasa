@@ -1,0 +1,25 @@
+{
+  "author": "fixed",
+  "finding": {
+    "rule": "regex-hot",
+    "service": "auditlog",
+    "module": "github.com/salmoriadev/brasa/examples/eval",
+    "function": "github.com/salmoriadev/brasa/examples/eval/auditlog.(*Redactor).line",
+    "file": "auditlog/auditlog.go",
+    "fingerprint": "e4383e409a3d5fe42f711c803bc2799ef81f419625307ef18b2bf32a7e2a17a5",
+    "resource": "",
+    "share": 0,
+    "samples": 0
+  },
+  "commit": "a74640ede194a344803bd968d3a322c2eacca6ca",
+  "outcome": "proposal_unsupported",
+  "detail": "no patch for this finding: the pattern is not a constant",
+  "proposal_duration_ns": 752292,
+  "usage": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "thinking_tokens": 0,
+    "cost_usd": 0
+  }
+}

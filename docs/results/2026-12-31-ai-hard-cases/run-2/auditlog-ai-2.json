@@ -1,0 +1,466 @@
+{
+  "author": "ai",
+  "finding": {
+    "rule": "regex-hot",
+    "service": "auditlog",
+    "module": "github.com/salmoriadev/brasa/examples/eval",
+    "function": "github.com/salmoriadev/brasa/examples/eval/auditlog.(*Redactor).line",
+    "file": "auditlog/auditlog.go",
+    "fingerprint": "e4383e409a3d5fe42f711c803bc2799ef81f419625307ef18b2bf32a7e2a17a5",
+    "resource": "",
+    "share": 0,
+    "samples": 0
+  },
+  "commit": "31bf33e129906ccc8ed86d3502b42b6724bf564b",
+  "outcome": "accepted",
+  "detail": "gain: BenchmarkLines ns/op -54.37% (p=1.08e-05)",
+  "proposal_duration_ns": 72897025208,
+  "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.6-flash",
+    "calls": 1,
+    "input_tokens": 351,
+    "output_tokens": 2064,
+    "thinking_tokens": 1883,
+    "cost_usd": 0.00800325
+  },
+  "result": {
+    "test_packages": {
+      "tested": [
+        "github.com/salmoriadev/brasa/examples/eval",
+        "github.com/salmoriadev/brasa/examples/eval/auditlog"
+      ],
+      "excluded": [
+        "github.com/salmoriadev/brasa/examples/eval/badges",
+        "github.com/salmoriadev/brasa/examples/eval/contacts",
+        "github.com/salmoriadev/brasa/examples/eval/coupons",
+        "github.com/salmoriadev/brasa/examples/eval/labels",
+        "github.com/salmoriadev/brasa/examples/eval/masks",
+        "github.com/salmoriadev/brasa/examples/eval/nearby",
+        "github.com/salmoriadev/brasa/examples/eval/postal",
+        "github.com/salmoriadev/brasa/examples/eval/prices",
+        "github.com/salmoriadev/brasa/examples/eval/receipts",
+        "github.com/salmoriadev/brasa/examples/eval/routing",
+        "github.com/salmoriadev/brasa/examples/eval/search",
+        "github.com/salmoriadev/brasa/examples/eval/sessions",
+        "github.com/salmoriadev/brasa/examples/eval/sitemap",
+        "github.com/salmoriadev/brasa/examples/eval/slugs",
+        "github.com/salmoriadev/brasa/examples/eval/stock",
+        "github.com/salmoriadev/brasa/examples/eval/tariffs"
+      ],
+      "excluded_count": 16
+    },
+    "accepted": true,
+    "reason": "accepted",
+    "detail": "gain: BenchmarkLines ns/op -54.37% (p=1.08e-05)",
+    "patch": {
+      "diff": "--- a/auditlog/auditlog.go\n+++ b/auditlog/auditlog.go\n@@ -6,6 +6,7 @@\n \t\"regexp\"\n \t\"strconv\"\n \t\"strings\"\n+\t\"sync\"\n )\n \n // Redactor hides the values of some fields.\n@@ -23,10 +24,15 @@\n \treturn clean\n }\n \n+var redactorRegexCache sync.Map\n+\n func (r *Redactor) line(line string) string {\n \tfor _, field := range r.fields {\n-\t\tvalue := regexp.MustCompile(`(?i)\\b(` + regexp.QuoteMeta(field) + `)=\\S+`)\n-\t\tline = value.ReplaceAllString(line, \"$1=***\")\n+\t\tv, ok := redactorRegexCache.Load(field)\n+\t\tif !ok {\n+\t\t\tv, _ = redactorRegexCache.LoadOrStore(field, regexp.MustCompile(`(?i)\\b(`+regexp.QuoteMeta(field)+`)=\\S+`))\n+\t\t}\n+\t\tline = v.(*regexp.Regexp).ReplaceAllString(line, \"$1=***\")\n \t}\n \treturn line\n }\n",
+      "finding": {
+        "rule": "regex-hot",
+        "service": "auditlog",
+        "module": "github.com/salmoriadev/brasa/examples/eval",
+        "function": "github.com/salmoriadev/brasa/examples/eval/auditlog.(*Redactor).line",
+        "file": "auditlog/auditlog.go",
+        "fingerprint": "e4383e409a3d5fe42f711c803bc2799ef81f419625307ef18b2bf32a7e2a17a5",
+        "resource": "",
+        "share": 0,
+        "samples": 0
+      },
+      "author": "ai"
+    },
+    "steps": [
+      {
+        "name": "prepare",
+        "passed": true,
+        "duration_ns": 539554125
+      },
+      {
+        "name": "scope",
+        "passed": true,
+        "duration_ns": 10815625
+      },
+      {
+        "name": "baseline",
+        "passed": true,
+        "detail": "3 tests and subtests passed",
+        "commands": [
+          [
+            "go",
+            "test",
+            "-race",
+            "-vet=off",
+            "-c",
+            "-o",
+            "/dev/null",
+            "./..."
+          ],
+          [
+            "go",
+            "list",
+            "-race",
+            "-deps",
+            "-test",
+            "-json=Dir,ImportPath,Match,ForTest,Imports,GoFiles,CgoFiles,EmbedFiles,TestEmbedFiles,XTestEmbedFiles,Incomplete",
+            "./..."
+          ],
+          [
+            "sh",
+            "-c",
+            "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json \"$@\"",
+            "sh",
+            "github.com/salmoriadev/brasa/examples/eval",
+            "github.com/salmoriadev/brasa/examples/eval/auditlog"
+          ]
+        ],
+        "duration_ns": 20763131375
+      },
+      {
+        "name": "build",
+        "passed": true,
+        "commands": [
+          [
+            "go",
+            "build",
+            "-o",
+            "/dev/null",
+            "./..."
+          ]
+        ],
+        "duration_ns": 21136665666
+      },
+      {
+        "name": "vet",
+        "passed": true,
+        "commands": [
+          [
+            "go",
+            "vet",
+            "./..."
+          ]
+        ],
+        "duration_ns": 5900059208
+      },
+      {
+        "name": "test",
+        "passed": true,
+        "detail": "all 3 tests and subtests of the original version passed",
+        "commands": [
+          [
+            "go",
+            "test",
+            "-race",
+            "-vet=off",
+            "-c",
+            "-o",
+            "/dev/null",
+            "./..."
+          ],
+          [
+            "sh",
+            "-c",
+            "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json \"$@\"",
+            "sh",
+            "github.com/salmoriadev/brasa/examples/eval",
+            "github.com/salmoriadev/brasa/examples/eval/auditlog"
+          ]
+        ],
+        "duration_ns": 5111893541
+      },
+      {
+        "name": "benchmark",
+        "passed": true,
+        "detail": "gain: BenchmarkLines ns/op -54.37% (p=1.08e-05)",
+        "commands": [
+          [
+            "go",
+            "test",
+            "-c",
+            "-o",
+            "/out/brasa-bench.test",
+            "./auditlog"
+          ],
+          [
+            "go",
+            "test",
+            "-c",
+            "-o",
+            "/out/brasa-cover.test",
+            "-cover",
+            "-covermode=atomic",
+            "./auditlog"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/auditlog",
+            "/out/brasa-cover.test",
+            "-test.run=^$",
+            "-test.bench=.",
+            "-test.benchtime=1x",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/auditlog",
+            "/out/brasa-cover.test",
+            "-test.run=^$",
+            "-test.bench=^$",
+            "-test.benchtime=1x",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true",
+            "-test.coverprofile=/dev/stdout"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/auditlog",
+            "/out/brasa-cover.test",
+            "-test.run=^$",
+            "-test.bench=^BenchmarkLines$",
+            "-test.benchtime=1x",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true",
+            "-test.coverprofile=/dev/stdout"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/auditlog",
+            "/out/brasa-bench.test",
+            "-test.run=^$",
+            "-test.bench=.",
+            "-test.benchtime=200ms",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true"
+          ]
+        ],
+        "duration_ns": 14646981084
+      },
+      {
+        "name": "mutation",
+        "passed": true,
+        "commands": [
+          [
+            "sh",
+            "-c",
+            "in=$1; shift\nmkdir \"$in-bin\" || exit 1\ni=0\nfor pkg do\n\tbin=\"$in-bin/$i.test\"\n\tif go test -c -overlay \"$in/$i.json\" -o \"$bin\" \"$pkg\" \u003e\u00262 \u0026\u0026 [ -f \"$bin\" ]; then\n\t\techo \"$i compiled\"\n\telse\n\t\techo \"$i failed\"\n\tfi\n\ti=$((i+1))\ndone",
+            "sh",
+            "/out/brasa-mutation-m67q2xzyrtyscuswzbmxcmgaou",
+            "./auditlog",
+            "./auditlog",
+            "./auditlog",
+            "./auditlog",
+            "./auditlog",
+            "./auditlog",
+            "./auditlog",
+            "./auditlog"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./auditlog",
+            "/out/brasa-mutation-m67q2xzyrtyscuswzbmxcmgaou-bin/0.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./auditlog",
+            "/out/brasa-mutation-m67q2xzyrtyscuswzbmxcmgaou-bin/1.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./auditlog",
+            "/out/brasa-mutation-m67q2xzyrtyscuswzbmxcmgaou-bin/2.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./auditlog",
+            "/out/brasa-mutation-m67q2xzyrtyscuswzbmxcmgaou-bin/3.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./auditlog",
+            "/out/brasa-mutation-m67q2xzyrtyscuswzbmxcmgaou-bin/4.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./auditlog",
+            "/out/brasa-mutation-m67q2xzyrtyscuswzbmxcmgaou-bin/5.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./auditlog",
+            "/out/brasa-mutation-m67q2xzyrtyscuswzbmxcmgaou-bin/6.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./auditlog",
+            "/out/brasa-mutation-m67q2xzyrtyscuswzbmxcmgaou-bin/7.test"
+          ]
+        ],
+        "duration_ns": 5937171625
+      }
+    ],
+    "benchmark": {
+      "reason": "accepted",
+      "detail": "gain: BenchmarkLines ns/op -54.37% (p=1.08e-05)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkLines",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            62573,
+            61694,
+            62848,
+            63450,
+            63419,
+            63781,
+            63259,
+            62224,
+            62833,
+            62289
+          ],
+          "candidate": [
+            29045,
+            28410,
+            28604,
+            28187,
+            28919,
+            28584,
+            28623,
+            29009,
+            28780,
+            28729
+          ],
+          "base_median": 62840.5,
+          "candidate_median": 28676,
+          "delta": -0.5436700853748777,
+          "p": 0.00001082508822446903,
+          "significant": true
+        },
+        {
+          "benchmark": "BenchmarkLines",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            87471,
+            87481,
+            87429,
+            87475,
+            87481,
+            87506,
+            87488,
+            87467,
+            87439,
+            87420
+          ],
+          "candidate": [
+            4894,
+            4890,
+            4890,
+            4899,
+            4899,
+            4895,
+            4895,
+            4891,
+            4895,
+            4891
+          ],
+          "base_median": 87473,
+          "candidate_median": 4894.5,
+          "delta": -0.9440455912110023,
+          "p": 0.00001082508822446903,
+          "significant": true
+        },
+        {
+          "benchmark": "BenchmarkLines",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1001,
+            1001,
+            1001,
+            1001,
+            1001,
+            1001,
+            1001,
+            1001,
+            1001,
+            1001
+          ],
+          "candidate": [
+            131,
+            131,
+            131,
+            131,
+            131,
+            131,
+            131,
+            131,
+            131,
+            131
+          ],
+          "base_median": 1001,
+          "candidate_median": 131,
+          "delta": -0.8691308691308691,
+          "p": 0.00001082508822446903,
+          "significant": true
+        }
+      ]
+    },
+    "mutation": {
+      "available": true,
+      "total": 7,
+      "killed": 6,
+      "survivors": [
+        {
+          "file": "auditlog/auditlog.go",
+          "line": 32,
+          "description": "condition is always true"
+        }
+      ]
+    },
+    "environment": {
+      "commit": "31bf33e129906ccc8ed86d3502b42b6724bf564b",
+      "go_version": "go1.27.5",
+      "os": "linux",
+      "arch": "arm64",
+      "kernel": "6.8.0-117-generic",
+      "cpu": "Apple",
+      "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+      "cpuset": "0-1",
+      "cpus": 2,
+      "memory_mb": 2048
+    },
+    "started_at": "2026-12-31T23:26:24.186755Z"
+  }
+}

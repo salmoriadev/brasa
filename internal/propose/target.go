@@ -33,14 +33,15 @@ type target struct {
 	siblings []*ast.File
 }
 
-// locate finds the function to fix. It returns ErrUnsupported when the source
+// locate finds the function to fix. For a closure, that is the declared function
+// around it. It returns ErrUnsupported when the source
 // does not have exactly one function with that name in that file.
 func locate(req Request) (*target, error) {
 	f := req.Finding
 	if req.Source == nil {
 		return nil, unsupported("there is no source")
 	}
-	receiver, name, ok := splitSymbol(f.Function)
+	receiver, name, ok := splitSymbol(finding.Enclosing(f.Function))
 	if !ok {
 		return nil, unsupported("%q is not a function that can be edited", f.Function)
 	}

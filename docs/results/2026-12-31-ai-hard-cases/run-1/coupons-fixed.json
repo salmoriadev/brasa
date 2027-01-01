@@ -1,0 +1,25 @@
+{
+  "author": "fixed",
+  "finding": {
+    "rule": "regex-hot",
+    "service": "coupons",
+    "module": "github.com/salmoriadev/brasa/examples/eval",
+    "function": "github.com/salmoriadev/brasa/examples/eval/coupons.format.func1",
+    "file": "coupons/coupons.go",
+    "fingerprint": "ee87447be46b28e1a83d5564ec6e82139b1d18e7e72f136852beb9750932db81",
+    "resource": "",
+    "share": 0,
+    "samples": 0
+  },
+  "commit": "a74640ede194a344803bd968d3a322c2eacca6ca",
+  "outcome": "proposal_unsupported",
+  "detail": "no patch for this finding: the pattern is not a constant",
+  "proposal_duration_ns": 514166,
+  "usage": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "thinking_tokens": 0,
+    "cost_usd": 0
+  }
+}

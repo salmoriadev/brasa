@@ -1,0 +1,9 @@
+{
+  "rule": "concat-loop",
+  "service": "sitemap",
+  "module": "github.com/salmoriadev/brasa/examples/eval",
+  "function": "github.com/salmoriadev/brasa/examples/eval/sitemap.Render",
+  "file": "sitemap/sitemap.go",
+  "line": 21,
+  "resource": "cpu"
+}

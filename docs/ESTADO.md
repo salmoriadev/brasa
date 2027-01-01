@@ -20,6 +20,7 @@ PR 44, parte final da issue 18.
 
 - [Peso da coleta](results/2026-12-29-overhead/final/): rodada **inválida pela própria regra**, com 17 de cerca de 2,72 milhões de pedidos não enviados. A meta de 2% não foi comprovada. O p99 observado subiu 35,2%, cerca de 0,5 ms, durante a coleta. Não foi repetida.
 - [IA contra patch fixo](results/2026-12-29-ai-vs-fixed/): 2 de 2 fixos e 6 de 6 da IA aprovados, com o mesmo ganho. Nestes dois casos, a IA não trouxe vantagem. O Mac saiu da tomada durante a segunda metade.
+- [IA nos casos difíceis](results/2026-12-31-ai-hard-cases/): dos 10 defeitos que o patch fixo não corrigiu, a IA corrigiu 7, falhou em 1 e 2 ficaram sem medir. A revisão dos patches aprovados foi feita por IA e espera a do Arthur.
 
 ## Ruído fora do alvo
 

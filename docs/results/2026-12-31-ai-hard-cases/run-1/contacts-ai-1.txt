@@ -1,0 +1,47 @@
+ACCEPTED: accepted
+  | gain: BenchmarkClosest ns/op -26.47% (p=1.08e-05)
+
+finding  regex-hot in github.com/salmoriadev/brasa/examples/eval/contacts.(*Book).Closest
+commit   a74640ede194a344803bd968d3a322c2eacca6ca
+machine  go1.27.5 linux/arm64, Apple, CPUs 0-1, 2048 MB
+
+prepare    0.6s   ok
+scope      0.0s   ok
+baseline   20.1s  ok
+build      20.3s  ok
+vet        5.8s   ok
+test       5.0s   ok
+benchmark  14.6s  ok
+mutation   2.9s   ok
+
+Race test selection (including packages without test files)
+Tested (2) github.com/salmoriadev/brasa/examples/eval github.com/salmoriadev/brasa/examples/eval/contacts
+Excluded (16) github.com/salmoriadev/brasa/examples/eval/auditlog github.com/salmoriadev/brasa/examples/eval/badges github.com/salmoriadev/brasa/examples/eval/coupons github.com/salmoriadev/brasa/examples/eval/labels github.com/salmoriadev/brasa/examples/eval/masks github.com/salmoriadev/brasa/examples/eval/nearby github.com/salmoriadev/brasa/examples/eval/postal github.com/salmoriadev/brasa/examples/eval/prices github.com/salmoriadev/brasa/examples/eval/receipts github.com/salmoriadev/brasa/examples/eval/routing and 6 more
+
+benchmark           metric     original  patched  delta     p
+BenchmarkClosest *  ns/op      52406     38533    -26.47%   1.1e-05
+BenchmarkClosest *  B/op       9130      6        -99.93%   1.1e-05
+BenchmarkClosest *  allocs/op  74        0        -100.00%  1.1e-05
+* executes the function of the finding; ~ no significant difference
+
+Mutation (changed package only, warning): the tests detected 3 of 3 changes to the patched lines. 
+
+author   ai, 211.6s to write the patch
+usage    gemini-3.6-flash, 2 calls, 477 input and 2296 output tokens (2091 of thinking), US$ 0.0090 at the paid price
+
+  | --- a/contacts/contacts.go
+  | +++ b/contacts/contacts.go
+  | @@ -15,10 +15,12 @@
+  |  // Book has the names already known.
+  |  type Book struct{ names []string }
+  |  
+  | +var phoneRegexp = regexp.MustCompile(`^\+[1-9]\d{1,2} ?\d{8,11}$`)
+  | +
+  |  // Closest checks the contact and returns the most similar name in the book, with
+  |  // the number of letters that differ.
+  |  func (b *Book) Closest(name, phone string) (string, int, error) {
+  | -    if ok, err := regexp.MatchString(`^\+[1-9]\d{1,2} ?\d{8,11}$`, phone); err != nil || !ok {
+  | +    if !phoneRegexp.MatchString(phone) {
+  |          return "", 0, ErrPhone
+  |      }
+  |      name = strings.ToLower(name)

@@ -1,0 +1,7 @@
+{
+  "rule": "concat-loop",
+  "service": "receipts",
+  "module": "github.com/salmoriadev/brasa/examples/eval",
+  "function": "github.com/salmoriadev/brasa/examples/eval/receipts.(*paper).row",
+  "file": "receipts/receipts.go"
+}

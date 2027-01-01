@@ -1,0 +1,28 @@
+{
+  "author": "ai",
+  "finding": {
+    "rule": "regex-hot",
+    "service": "customs",
+    "module": "github.com/salmoriadev/brasa/examples/eval2",
+    "function": "github.com/salmoriadev/brasa/examples/eval2/customs.shape.check",
+    "file": "customs/customs.go",
+    "line": 36,
+    "fingerprint": "9dd183fc640037922ec4e88b35b66b0a9fddaa3640932b58f2bb9e1b38e9e854",
+    "resource": "cpu",
+    "share": 0,
+    "samples": 0
+  },
+  "commit": "a74640ede194a344803bd968d3a322c2eacca6ca",
+  "outcome": "proposal_unavailable",
+  "detail": "the provider is unavailable: HTTP 429 (RESOURCE_EXHAUSTED)",
+  "proposal_duration_ns": 122422428250,
+  "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.6-flash",
+    "calls": 2,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "thinking_tokens": 0,
+    "cost_usd": 0
+  }
+}

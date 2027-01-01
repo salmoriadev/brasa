@@ -1,0 +1,459 @@
+{
+  "author": "fixed",
+  "finding": {
+    "rule": "concat-loop",
+    "service": "slugs",
+    "module": "github.com/salmoriadev/brasa/examples/eval",
+    "function": "github.com/salmoriadev/brasa/examples/eval/slugs.fold",
+    "file": "slugs/slugs.go",
+    "line": 32,
+    "fingerprint": "faa2a31871e4dce85cd4c670f3e44b512dfd5e09dd857c96c5483a33a2e35a4d",
+    "resource": "alloc_space",
+    "share": 0,
+    "samples": 0
+  },
+  "commit": "a74640ede194a344803bd968d3a322c2eacca6ca",
+  "outcome": "accepted",
+  "detail": "gain: BenchmarkSlug ns/op -24.82% (p=1.08e-05)",
+  "proposal_duration_ns": 1286583,
+  "usage": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "thinking_tokens": 0,
+    "cost_usd": 0
+  },
+  "result": {
+    "test_packages": {
+      "tested": [
+        "github.com/salmoriadev/brasa/examples/eval",
+        "github.com/salmoriadev/brasa/examples/eval/slugs"
+      ],
+      "excluded": [
+        "github.com/salmoriadev/brasa/examples/eval/auditlog",
+        "github.com/salmoriadev/brasa/examples/eval/badges",
+        "github.com/salmoriadev/brasa/examples/eval/contacts",
+        "github.com/salmoriadev/brasa/examples/eval/coupons",
+        "github.com/salmoriadev/brasa/examples/eval/labels",
+        "github.com/salmoriadev/brasa/examples/eval/masks",
+        "github.com/salmoriadev/brasa/examples/eval/nearby",
+        "github.com/salmoriadev/brasa/examples/eval/postal",
+        "github.com/salmoriadev/brasa/examples/eval/prices",
+        "github.com/salmoriadev/brasa/examples/eval/receipts",
+        "github.com/salmoriadev/brasa/examples/eval/routing",
+        "github.com/salmoriadev/brasa/examples/eval/search",
+        "github.com/salmoriadev/brasa/examples/eval/sessions",
+        "github.com/salmoriadev/brasa/examples/eval/sitemap",
+        "github.com/salmoriadev/brasa/examples/eval/stock",
+        "github.com/salmoriadev/brasa/examples/eval/tariffs"
+      ],
+      "excluded_count": 16
+    },
+    "accepted": true,
+    "reason": "accepted",
+    "detail": "gain: BenchmarkSlug ns/op -24.82% (p=1.08e-05)",
+    "patch": {
+      "diff": "--- a/slugs/slugs.go\n+++ b/slugs/slugs.go\n@@ -22,19 +22,19 @@\n }\n \n func fold(title string) string {\n-\tname := \"\"\n+\tvar name strings.Builder\n \tfor _, r := range strings.ToLower(title) {\n \t\tif p, ok := plain[r]; ok {\n \t\t\tr = p\n \t\t}\n \t\tswitch {\n \t\tcase unicode.IsLetter(r) || unicode.IsDigit(r):\n-\t\t\tname = name + string(r)\n-\t\tcase name != \"\" \u0026\u0026 !strings.HasSuffix(name, \"-\"):\n-\t\t\tname = name + \"-\"\n+\t\t\tname.WriteString(string(r))\n+\t\tcase name.String() != \"\" \u0026\u0026 !strings.HasSuffix(name.String(), \"-\"):\n+\t\t\tname.WriteString(\"-\")\n \t\t}\n \t}\n-\treturn strings.TrimSuffix(name, \"-\")\n+\treturn strings.TrimSuffix(name.String(), \"-\")\n }\n \n // New returns the service.\n",
+      "finding": {
+        "rule": "concat-loop",
+        "service": "slugs",
+        "module": "github.com/salmoriadev/brasa/examples/eval",
+        "function": "github.com/salmoriadev/brasa/examples/eval/slugs.fold",
+        "file": "slugs/slugs.go",
+        "line": 32,
+        "fingerprint": "faa2a31871e4dce85cd4c670f3e44b512dfd5e09dd857c96c5483a33a2e35a4d",
+        "resource": "alloc_space",
+        "share": 0,
+        "samples": 0
+      },
+      "author": "fixed"
+    },
+    "steps": [
+      {
+        "name": "prepare",
+        "passed": true,
+        "duration_ns": 514742125
+      },
+      {
+        "name": "scope",
+        "passed": true,
+        "duration_ns": 10113792
+      },
+      {
+        "name": "baseline",
+        "passed": true,
+        "detail": "3 tests and subtests passed",
+        "commands": [
+          [
+            "go",
+            "test",
+            "-race",
+            "-vet=off",
+            "-c",
+            "-o",
+            "/dev/null",
+            "./..."
+          ],
+          [
+            "go",
+            "list",
+            "-race",
+            "-deps",
+            "-test",
+            "-json=Dir,ImportPath,Match,ForTest,Imports,GoFiles,CgoFiles,EmbedFiles,TestEmbedFiles,XTestEmbedFiles,Incomplete",
+            "./..."
+          ],
+          [
+            "sh",
+            "-c",
+            "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json \"$@\"",
+            "sh",
+            "github.com/salmoriadev/brasa/examples/eval",
+            "github.com/salmoriadev/brasa/examples/eval/slugs"
+          ]
+        ],
+        "duration_ns": 26144088209
+      },
+      {
+        "name": "build",
+        "passed": true,
+        "commands": [
+          [
+            "go",
+            "build",
+            "-o",
+            "/dev/null",
+            "./..."
+          ]
+        ],
+        "duration_ns": 23842979958
+      },
+      {
+        "name": "vet",
+        "passed": true,
+        "commands": [
+          [
+            "go",
+            "vet",
+            "./..."
+          ]
+        ],
+        "duration_ns": 7360937750
+      },
+      {
+        "name": "test",
+        "passed": true,
+        "detail": "all 3 tests and subtests of the original version passed",
+        "commands": [
+          [
+            "go",
+            "test",
+            "-race",
+            "-vet=off",
+            "-c",
+            "-o",
+            "/dev/null",
+            "./..."
+          ],
+          [
+            "sh",
+            "-c",
+            "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json \"$@\"",
+            "sh",
+            "github.com/salmoriadev/brasa/examples/eval",
+            "github.com/salmoriadev/brasa/examples/eval/slugs"
+          ]
+        ],
+        "duration_ns": 5995422125
+      },
+      {
+        "name": "benchmark",
+        "passed": true,
+        "detail": "gain: BenchmarkSlug ns/op -24.82% (p=1.08e-05)",
+        "commands": [
+          [
+            "go",
+            "test",
+            "-c",
+            "-o",
+            "/out/brasa-bench.test",
+            "./slugs"
+          ],
+          [
+            "go",
+            "test",
+            "-c",
+            "-o",
+            "/out/brasa-cover.test",
+            "-cover",
+            "-covermode=atomic",
+            "./slugs"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/slugs",
+            "/out/brasa-cover.test",
+            "-test.run=^$",
+            "-test.bench=.",
+            "-test.benchtime=1x",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/slugs",
+            "/out/brasa-cover.test",
+            "-test.run=^$",
+            "-test.bench=^$",
+            "-test.benchtime=1x",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true",
+            "-test.coverprofile=/dev/stdout"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/slugs",
+            "/out/brasa-cover.test",
+            "-test.run=^$",
+            "-test.bench=^BenchmarkSlug$",
+            "-test.benchtime=1x",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true",
+            "-test.coverprofile=/dev/stdout"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/slugs",
+            "/out/brasa-bench.test",
+            "-test.run=^$",
+            "-test.bench=.",
+            "-test.benchtime=200ms",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true"
+          ]
+        ],
+        "duration_ns": 17304100583
+      },
+      {
+        "name": "mutation",
+        "passed": true,
+        "commands": [
+          [
+            "sh",
+            "-c",
+            "in=$1; shift\nmkdir \"$in-bin\" || exit 1\ni=0\nfor pkg do\n\tbin=\"$in-bin/$i.test\"\n\tif go test -c -overlay \"$in/$i.json\" -o \"$bin\" \"$pkg\" \u003e\u00262 \u0026\u0026 [ -f \"$bin\" ]; then\n\t\techo \"$i compiled\"\n\telse\n\t\techo \"$i failed\"\n\tfi\n\ti=$((i+1))\ndone",
+            "sh",
+            "/out/brasa-mutation-qqbvpvzcjq63lerloghas2mr7f",
+            "./slugs",
+            "./slugs",
+            "./slugs",
+            "./slugs",
+            "./slugs",
+            "./slugs",
+            "./slugs",
+            "./slugs"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./slugs",
+            "/out/brasa-mutation-qqbvpvzcjq63lerloghas2mr7f-bin/0.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./slugs",
+            "/out/brasa-mutation-qqbvpvzcjq63lerloghas2mr7f-bin/1.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./slugs",
+            "/out/brasa-mutation-qqbvpvzcjq63lerloghas2mr7f-bin/2.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./slugs",
+            "/out/brasa-mutation-qqbvpvzcjq63lerloghas2mr7f-bin/3.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./slugs",
+            "/out/brasa-mutation-qqbvpvzcjq63lerloghas2mr7f-bin/4.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./slugs",
+            "/out/brasa-mutation-qqbvpvzcjq63lerloghas2mr7f-bin/5.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./slugs",
+            "/out/brasa-mutation-qqbvpvzcjq63lerloghas2mr7f-bin/6.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./slugs",
+            "/out/brasa-mutation-qqbvpvzcjq63lerloghas2mr7f-bin/7.test"
+          ]
+        ],
+        "duration_ns": 6499806209
+      }
+    ],
+    "benchmark": {
+      "reason": "accepted",
+      "detail": "gain: BenchmarkSlug ns/op -24.82% (p=1.08e-05)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkSlug",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            15057,
+            15646,
+            14907,
+            15150,
+            14624,
+            15326,
+            15037,
+            14540,
+            14552,
+            14004
+          ],
+          "candidate": [
+            11092,
+            11461,
+            11299,
+            11201,
+            11296,
+            11176,
+            11345,
+            11171,
+            11217,
+            11390
+          ],
+          "base_median": 14972,
+          "candidate_median": 11256.5,
+          "delta": -0.24816323804434945,
+          "p": 0.00001082508822446903,
+          "significant": true
+        },
+        {
+          "benchmark": "BenchmarkSlug",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            11840,
+            11840,
+            11840,
+            11840,
+            11840,
+            11840,
+            11840,
+            11840,
+            11840,
+            11840
+          ],
+          "candidate": [
+            984,
+            984,
+            984,
+            984,
+            984,
+            984,
+            984,
+            984,
+            984,
+            984
+          ],
+          "base_median": 11840,
+          "candidate_median": 984,
+          "delta": -0.9168918918918919,
+          "p": 0.00001082508822446903,
+          "significant": true
+        },
+        {
+          "benchmark": "BenchmarkSlug",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            147,
+            147,
+            147,
+            147,
+            147,
+            147,
+            147,
+            147,
+            147,
+            147
+          ],
+          "candidate": [
+            9,
+            9,
+            9,
+            9,
+            9,
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "base_median": 147,
+          "candidate_median": 9,
+          "delta": -0.9387755102040817,
+          "p": 0.00001082508822446903,
+          "significant": true
+        }
+      ]
+    },
+    "mutation": {
+      "available": true,
+      "total": 7,
+      "killed": 7
+    },
+    "environment": {
+      "commit": "a74640ede194a344803bd968d3a322c2eacca6ca",
+      "go_version": "go1.27.5",
+      "os": "linux",
+      "arch": "arm64",
+      "kernel": "6.8.0-117-generic",
+      "cpu": "Apple",
+      "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+      "cpuset": "0-1",
+      "cpus": 2,
+      "memory_mb": 2048
+    },
+    "started_at": "2026-12-31T21:54:31.309415Z"
+  }
+}

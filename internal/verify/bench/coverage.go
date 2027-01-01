@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/salmoriadev/brasa/internal/finding"
 	"github.com/salmoriadev/brasa/internal/verify"
 )
 
@@ -142,14 +143,17 @@ func (s source) find(function, importPath string) []extent {
 	if s.name == "main" {
 		prefixes = append(prefixes, "main")
 	}
-	for _, prefix := range prefixes {
-		symbol, ok := strings.CutPrefix(function, prefix+".")
-		if !ok {
-			continue
-		}
-		// T cannot have both T.M and (*T).M, so the pointer adds nothing.
-		if found := s.functions[pointerReceiver.ReplaceAllString(symbol, "$1.")]; found != nil {
-			return found
+	// A closure has no entry of its own: the function around it has its code.
+	for _, name := range []string{function, finding.Enclosing(function)} {
+		for _, prefix := range prefixes {
+			symbol, ok := strings.CutPrefix(name, prefix+".")
+			if !ok {
+				continue
+			}
+			// T cannot have both T.M and (*T).M, so the pointer adds nothing.
+			if found := s.functions[pointerReceiver.ReplaceAllString(symbol, "$1.")]; found != nil {
+				return found
+			}
 		}
 	}
 	return nil

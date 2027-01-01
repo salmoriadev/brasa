@@ -1,0 +1,25 @@
+{
+  "author": "fixed",
+  "finding": {
+    "rule": "concat-loop",
+    "service": "receipts",
+    "module": "github.com/salmoriadev/brasa/examples/eval",
+    "function": "github.com/salmoriadev/brasa/examples/eval/receipts.(*paper).row",
+    "file": "receipts/receipts.go",
+    "fingerprint": "d3f4c9e96ac69461112903ef94e6a541d112b6b70e7584932c422356c8b774c5",
+    "resource": "",
+    "share": 0,
+    "samples": 0
+  },
+  "commit": "a74640ede194a344803bd968d3a322c2eacca6ca",
+  "outcome": "proposal_unsupported",
+  "detail": "no patch for this finding: no local string grows in a loop",
+  "proposal_duration_ns": 554209,
+  "usage": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "thinking_tokens": 0,
+    "cost_usd": 0
+  }
+}

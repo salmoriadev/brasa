@@ -1,0 +1,7 @@
+{
+  "rule": "regex-hot",
+  "service": "coupons",
+  "module": "github.com/salmoriadev/brasa/examples/eval",
+  "function": "github.com/salmoriadev/brasa/examples/eval/coupons.format.func1",
+  "file": "coupons/coupons.go"
+}

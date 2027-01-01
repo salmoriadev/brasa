@@ -1,0 +1,27 @@
+ACCEPTED: accepted
+  | gain: BenchmarkPrint ns/op -74.29% (p=1.08e-05)
+
+finding  concat-loop in github.com/salmoriadev/brasa/examples/eval/receipts.(*paper).row
+commit   31bf33e129906ccc8ed86d3502b42b6724bf564b
+machine  go1.27.5 linux/arm64, Apple, CPUs 0-1, 2048 MB
+
+prepare    0.5s   ok
+scope      0.0s   ok
+baseline   21.1s  ok
+build      21.0s  ok
+vet        5.9s   ok
+test       5.0s   ok
+benchmark  14.9s  ok
+mutation   3.5s   ok
+
+Race test selection (including packages without test files)
+Tested (2) github.com/salmoriadev/brasa/examples/eval github.com/salmoriadev/brasa/examples/eval/receipts
+Excluded (16) github.com/salmoriadev/brasa/examples/eval/auditlog github.com/salmoriadev/brasa/examples/eval/badges github.com/salmoriadev/brasa/examples/eval/contacts github.com/salmoriadev/brasa/examples/eval/coupons github.com/salmoriadev/brasa/examples/eval/labels github.com/salmoriadev/brasa/examples/eval/masks github.com/salmoriadev/brasa/examples/eval/nearby github.com/salmoriadev/brasa/examples/eval/postal github.com/salmoriadev/brasa/examples/eval/prices github.com/salmoriadev/brasa/examples/eval/routing and 6 more
+
+benchmark         metric     original  patched  delta    p
+BenchmarkPrint *  ns/op      161346    41487    -74.29%  1.1e-05
+BenchmarkPrint *  B/op       1073759   52996    -95.06%  1.1e-05
+BenchmarkPrint *  allocs/op  1005      617      -38.61%  1.1e-05
+* executes the function of the finding; ~ no significant difference
+
+Mutation (changed package only, warning): the tests detected 4 of 4 changes to the patched lines. 

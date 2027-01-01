@@ -1,0 +1,28 @@
+{
+  "author": "ai",
+  "finding": {
+    "rule": "concat-loop",
+    "service": "genes",
+    "module": "github.com/salmoriadev/brasa/examples/eval2",
+    "function": "github.com/salmoriadev/brasa/examples/eval2/genes.Opposite",
+    "file": "genes/genes.go",
+    "line": 22,
+    "fingerprint": "713e904b20a6d3b1967de9d2b838a1ca24639c9b31afb3390fa9ecb04e3f2adb",
+    "resource": "cpu",
+    "share": 0,
+    "samples": 0
+  },
+  "commit": "31bf33e129906ccc8ed86d3502b42b6724bf564b",
+  "outcome": "proposal_unavailable",
+  "detail": "the provider is unavailable: HTTP 429 (RESOURCE_EXHAUSTED)",
+  "proposal_duration_ns": 862242583,
+  "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.6-flash",
+    "calls": 1,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "thinking_tokens": 0,
+    "cost_usd": 0
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "rule": "regex-hot",
+  "service": "subtitles",
+  "module": "github.com/salmoriadev/brasa/examples/eval2",
+  "function": "github.com/salmoriadev/brasa/examples/eval2/subtitles.newShifter",
+  "file": "subtitles/subtitles.go",
+  "line": 25,
+  "resource": "cpu"
+}

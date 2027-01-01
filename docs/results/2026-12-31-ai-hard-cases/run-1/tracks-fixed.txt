@@ -1,0 +1,63 @@
+ACCEPTED: accepted
+  | gain: BenchmarkPath ns/op -83.97% (p=1.08e-05)
+
+finding  concat-loop in github.com/salmoriadev/brasa/examples/eval2/tracks.Path
+commit   a74640ede194a344803bd968d3a322c2eacca6ca
+machine  go1.27.5 linux/arm64, Apple, CPUs 0-1, 2048 MB
+
+prepare    0.5s   ok
+scope      0.0s   ok
+baseline   24.9s  ok
+build      25.1s  ok
+vet        13.1s  ok
+test       7.6s   ok
+benchmark  18.3s  ok
+mutation   7.9s   ok
+
+Race test selection (including packages without test files)
+Tested (2) github.com/salmoriadev/brasa/examples/eval2 github.com/salmoriadev/brasa/examples/eval2/tracks
+Excluded (16) github.com/salmoriadev/brasa/examples/eval2/backups github.com/salmoriadev/brasa/examples/eval2/calendars github.com/salmoriadev/brasa/examples/eval2/customs github.com/salmoriadev/brasa/examples/eval2/genes github.com/salmoriadev/brasa/examples/eval2/glossary github.com/salmoriadev/brasa/examples/eval2/logsearch github.com/salmoriadev/brasa/examples/eval2/orgchart github.com/salmoriadev/brasa/examples/eval2/plates github.com/salmoriadev/brasa/examples/eval2/recipes github.com/salmoriadev/brasa/examples/eval2/subtitles and 6 more
+
+benchmark        metric     original  patched  delta    p
+BenchmarkPath *  ns/op      248764    39884    -83.97%  1.1e-05
+BenchmarkPath *  B/op       1534192   31376    -97.95%  1.1e-05
+BenchmarkPath *  allocs/op  1500      1014     -32.40%  1.1e-05
+* executes the function of the finding; ~ no significant difference
+
+Mutation (changed package only, warning): the tests detected 8 of 8 changes to the patched lines. 
+
+author   fixed, 0.0s to write the patch
+
+  | --- a/tracks/tracks.go
+  | +++ b/tracks/tracks.go
+  | @@ -7,6 +7,7 @@
+  |      "math"
+  |      "net/http"
+  |      "strconv"
+  | +    "strings"
+  |  )
+  |  
+  |  // Point is a place on the image, in pixels.
+  | @@ -35,15 +36,18 @@
+  |  // Path returns the commands that draw the track, in the format of the "d"
+  |  // attribute of SVG.
+  |  func Path(t Track, distance float64) string {
+  | -    path := ""
+  | +    var path strings.Builder
+  |      for p := range t.Apart(distance) {
+  |          command := " L"
+  | -        if path == "" {
+  | +        if path.String() == "" {
+  |              command = "M"
+  |          }
+  | -        path += command + coordinate(p.X) + " " + coordinate(p.Y)
+  | +        path.WriteString(command)
+  | +        path.WriteString(coordinate(p.X))
+  | +        path.WriteString(" ")
+  | +        path.WriteString(coordinate(p.Y))
+  |      }
+  | -    return path
+  | +    return path.String()
+  |  }
+  |  
+  |  func coordinate(n float64) string { return strconv.FormatFloat(n, 'f', 1, 64) }

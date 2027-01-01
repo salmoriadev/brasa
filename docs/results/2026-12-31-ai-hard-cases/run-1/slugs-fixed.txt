@@ -1,0 +1,57 @@
+ACCEPTED: accepted
+  | gain: BenchmarkSlug ns/op -24.82% (p=1.08e-05)
+
+finding  concat-loop in github.com/salmoriadev/brasa/examples/eval/slugs.fold
+commit   a74640ede194a344803bd968d3a322c2eacca6ca
+machine  go1.27.5 linux/arm64, Apple, CPUs 0-1, 2048 MB
+
+prepare    0.5s   ok
+scope      0.0s   ok
+baseline   26.1s  ok
+build      23.8s  ok
+vet        7.4s   ok
+test       6.0s   ok
+benchmark  17.3s  ok
+mutation   6.5s   ok
+
+Race test selection (including packages without test files)
+Tested (2) github.com/salmoriadev/brasa/examples/eval github.com/salmoriadev/brasa/examples/eval/slugs
+Excluded (16) github.com/salmoriadev/brasa/examples/eval/auditlog github.com/salmoriadev/brasa/examples/eval/badges github.com/salmoriadev/brasa/examples/eval/contacts github.com/salmoriadev/brasa/examples/eval/coupons github.com/salmoriadev/brasa/examples/eval/labels github.com/salmoriadev/brasa/examples/eval/masks github.com/salmoriadev/brasa/examples/eval/nearby github.com/salmoriadev/brasa/examples/eval/postal github.com/salmoriadev/brasa/examples/eval/prices github.com/salmoriadev/brasa/examples/eval/receipts and 6 more
+
+benchmark        metric     original  patched  delta    p
+BenchmarkSlug *  ns/op      14972     11256    -24.82%  1.1e-05
+BenchmarkSlug *  B/op       11840     984      -91.69%  1.1e-05
+BenchmarkSlug *  allocs/op  147       9        -93.88%  1.1e-05
+* executes the function of the finding; ~ no significant difference
+
+Mutation (changed package only, warning): the tests detected 7 of 7 changes to the patched lines. 
+
+author   fixed, 0.0s to write the patch
+
+  | --- a/slugs/slugs.go
+  | +++ b/slugs/slugs.go
+  | @@ -22,19 +22,19 @@
+  |  }
+  |  
+  |  func fold(title string) string {
+  | -    name := ""
+  | +    var name strings.Builder
+  |      for _, r := range strings.ToLower(title) {
+  |          if p, ok := plain[r]; ok {
+  |              r = p
+  |          }
+  |          switch {
+  |          case unicode.IsLetter(r) || unicode.IsDigit(r):
+  | -            name = name + string(r)
+  | -        case name != "" && !strings.HasSuffix(name, "-"):
+  | -            name = name + "-"
+  | +            name.WriteString(string(r))
+  | +        case name.String() != "" && !strings.HasSuffix(name.String(), "-"):
+  | +            name.WriteString("-")
+  |          }
+  |      }
+  | -    return strings.TrimSuffix(name, "-")
+  | +    return strings.TrimSuffix(name.String(), "-")
+  |  }
+  |  
+  |  // New returns the service.

@@ -1,0 +1,399 @@
+{
+  "author": "ai",
+  "finding": {
+    "rule": "regex-hot",
+    "service": "coupons",
+    "module": "github.com/salmoriadev/brasa/examples/eval",
+    "function": "github.com/salmoriadev/brasa/examples/eval/coupons.format.func1",
+    "file": "coupons/coupons.go",
+    "fingerprint": "ee87447be46b28e1a83d5564ec6e82139b1d18e7e72f136852beb9750932db81",
+    "resource": "",
+    "share": 0,
+    "samples": 0
+  },
+  "commit": "a74640ede194a344803bd968d3a322c2eacca6ca",
+  "outcome": "accepted",
+  "detail": "gain: BenchmarkDiscount ns/op -98.80% (p=1.08e-05)",
+  "proposal_duration_ns": 18820378958,
+  "usage": {
+    "provider": "gemini",
+    "model": "gemini-3.6-flash",
+    "calls": 1,
+    "input_tokens": 359,
+    "output_tokens": 1931,
+    "thinking_tokens": 1819,
+    "cost_usd": 0.0075105
+  },
+  "result": {
+    "test_packages": {
+      "tested": [
+        "github.com/salmoriadev/brasa/examples/eval",
+        "github.com/salmoriadev/brasa/examples/eval/coupons"
+      ],
+      "excluded": [
+        "github.com/salmoriadev/brasa/examples/eval/auditlog",
+        "github.com/salmoriadev/brasa/examples/eval/badges",
+        "github.com/salmoriadev/brasa/examples/eval/contacts",
+        "github.com/salmoriadev/brasa/examples/eval/labels",
+        "github.com/salmoriadev/brasa/examples/eval/masks",
+        "github.com/salmoriadev/brasa/examples/eval/nearby",
+        "github.com/salmoriadev/brasa/examples/eval/postal",
+        "github.com/salmoriadev/brasa/examples/eval/prices",
+        "github.com/salmoriadev/brasa/examples/eval/receipts",
+        "github.com/salmoriadev/brasa/examples/eval/routing",
+        "github.com/salmoriadev/brasa/examples/eval/search",
+        "github.com/salmoriadev/brasa/examples/eval/sessions",
+        "github.com/salmoriadev/brasa/examples/eval/sitemap",
+        "github.com/salmoriadev/brasa/examples/eval/slugs",
+        "github.com/salmoriadev/brasa/examples/eval/stock",
+        "github.com/salmoriadev/brasa/examples/eval/tariffs"
+      ],
+      "excluded_count": 16
+    },
+    "accepted": true,
+    "reason": "accepted",
+    "detail": "gain: BenchmarkDiscount ns/op -98.80% (p=1.08e-05)",
+    "patch": {
+      "diff": "--- a/coupons/coupons.go\n+++ b/coupons/coupons.go\n@@ -33,9 +33,10 @@\n \n // format describes a code: the prefix, two letters of the store and the digits.\n func format(c Campaign) func(string) bool {\n+\tpattern := fmt.Sprintf(`^%s-[A-Z]{2}\\d{%d}$`, regexp.QuoteMeta(c.Prefix), c.Digits)\n+\tre := regexp.MustCompile(pattern)\n \treturn func(code string) bool {\n-\t\tpattern := fmt.Sprintf(`^%s-[A-Z]{2}\\d{%d}$`, regexp.QuoteMeta(c.Prefix), c.Digits)\n-\t\treturn regexp.MustCompile(pattern).MatchString(code)\n+\t\treturn re.MatchString(code)\n \t}\n }\n \n",
+      "finding": {
+        "rule": "regex-hot",
+        "service": "coupons",
+        "module": "github.com/salmoriadev/brasa/examples/eval",
+        "function": "github.com/salmoriadev/brasa/examples/eval/coupons.format.func1",
+        "file": "coupons/coupons.go",
+        "fingerprint": "ee87447be46b28e1a83d5564ec6e82139b1d18e7e72f136852beb9750932db81",
+        "resource": "",
+        "share": 0,
+        "samples": 0
+      },
+      "author": "ai"
+    },
+    "steps": [
+      {
+        "name": "prepare",
+        "passed": true,
+        "duration_ns": 616325458
+      },
+      {
+        "name": "scope",
+        "passed": true,
+        "duration_ns": 9519500
+      },
+      {
+        "name": "baseline",
+        "passed": true,
+        "detail": "3 tests and subtests passed",
+        "commands": [
+          [
+            "go",
+            "test",
+            "-race",
+            "-vet=off",
+            "-c",
+            "-o",
+            "/dev/null",
+            "./..."
+          ],
+          [
+            "go",
+            "list",
+            "-race",
+            "-deps",
+            "-test",
+            "-json=Dir,ImportPath,Match,ForTest,Imports,GoFiles,CgoFiles,EmbedFiles,TestEmbedFiles,XTestEmbedFiles,Incomplete",
+            "./..."
+          ],
+          [
+            "sh",
+            "-c",
+            "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json \"$@\"",
+            "sh",
+            "github.com/salmoriadev/brasa/examples/eval",
+            "github.com/salmoriadev/brasa/examples/eval/coupons"
+          ]
+        ],
+        "duration_ns": 23371348959
+      },
+      {
+        "name": "build",
+        "passed": true,
+        "commands": [
+          [
+            "go",
+            "build",
+            "-o",
+            "/dev/null",
+            "./..."
+          ]
+        ],
+        "duration_ns": 22864119792
+      },
+      {
+        "name": "vet",
+        "passed": true,
+        "commands": [
+          [
+            "go",
+            "vet",
+            "./..."
+          ]
+        ],
+        "duration_ns": 6390837542
+      },
+      {
+        "name": "test",
+        "passed": true,
+        "detail": "all 3 tests and subtests of the original version passed",
+        "commands": [
+          [
+            "go",
+            "test",
+            "-race",
+            "-vet=off",
+            "-c",
+            "-o",
+            "/dev/null",
+            "./..."
+          ],
+          [
+            "sh",
+            "-c",
+            "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json \"$@\"",
+            "sh",
+            "github.com/salmoriadev/brasa/examples/eval",
+            "github.com/salmoriadev/brasa/examples/eval/coupons"
+          ]
+        ],
+        "duration_ns": 7583947167
+      },
+      {
+        "name": "benchmark",
+        "passed": true,
+        "detail": "gain: BenchmarkDiscount ns/op -98.80% (p=1.08e-05)",
+        "commands": [
+          [
+            "go",
+            "test",
+            "-c",
+            "-o",
+            "/out/brasa-bench.test",
+            "./coupons"
+          ],
+          [
+            "go",
+            "test",
+            "-c",
+            "-o",
+            "/out/brasa-cover.test",
+            "-cover",
+            "-covermode=atomic",
+            "./coupons"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/coupons",
+            "/out/brasa-cover.test",
+            "-test.run=^$",
+            "-test.bench=.",
+            "-test.benchtime=1x",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/coupons",
+            "/out/brasa-cover.test",
+            "-test.run=^$",
+            "-test.bench=^$",
+            "-test.benchtime=1x",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true",
+            "-test.coverprofile=/dev/stdout"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/coupons",
+            "/out/brasa-cover.test",
+            "-test.run=^$",
+            "-test.bench=^BenchmarkDiscount$",
+            "-test.benchtime=1x",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true",
+            "-test.coverprofile=/dev/stdout"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/coupons",
+            "/out/brasa-bench.test",
+            "-test.run=^$",
+            "-test.bench=.",
+            "-test.benchtime=200ms",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true"
+          ]
+        ],
+        "duration_ns": 15673715458
+      },
+      {
+        "name": "mutation",
+        "passed": true,
+        "detail": "no mutant could run: 1 mutants did not compile and are not counted",
+        "commands": [
+          [
+            "sh",
+            "-c",
+            "in=$1; shift\nmkdir \"$in-bin\" || exit 1\ni=0\nfor pkg do\n\tbin=\"$in-bin/$i.test\"\n\tif go test -c -overlay \"$in/$i.json\" -o \"$bin\" \"$pkg\" \u003e\u00262 \u0026\u0026 [ -f \"$bin\" ]; then\n\t\techo \"$i compiled\"\n\telse\n\t\techo \"$i failed\"\n\tfi\n\ti=$((i+1))\ndone",
+            "sh",
+            "/out/brasa-mutation-jes33vsurblwexxcaejidoauvx",
+            "./coupons",
+            "./coupons"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./coupons",
+            "/out/brasa-mutation-jes33vsurblwexxcaejidoauvx-bin/0.test"
+          ]
+        ],
+        "duration_ns": 1440959333
+      }
+    ],
+    "benchmark": {
+      "reason": "accepted",
+      "detail": "gain: BenchmarkDiscount ns/op -98.80% (p=1.08e-05)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkDiscount",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            8813,
+            8405,
+            9647,
+            8771,
+            9108,
+            8883,
+            8419,
+            8745,
+            8697,
+            8562
+          ],
+          "candidate": [
+            105.8,
+            104.1,
+            106,
+            104.9,
+            104.9,
+            104.5,
+            104.5,
+            105.5,
+            105.8,
+            104
+          ],
+          "base_median": 8758,
+          "candidate_median": 104.9,
+          "delta": -0.9880223795387075,
+          "p": 0.00001082508822446903,
+          "significant": true
+        },
+        {
+          "benchmark": "BenchmarkDiscount",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            21628,
+            21628,
+            21628,
+            21628,
+            21628,
+            21628,
+            21628,
+            21628,
+            21628,
+            21628
+          ],
+          "candidate": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "base_median": 21628,
+          "candidate_median": 0,
+          "delta": -1,
+          "p": 0.00001082508822446903,
+          "significant": true
+        },
+        {
+          "benchmark": "BenchmarkDiscount",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            237,
+            237,
+            237,
+            237,
+            237,
+            237,
+            237,
+            237,
+            237,
+            237
+          ],
+          "candidate": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "base_median": 237,
+          "candidate_median": 0,
+          "delta": -1,
+          "p": 0.00001082508822446903,
+          "significant": true
+        }
+      ]
+    },
+    "mutation": {
+      "available": false,
+      "detail": "no mutant could run: 1 mutants did not compile and are not counted",
+      "total": 0,
+      "killed": 0
+    },
+    "environment": {
+      "commit": "a74640ede194a344803bd968d3a322c2eacca6ca",
+      "go_version": "go1.27.5",
+      "os": "linux",
+      "arch": "arm64",
+      "kernel": "6.8.0-117-generic",
+      "cpu": "Apple",
+      "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+      "cpuset": "0-1",
+      "cpus": 2,
+      "memory_mb": 2048
+    },
+    "started_at": "2026-12-31T22:26:52.776527Z"
+  }
+}

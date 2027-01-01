@@ -1,0 +1,26 @@
+{
+  "author": "fixed",
+  "finding": {
+    "rule": "regex-hot",
+    "service": "customs",
+    "module": "github.com/salmoriadev/brasa/examples/eval2",
+    "function": "github.com/salmoriadev/brasa/examples/eval2/customs.shape.check",
+    "file": "customs/customs.go",
+    "line": 36,
+    "fingerprint": "9dd183fc640037922ec4e88b35b66b0a9fddaa3640932b58f2bb9e1b38e9e854",
+    "resource": "cpu",
+    "share": 0,
+    "samples": 0
+  },
+  "commit": "a74640ede194a344803bd968d3a322c2eacca6ca",
+  "outcome": "proposal_unsupported",
+  "detail": "no patch for this finding: the pattern is not a constant",
+  "proposal_duration_ns": 606125,
+  "usage": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "thinking_tokens": 0,
+    "cost_usd": 0
+  }
+}

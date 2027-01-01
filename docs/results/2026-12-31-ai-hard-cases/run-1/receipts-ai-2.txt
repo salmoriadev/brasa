@@ -1,0 +1,49 @@
+REJECTED: benchmark_noisy
+  | spread above limit (targets 5.0%, others 5.0%): BenchmarkPrint (original 4.2%, patched 5.7%)
+
+finding  concat-loop in github.com/salmoriadev/brasa/examples/eval/receipts.(*paper).row
+commit   a74640ede194a344803bd968d3a322c2eacca6ca
+machine  go1.27.5 linux/arm64, Apple, CPUs 0-1, 2048 MB
+
+prepare    0.6s   ok
+scope      0.0s   ok
+baseline   24.2s  ok
+build      23.2s  ok
+vet        6.8s   ok
+test       5.9s   ok
+benchmark  24.0s  failed: benchmark_noisy
+
+Race test selection (including packages without test files)
+Tested (2) github.com/salmoriadev/brasa/examples/eval github.com/salmoriadev/brasa/examples/eval/receipts
+Excluded (16) github.com/salmoriadev/brasa/examples/eval/auditlog github.com/salmoriadev/brasa/examples/eval/badges github.com/salmoriadev/brasa/examples/eval/contacts github.com/salmoriadev/brasa/examples/eval/coupons github.com/salmoriadev/brasa/examples/eval/labels github.com/salmoriadev/brasa/examples/eval/masks github.com/salmoriadev/brasa/examples/eval/nearby github.com/salmoriadev/brasa/examples/eval/postal github.com/salmoriadev/brasa/examples/eval/prices github.com/salmoriadev/brasa/examples/eval/routing and 6 more
+
+benchmark         metric     original  patched  delta   p
+BenchmarkPrint *  ns/op      185452    183708   ~       0.48
+BenchmarkPrint *  B/op       1073763   1076915  +0.29%  1.1e-05
+BenchmarkPrint *  allocs/op  1005      1004     -0.10%  1.1e-05
+* executes the function of the finding; ~ no significant difference
+
+The first measurement was too noisy and was discarded.
+
+author   ai, 71.1s to write the patch
+usage    gemini-3.6-flash, 1 calls, 346 input and 8016 output tokens (7860 of thinking), US$ 0.0303 at the paid price
+
+  | --- a/receipts/receipts.go
+  | +++ b/receipts/receipts.go
+  | @@ -23,7 +23,15 @@
+  |  // row prints the left side, fills the middle and prints the right side.
+  |  func (p *paper) row(left, right string) {
+  |      gap := max(p.width-len(left)-len(right), 1)
+  | -    p.text += left + strings.Repeat(".", gap) + right + "\n"
+  | +    var b strings.Builder
+  | +    b.Grow(len(left) + gap + len(right) + 1)
+  | +    b.WriteString(left)
+  | +    for i := 0; i < gap; i++ {
+  | +        b.WriteByte('.')
+  | +    }
+  | +    b.WriteString(right)
+  | +    b.WriteByte('\n')
+  | +    p.text += b.String()
+  |  }
+  |  
+  |  // Print returns the text of a purchase, with the total in the end.

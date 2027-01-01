@@ -8,7 +8,8 @@ Atualizado em 31/12/2026. Cada item é uma entrega pequena, com o próprio PR. A
 |---|---|---|---|
 | 3 | O peso da coleta não foi comprovado. A única rodada final foi inválida e o p99 observado subiu 35,2%, cerca de 0,5 ms | Repetir com o Mac livre e na tomada, sem mudar a regra que invalida a rodada | Há uma rodada válida, qualquer que seja o número |
 | 4 | Só `regex-hot` e `concat-loop` geram patch | Uma terceira regra, escolhida pelo que aparece em projetos abertos, com calibração e avaliação próprias | Acha o defeito em serviços que não foram usados para calibrar, sem alarme falso |
-| 8 | A IA empatou com o patch fixo nos dois casos medidos | Medir em casos que o patch fixo não sabe corrigir | A comparação mostra onde a IA ajuda, ou que não ajuda |
+| 9 | A IA só vê e só muda uma função. No [`receipts`](results/2026-12-31-ai-hard-cases/), o defeito envolvia um campo e outra função, e ela não resolveu | Mostrar também o tipo e quem chama a função, e aceitar mudanças no mesmo arquivo. A trava não muda | Os casos já medidos continuam passando, e a comparação com casos novos é publicada |
+| 10 | A cota gratuita deixou 18 das 30 propostas sem resposta. `routing` e `subtitles` nunca foram medidos | Uma rodada nova, com o próprio plano, em outro dia | Cada caso tem pelo menos uma resposta |
 
 ## Depende do Arthur
 

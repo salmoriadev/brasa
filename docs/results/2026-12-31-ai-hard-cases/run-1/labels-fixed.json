@@ -1,0 +1,522 @@
+{
+  "author": "fixed",
+  "finding": {
+    "rule": "concat-loop",
+    "service": "labels",
+    "module": "github.com/salmoriadev/brasa/examples/eval",
+    "function": "github.com/salmoriadev/brasa/examples/eval/labels.join",
+    "file": "labels/labels.go",
+    "line": 24,
+    "fingerprint": "d35d0269bf0d02503f439282ff03a21d4d6842297e3cb28b6fce55b33740a223",
+    "resource": "cpu",
+    "share": 0,
+    "samples": 0
+  },
+  "commit": "a74640ede194a344803bd968d3a322c2eacca6ca",
+  "outcome": "accepted",
+  "detail": "gain: BenchmarkSheet ns/op -67.07% (p=1.08e-05)",
+  "proposal_duration_ns": 1883167,
+  "usage": {
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "thinking_tokens": 0,
+    "cost_usd": 0
+  },
+  "result": {
+    "test_packages": {
+      "tested": [
+        "github.com/salmoriadev/brasa/examples/eval",
+        "github.com/salmoriadev/brasa/examples/eval/labels"
+      ],
+      "excluded": [
+        "github.com/salmoriadev/brasa/examples/eval/auditlog",
+        "github.com/salmoriadev/brasa/examples/eval/badges",
+        "github.com/salmoriadev/brasa/examples/eval/contacts",
+        "github.com/salmoriadev/brasa/examples/eval/coupons",
+        "github.com/salmoriadev/brasa/examples/eval/masks",
+        "github.com/salmoriadev/brasa/examples/eval/nearby",
+        "github.com/salmoriadev/brasa/examples/eval/postal",
+        "github.com/salmoriadev/brasa/examples/eval/prices",
+        "github.com/salmoriadev/brasa/examples/eval/receipts",
+        "github.com/salmoriadev/brasa/examples/eval/routing",
+        "github.com/salmoriadev/brasa/examples/eval/search",
+        "github.com/salmoriadev/brasa/examples/eval/sessions",
+        "github.com/salmoriadev/brasa/examples/eval/sitemap",
+        "github.com/salmoriadev/brasa/examples/eval/slugs",
+        "github.com/salmoriadev/brasa/examples/eval/stock",
+        "github.com/salmoriadev/brasa/examples/eval/tariffs"
+      ],
+      "excluded_count": 16
+    },
+    "accepted": true,
+    "reason": "accepted",
+    "detail": "gain: BenchmarkSheet ns/op -67.07% (p=1.08e-05)",
+    "patch": {
+      "diff": "--- a/labels/labels.go\n+++ b/labels/labels.go\n@@ -6,6 +6,7 @@\n \t\"io\"\n \t\"net/http\"\n \t\"strconv\"\n+\t\"strings\"\n )\n \n // Label is one price tag.\n@@ -16,14 +17,14 @@\n \n // join writes every item with a separator between them.\n func join[T any](items []T, separator string, write func(T) string) string {\n-\ttext := \"\"\n+\tvar text strings.Builder\n \tfor i := 0; i \u003c len(items); i++ {\n \t\tif i \u003e 0 {\n-\t\t\ttext += separator\n+\t\t\ttext.WriteString(separator)\n \t\t}\n-\t\ttext = text + write(items[i])\n+\t\ttext.WriteString(write(items[i]))\n \t}\n-\treturn text\n+\treturn text.String()\n }\n \n // Sheet returns the labels in rows of the given number of columns.\n",
+      "finding": {
+        "rule": "concat-loop",
+        "service": "labels",
+        "module": "github.com/salmoriadev/brasa/examples/eval",
+        "function": "github.com/salmoriadev/brasa/examples/eval/labels.join",
+        "file": "labels/labels.go",
+        "line": 24,
+        "fingerprint": "d35d0269bf0d02503f439282ff03a21d4d6842297e3cb28b6fce55b33740a223",
+        "resource": "cpu",
+        "share": 0,
+        "samples": 0
+      },
+      "author": "fixed"
+    },
+    "steps": [
+      {
+        "name": "prepare",
+        "passed": true,
+        "duration_ns": 558730834
+      },
+      {
+        "name": "scope",
+        "passed": true,
+        "duration_ns": 12278375
+      },
+      {
+        "name": "baseline",
+        "passed": true,
+        "detail": "3 tests and subtests passed",
+        "commands": [
+          [
+            "go",
+            "test",
+            "-race",
+            "-vet=off",
+            "-c",
+            "-o",
+            "/dev/null",
+            "./..."
+          ],
+          [
+            "go",
+            "list",
+            "-race",
+            "-deps",
+            "-test",
+            "-json=Dir,ImportPath,Match,ForTest,Imports,GoFiles,CgoFiles,EmbedFiles,TestEmbedFiles,XTestEmbedFiles,Incomplete",
+            "./..."
+          ],
+          [
+            "sh",
+            "-c",
+            "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json \"$@\"",
+            "sh",
+            "github.com/salmoriadev/brasa/examples/eval",
+            "github.com/salmoriadev/brasa/examples/eval/labels"
+          ]
+        ],
+        "duration_ns": 22910473083
+      },
+      {
+        "name": "build",
+        "passed": true,
+        "commands": [
+          [
+            "go",
+            "build",
+            "-o",
+            "/dev/null",
+            "./..."
+          ]
+        ],
+        "duration_ns": 21842874791
+      },
+      {
+        "name": "vet",
+        "passed": true,
+        "commands": [
+          [
+            "go",
+            "vet",
+            "./..."
+          ]
+        ],
+        "duration_ns": 17706774458
+      },
+      {
+        "name": "test",
+        "passed": true,
+        "detail": "all 3 tests and subtests of the original version passed",
+        "commands": [
+          [
+            "go",
+            "test",
+            "-race",
+            "-vet=off",
+            "-c",
+            "-o",
+            "/dev/null",
+            "./..."
+          ],
+          [
+            "sh",
+            "-c",
+            "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json \"$@\"",
+            "sh",
+            "github.com/salmoriadev/brasa/examples/eval",
+            "github.com/salmoriadev/brasa/examples/eval/labels"
+          ]
+        ],
+        "duration_ns": 14274694792
+      },
+      {
+        "name": "benchmark",
+        "passed": true,
+        "detail": "gain: BenchmarkSheet ns/op -67.07% (p=1.08e-05)",
+        "commands": [
+          [
+            "go",
+            "test",
+            "-c",
+            "-o",
+            "/out/brasa-bench.test",
+            "./labels"
+          ],
+          [
+            "go",
+            "test",
+            "-c",
+            "-o",
+            "/out/brasa-cover.test",
+            "-cover",
+            "-covermode=atomic",
+            "./labels"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/labels",
+            "/out/brasa-cover.test",
+            "-test.run=^$",
+            "-test.bench=.",
+            "-test.benchtime=1x",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/labels",
+            "/out/brasa-cover.test",
+            "-test.run=^$",
+            "-test.bench=^$",
+            "-test.benchtime=1x",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true",
+            "-test.coverprofile=/dev/stdout"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/labels",
+            "/out/brasa-cover.test",
+            "-test.run=^$",
+            "-test.bench=^BenchmarkSheet$",
+            "-test.benchtime=1x",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true",
+            "-test.coverprofile=/dev/stdout"
+          ],
+          [
+            "env",
+            "-C",
+            "/src/labels",
+            "/out/brasa-bench.test",
+            "-test.run=^$",
+            "-test.bench=.",
+            "-test.benchtime=200ms",
+            "-test.benchmem=true",
+            "-test.count=1",
+            "-test.v=true"
+          ]
+        ],
+        "duration_ns": 47772143417
+      },
+      {
+        "name": "mutation",
+        "passed": true,
+        "commands": [
+          [
+            "sh",
+            "-c",
+            "in=$1; shift\nmkdir \"$in-bin\" || exit 1\ni=0\nfor pkg do\n\tbin=\"$in-bin/$i.test\"\n\tif go test -c -overlay \"$in/$i.json\" -o \"$bin\" \"$pkg\" \u003e\u00262 \u0026\u0026 [ -f \"$bin\" ]; then\n\t\techo \"$i compiled\"\n\telse\n\t\techo \"$i failed\"\n\tfi\n\ti=$((i+1))\ndone",
+            "sh",
+            "/out/brasa-mutation-6tc6k7yccq5jezwamjw5hfx3rw",
+            "./labels",
+            "./labels",
+            "./labels"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./labels",
+            "/out/brasa-mutation-6tc6k7yccq5jezwamjw5hfx3rw-bin/0.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./labels",
+            "/out/brasa-mutation-6tc6k7yccq5jezwamjw5hfx3rw-bin/1.test"
+          ],
+          [
+            "sh",
+            "-c",
+            "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+            "sh",
+            "./labels",
+            "/out/brasa-mutation-6tc6k7yccq5jezwamjw5hfx3rw-bin/2.test"
+          ]
+        ],
+        "duration_ns": 2830226375
+      }
+    ],
+    "benchmark": {
+      "reason": "accepted",
+      "detail": "gain: BenchmarkSheet ns/op -67.07% (p=1.08e-05)",
+      "comparisons": [
+        {
+          "benchmark": "BenchmarkSheet",
+          "metric": "ns/op",
+          "target": true,
+          "base": [
+            195580,
+            105961,
+            114048,
+            133997,
+            106548,
+            116593,
+            104273,
+            98209,
+            113751,
+            102403
+          ],
+          "candidate": [
+            38708,
+            35807,
+            39121,
+            45515,
+            34182,
+            36319,
+            36586,
+            34973,
+            34224,
+            36234
+          ],
+          "base_median": 110149.5,
+          "candidate_median": 36276.5,
+          "delta": -0.6706612376815146,
+          "p": 0.00001082508822446903,
+          "significant": true
+        },
+        {
+          "benchmark": "BenchmarkSheet",
+          "metric": "B/op",
+          "target": true,
+          "base": [
+            552880,
+            552882,
+            552883,
+            552883,
+            552881,
+            552881,
+            552879,
+            552880,
+            552881,
+            552881
+          ],
+          "candidate": [
+            40036,
+            40036,
+            40035,
+            40035,
+            40035,
+            40036,
+            40035,
+            40035,
+            40036,
+            40036
+          ],
+          "base_median": 552881,
+          "candidate_median": 40035.5,
+          "delta": -0.9275874917025544,
+          "p": 0.00001082508822446903,
+          "significant": true
+        },
+        {
+          "benchmark": "BenchmarkSheet",
+          "metric": "allocs/op",
+          "target": true,
+          "base": [
+            1205,
+            1205,
+            1205,
+            1205,
+            1205,
+            1205,
+            1205,
+            1205,
+            1205,
+            1205
+          ],
+          "candidate": [
+            917,
+            917,
+            917,
+            917,
+            917,
+            917,
+            917,
+            917,
+            917,
+            917
+          ],
+          "base_median": 1205,
+          "candidate_median": 917,
+          "delta": -0.23900414937759337,
+          "p": 0.00001082508822446903,
+          "significant": true
+        }
+      ],
+      "discarded": {
+        "reason": "benchmark_noisy",
+        "detail": "spread above limit (targets 5.0%, others 5.0%): BenchmarkSheet (original 18.0%, patched 17.4%)",
+        "comparisons": [
+          {
+            "benchmark": "BenchmarkSheet",
+            "metric": "ns/op",
+            "target": true,
+            "base": [
+              222251,
+              176522,
+              292723,
+              222327,
+              255019,
+              235391,
+              253293,
+              209741,
+              254242,
+              165077
+            ],
+            "candidate": [
+              66222,
+              66967,
+              63879,
+              63369,
+              56049,
+              60323,
+              52300,
+              60716,
+              50379,
+              42188
+            ],
+            "base_median": 228859,
+            "candidate_median": 60519.5,
+            "delta": -0.7355598862181518,
+            "p": 0.00001082508822446903,
+            "significant": true
+          },
+          {
+            "benchmark": "BenchmarkSheet",
+            "metric": "B/op",
+            "target": true,
+            "base": [
+              552882,
+              552883,
+              552876,
+              552881,
+              552877,
+              552882,
+              552881,
+              552882,
+              552881,
+              552882
+            ],
+            "candidate": [
+              40037,
+              40035,
+              40036,
+              40037,
+              40035,
+              40037,
+              40036,
+              40037,
+              40035,
+              40036
+            ],
+            "base_median": 552881.5,
+            "candidate_median": 40036,
+            "delta": -0.927586652836096,
+            "p": 0.00001082508822446903,
+            "significant": true
+          },
+          {
+            "benchmark": "BenchmarkSheet",
+            "metric": "allocs/op",
+            "target": true,
+            "base": [
+              1205,
+              1205,
+              1205,
+              1205,
+              1205,
+              1205,
+              1205,
+              1205,
+              1205,
+              1205
+            ],
+            "candidate": [
+              917,
+              917,
+              917,
+              917,
+              917,
+              917,
+              917,
+              917,
+              917,
+              917
+            ],
+            "base_median": 1205,
+            "candidate_median": 917,
+            "delta": -0.23900414937759337,
+            "p": 0.00001082508822446903,
+            "significant": true
+          }
+        ]
+      }
+    },
+    "mutation": {
+      "available": true,
+      "total": 2,
+      "killed": 2
+    },
+    "environment": {
+      "commit": "a74640ede194a344803bd968d3a322c2eacca6ca",
+      "go_version": "go1.27.5",
+      "os": "linux",
+      "arch": "arm64",
+      "kernel": "6.8.0-117-generic",
+      "cpu": "Apple",
+      "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+      "cpuset": "0-1",
+      "cpus": 2,
+      "memory_mb": 2048
+    },
+    "started_at": "2026-12-31T21:49:20.09818Z"
+  }
+}

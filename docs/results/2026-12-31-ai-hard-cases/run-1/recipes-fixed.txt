@@ -1,0 +1,48 @@
+ACCEPTED: accepted
+  | gain: BenchmarkScale ns/op -85.99% (p=1.08e-05)
+
+finding  regex-hot in github.com/salmoriadev/brasa/examples/eval2/recipes.Scale.1
+commit   a74640ede194a344803bd968d3a322c2eacca6ca
+machine  go1.27.5 linux/arm64, Apple, CPUs 0-1, 2048 MB
+
+prepare    0.5s   ok
+scope      0.0s   ok
+baseline   25.4s  ok
+build      23.8s  ok
+vet        7.4s   ok
+test       6.3s   ok
+benchmark  16.1s  ok
+mutation   1.6s   ok
+
+Race test selection (including packages without test files)
+Tested (2) github.com/salmoriadev/brasa/examples/eval2 github.com/salmoriadev/brasa/examples/eval2/recipes
+Excluded (16) github.com/salmoriadev/brasa/examples/eval2/backups github.com/salmoriadev/brasa/examples/eval2/calendars github.com/salmoriadev/brasa/examples/eval2/customs github.com/salmoriadev/brasa/examples/eval2/genes github.com/salmoriadev/brasa/examples/eval2/glossary github.com/salmoriadev/brasa/examples/eval2/logsearch github.com/salmoriadev/brasa/examples/eval2/orgchart github.com/salmoriadev/brasa/examples/eval2/plates github.com/salmoriadev/brasa/examples/eval2/subtitles github.com/salmoriadev/brasa/examples/eval2/subway and 6 more
+
+benchmark         metric     original  patched  delta    p
+BenchmarkScale *  ns/op      13348     1870     -85.99%  1.1e-05
+BenchmarkScale *  B/op       26786     705      -97.37%  1.1e-05
+BenchmarkScale *  allocs/op  314       17       -94.59%  1.1e-05
+* executes the function of the finding; ~ no significant difference
+
+Mutation (changed package only, warning): the tests detected 1 of 1 changes to the patched lines. 
+
+author   fixed, 0.0s to write the patch
+
+  | --- a/recipes/recipes.go
+  | +++ b/recipes/recipes.go
+  | @@ -12,11 +12,14 @@
+  |  
+  |  var amount = regexp.MustCompile(`\b\d+(?:[./]\d+)? ?(?:kg|g|ml|l|cups?|spoons?)\b`)
+  |  
+  | +// scalePattern is compiled once. It is safe for concurrent use.
+  | +var scalePattern = regexp.MustCompile(`^(\d+)(?:([./])(\d+))? ?([a-z]+)$`)
+  | +
+  |  // Scale multiplies the amounts found in the text. Other numbers, such as times
+  |  // and temperatures, stay the same.
+  |  func Scale(text string, factor float64) string {
+  |      return amount.ReplaceAllStringFunc(text, func(found string) string {
+  | -        parts := regexp.MustCompile(`^(\d+)(?:([./])(\d+))? ?([a-z]+)$`).FindStringSubmatch(found)
+  | +        parts := scalePattern.FindStringSubmatch(found)
+  |          if parts == nil {
+  |              return found
+  |          }

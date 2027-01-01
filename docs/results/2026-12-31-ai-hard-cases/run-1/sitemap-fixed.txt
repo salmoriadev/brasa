@@ -1,0 +1,66 @@
+ACCEPTED: accepted
+  | gain: BenchmarkRender ns/op -93.94% (p=1.08e-05)
+
+finding  concat-loop in github.com/salmoriadev/brasa/examples/eval/sitemap.Render
+commit   a74640ede194a344803bd968d3a322c2eacca6ca
+machine  go1.27.5 linux/arm64, Apple, CPUs 0-1, 2048 MB
+
+prepare    0.5s   ok
+scope      0.0s   ok
+baseline   23.9s  ok
+build      23.6s  ok
+vet        7.2s   ok
+test       6.2s   ok
+benchmark  25.8s  ok
+mutation   10.8s  ok
+
+Race test selection (including packages without test files)
+Tested (2) github.com/salmoriadev/brasa/examples/eval github.com/salmoriadev/brasa/examples/eval/sitemap
+Excluded (16) github.com/salmoriadev/brasa/examples/eval/auditlog github.com/salmoriadev/brasa/examples/eval/badges github.com/salmoriadev/brasa/examples/eval/contacts github.com/salmoriadev/brasa/examples/eval/coupons github.com/salmoriadev/brasa/examples/eval/labels github.com/salmoriadev/brasa/examples/eval/masks github.com/salmoriadev/brasa/examples/eval/nearby github.com/salmoriadev/brasa/examples/eval/postal github.com/salmoriadev/brasa/examples/eval/prices github.com/salmoriadev/brasa/examples/eval/receipts and 6 more
+
+benchmark          metric     original  patched  delta    p
+BenchmarkRender *  ns/op      133794    8102     -93.94%  1.1e-05
+BenchmarkRender *  B/op       1234916   46576    -96.23%  1.1e-05
+BenchmarkRender *  allocs/op  201       15       -92.54%  1.1e-05
+* executes the function of the finding; ~ no significant difference
+
+The first measurement was too noisy and was discarded.
+
+Mutation (changed package only, warning): the tests detected 13 of 13 changes to the patched lines. 
+
+author   fixed, 0.0s to write the patch
+
+  | --- a/sitemap/sitemap.go
+  | +++ b/sitemap/sitemap.go
+  | @@ -5,6 +5,7 @@
+  |      "io"
+  |      "net/http"
+  |      "strconv"
+  | +    "strings"
+  |  )
+  |  
+  |  // Section is a group of pages under the same path.
+  | @@ -15,13 +16,20 @@
+  |  
+  |  // Render returns the XML document of a site.
+  |  func Render(host string, sections []Section) string {
+  | -    doc := "<urlset>\n"
+  | +    var doc strings.Builder
+  | +    doc.WriteString("<urlset>\n")
+  |      for _, section := range sections {
+  |          for _, page := range section.Pages {
+  | -            doc += "<url><loc>https://" + host + section.Path + "/" + page + "</loc></url>\n"
+  | +            doc.WriteString("<url><loc>https://")
+  | +            doc.WriteString(host)
+  | +            doc.WriteString(section.Path)
+  | +            doc.WriteString("/")
+  | +            doc.WriteString(page)
+  | +            doc.WriteString("</loc></url>\n")
+  |          }
+  |      }
+  | -    return doc + "</urlset>\n"
+  | +    doc.WriteString("</urlset>\n")
+  | +    return doc.String()
+  |  }
+  |  
+  |  // New returns the service with two sites.

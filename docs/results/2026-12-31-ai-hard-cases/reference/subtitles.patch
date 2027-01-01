@@ -1,0 +1,17 @@
+--- a/subtitles/subtitles.go
++++ b/subtitles/subtitles.go
+@@ -20,9 +20,12 @@
+ 	by    time.Duration
+ }
+ 
++const clockPattern = `(\d{2}):([0-5]\d):([0-5]\d),(\d{3})`
++
++var cueTimes = regexp.MustCompile(`^` + clockPattern + ` --> ` + clockPattern + `$`)
++
+ func newShifter(by time.Duration) *shifter {
+-	const clock = `(\d{2}):([0-5]\d):([0-5]\d),(\d{3})`
+-	return &shifter{times: regexp.MustCompile(`^` + clock + ` --> ` + clock + `$`), by: by}
++	return &shifter{times: cueTimes, by: by}
+ }
+ 
+ // line returns a line with its times moved. A line without times is returned as
