@@ -1,0 +1,60 @@
+ACCEPTED: accepted
+  | gain: BenchmarkLines ns/op -54.37% (p=1.08e-05)
+
+finding  regex-hot in github.com/salmoriadev/brasa/examples/eval/auditlog.(*Redactor).line
+commit   31bf33e129906ccc8ed86d3502b42b6724bf564b
+machine  go1.27.5 linux/arm64, Apple, CPUs 0-1, 2048 MB
+
+prepare    0.5s   ok
+scope      0.0s   ok
+baseline   20.8s  ok
+build      21.1s  ok
+vet        5.9s   ok
+test       5.1s   ok
+benchmark  14.6s  ok
+mutation   5.9s   ok
+
+Race test selection (including packages without test files)
+Tested (2) github.com/salmoriadev/brasa/examples/eval github.com/salmoriadev/brasa/examples/eval/auditlog
+Excluded (16) github.com/salmoriadev/brasa/examples/eval/badges github.com/salmoriadev/brasa/examples/eval/contacts github.com/salmoriadev/brasa/examples/eval/coupons github.com/salmoriadev/brasa/examples/eval/labels github.com/salmoriadev/brasa/examples/eval/masks github.com/salmoriadev/brasa/examples/eval/nearby github.com/salmoriadev/brasa/examples/eval/postal github.com/salmoriadev/brasa/examples/eval/prices github.com/salmoriadev/brasa/examples/eval/receipts github.com/salmoriadev/brasa/examples/eval/routing and 6 more
+
+benchmark         metric     original  patched  delta    p
+BenchmarkLines *  ns/op      62840     28676    -54.37%  1.1e-05
+BenchmarkLines *  B/op       87473     4894     -94.40%  1.1e-05
+BenchmarkLines *  allocs/op  1001      131      -86.91%  1.1e-05
+* executes the function of the finding; ~ no significant difference
+
+Mutation (changed package only, warning): the tests detected 6 of 7 changes to the patched lines. 
+  not detected: auditlog/auditlog.go:32 condition is always true
+
+author   ai, 72.9s to write the patch
+usage    gemini-3.6-flash, 1 calls, 351 input and 2064 output tokens (1883 of thinking), US$ 0.0080 at the paid price
+
+  | --- a/auditlog/auditlog.go
+  | +++ b/auditlog/auditlog.go
+  | @@ -6,6 +6,7 @@
+  |      "regexp"
+  |      "strconv"
+  |      "strings"
+  | +    "sync"
+  |  )
+  |  
+  |  // Redactor hides the values of some fields.
+  | @@ -23,10 +24,15 @@
+  |      return clean
+  |  }
+  |  
+  | +var redactorRegexCache sync.Map
+  | +
+  |  func (r *Redactor) line(line string) string {
+  |      for _, field := range r.fields {
+  | -        value := regexp.MustCompile(`(?i)\b(` + regexp.QuoteMeta(field) + `)=\S+`)
+  | -        line = value.ReplaceAllString(line, "$1=***")
+  | +        v, ok := redactorRegexCache.Load(field)
+  | +        if !ok {
+  | +            v, _ = redactorRegexCache.LoadOrStore(field, regexp.MustCompile(`(?i)\b(`+regexp.QuoteMeta(field)+`)=\S+`))
+  | +        }
+  | +        line = v.(*regexp.Regexp).ReplaceAllString(line, "$1=***")
+  |      }
+  |      return line
+  |  }

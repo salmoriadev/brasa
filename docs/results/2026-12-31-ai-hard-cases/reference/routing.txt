@@ -1,0 +1,29 @@
+ACCEPTED: accepted
+  | gain: BenchmarkBackend ns/op -90.24% (p=1.08e-05)
+
+finding  regex-hot in github.com/salmoriadev/brasa/examples/eval/routing.matches
+commit   31bf33e129906ccc8ed86d3502b42b6724bf564b
+machine  go1.27.5 linux/arm64, Apple, CPUs 0-1, 2048 MB
+
+prepare    0.5s   ok
+scope      0.0s   ok
+baseline   22.0s  ok
+build      20.9s  ok
+vet        6.0s   ok
+test       5.3s   ok
+benchmark  14.5s  ok
+mutation   3.0s   ok
+
+Race test selection (including packages without test files)
+Tested (2) github.com/salmoriadev/brasa/examples/eval github.com/salmoriadev/brasa/examples/eval/routing
+Excluded (16) github.com/salmoriadev/brasa/examples/eval/auditlog github.com/salmoriadev/brasa/examples/eval/badges github.com/salmoriadev/brasa/examples/eval/contacts github.com/salmoriadev/brasa/examples/eval/coupons github.com/salmoriadev/brasa/examples/eval/labels github.com/salmoriadev/brasa/examples/eval/masks github.com/salmoriadev/brasa/examples/eval/nearby github.com/salmoriadev/brasa/examples/eval/postal github.com/salmoriadev/brasa/examples/eval/prices github.com/salmoriadev/brasa/examples/eval/receipts and 6 more
+
+benchmark           metric     original  patched  delta    p
+BenchmarkBackend *  ns/op      5402      527.2    -90.24%  1.1e-05
+BenchmarkBackend *  B/op       12649     912      -92.79%  1.1e-05
+BenchmarkBackend *  allocs/op  165       13       -92.12%  1.1e-05
+* executes the function of the finding; ~ no significant difference
+
+Mutation (changed package only, warning): the tests detected 1 of 3 changes to the patched lines. 
+  not detected: routing/routing.go:29 condition is always false
+  not detected: routing/routing.go:36 statement removed

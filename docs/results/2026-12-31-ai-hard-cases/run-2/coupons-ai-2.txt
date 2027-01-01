@@ -1,0 +1,46 @@
+ACCEPTED: accepted
+  | gain: BenchmarkDiscount ns/op -98.67% (p=1.08e-05)
+
+finding  regex-hot in github.com/salmoriadev/brasa/examples/eval/coupons.format.func1
+commit   31bf33e129906ccc8ed86d3502b42b6724bf564b
+machine  go1.27.5 linux/arm64, Apple, CPUs 0-1, 2048 MB
+
+prepare    0.7s   ok
+scope      0.0s   ok
+baseline   20.8s  ok
+build      20.9s  ok
+vet        5.9s   ok
+test       5.1s   ok
+benchmark  14.9s  ok
+mutation   1.4s   ok
+
+Race test selection (including packages without test files)
+Tested (2) github.com/salmoriadev/brasa/examples/eval github.com/salmoriadev/brasa/examples/eval/coupons
+Excluded (16) github.com/salmoriadev/brasa/examples/eval/auditlog github.com/salmoriadev/brasa/examples/eval/badges github.com/salmoriadev/brasa/examples/eval/contacts github.com/salmoriadev/brasa/examples/eval/labels github.com/salmoriadev/brasa/examples/eval/masks github.com/salmoriadev/brasa/examples/eval/nearby github.com/salmoriadev/brasa/examples/eval/postal github.com/salmoriadev/brasa/examples/eval/prices github.com/salmoriadev/brasa/examples/eval/receipts github.com/salmoriadev/brasa/examples/eval/routing and 6 more
+
+benchmark            metric     original  patched  delta     p
+BenchmarkDiscount *  ns/op      7565      100.7    -98.67%   1.1e-05
+BenchmarkDiscount *  B/op       21628     0        -100.00%  1.1e-05
+BenchmarkDiscount *  allocs/op  237       0        -100.00%  1.1e-05
+* executes the function of the finding; ~ no significant difference
+
+Mutation: not available. no mutant could run: 1 mutants did not compile and are not counted
+
+author   ai, 51.5s to write the patch
+usage    gemini-3.6-flash, 1 calls, 359 input and 1281 output tokens (1169 of thinking), US$ 0.0051 at the paid price
+
+  | --- a/coupons/coupons.go
+  | +++ b/coupons/coupons.go
+  | @@ -33,9 +33,10 @@
+  |  
+  |  // format describes a code: the prefix, two letters of the store and the digits.
+  |  func format(c Campaign) func(string) bool {
+  | +    pattern := fmt.Sprintf(`^%s-[A-Z]{2}\d{%d}$`, regexp.QuoteMeta(c.Prefix), c.Digits)
+  | +    re := regexp.MustCompile(pattern)
+  |      return func(code string) bool {
+  | -        pattern := fmt.Sprintf(`^%s-[A-Z]{2}\d{%d}$`, regexp.QuoteMeta(c.Prefix), c.Digits)
+  | -        return regexp.MustCompile(pattern).MatchString(code)
+  | +        return re.MatchString(code)
+  |      }
+  |  }
+  |  

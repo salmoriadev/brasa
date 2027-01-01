@@ -1,0 +1,29 @@
+ACCEPTED: accepted
+  | gain: BenchmarkShift ns/op -83.01% (p=1.08e-05)
+
+finding  regex-hot in github.com/salmoriadev/brasa/examples/eval2/subtitles.newShifter
+commit   31bf33e129906ccc8ed86d3502b42b6724bf564b
+machine  go1.27.5 linux/arm64, Apple, CPUs 0-1, 2048 MB
+
+prepare    0.5s   ok
+scope      0.0s   ok
+baseline   21.6s  ok
+build      21.0s  ok
+vet        6.0s   ok
+test       5.2s   ok
+benchmark  14.7s  ok
+mutation   3.6s   ok
+
+Race test selection (including packages without test files)
+Tested (2) github.com/salmoriadev/brasa/examples/eval2 github.com/salmoriadev/brasa/examples/eval2/subtitles
+Excluded (16) github.com/salmoriadev/brasa/examples/eval2/backups github.com/salmoriadev/brasa/examples/eval2/calendars github.com/salmoriadev/brasa/examples/eval2/customs github.com/salmoriadev/brasa/examples/eval2/genes github.com/salmoriadev/brasa/examples/eval2/glossary github.com/salmoriadev/brasa/examples/eval2/logsearch github.com/salmoriadev/brasa/examples/eval2/orgchart github.com/salmoriadev/brasa/examples/eval2/plates github.com/salmoriadev/brasa/examples/eval2/recipes github.com/salmoriadev/brasa/examples/eval2/subway and 6 more
+
+benchmark         metric     original  patched  delta    p
+BenchmarkShift *  ns/op      8206      1394     -83.01%  1.1e-05
+BenchmarkShift *  B/op       20228     800      -96.05%  1.1e-05
+BenchmarkShift *  allocs/op  199       13       -93.47%  1.1e-05
+* executes the function of the finding; ~ no significant difference
+
+Mutation (changed package only, warning): the tests detected 2 of 4 changes to the patched lines. 
+  not detected: subtitles/subtitles.go:25 string literal emptied
+  not detected: subtitles/subtitles.go:25 string literal emptied

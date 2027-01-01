@@ -1,0 +1,418 @@
+{
+  "test_packages": {
+    "tested": [
+      "github.com/salmoriadev/brasa/examples/eval2",
+      "github.com/salmoriadev/brasa/examples/eval2/subtitles"
+    ],
+    "excluded": [
+      "github.com/salmoriadev/brasa/examples/eval2/backups",
+      "github.com/salmoriadev/brasa/examples/eval2/calendars",
+      "github.com/salmoriadev/brasa/examples/eval2/customs",
+      "github.com/salmoriadev/brasa/examples/eval2/genes",
+      "github.com/salmoriadev/brasa/examples/eval2/glossary",
+      "github.com/salmoriadev/brasa/examples/eval2/logsearch",
+      "github.com/salmoriadev/brasa/examples/eval2/orgchart",
+      "github.com/salmoriadev/brasa/examples/eval2/plates",
+      "github.com/salmoriadev/brasa/examples/eval2/recipes",
+      "github.com/salmoriadev/brasa/examples/eval2/subway",
+      "github.com/salmoriadev/brasa/examples/eval2/thumbnails",
+      "github.com/salmoriadev/brasa/examples/eval2/timetable",
+      "github.com/salmoriadev/brasa/examples/eval2/tracks",
+      "github.com/salmoriadev/brasa/examples/eval2/vitals",
+      "github.com/salmoriadev/brasa/examples/eval2/weather",
+      "github.com/salmoriadev/brasa/examples/eval2/wildfire"
+    ],
+    "excluded_count": 16
+  },
+  "accepted": true,
+  "reason": "accepted",
+  "detail": "gain: BenchmarkShift ns/op -83.01% (p=1.08e-05)",
+  "patch": {
+    "diff": "--- a/subtitles/subtitles.go\n+++ b/subtitles/subtitles.go\n@@ -20,9 +20,12 @@\n \tby    time.Duration\n }\n \n+const clockPattern = `(\\d{2}):([0-5]\\d):([0-5]\\d),(\\d{3})`\n+\n+var cueTimes = regexp.MustCompile(`^` + clockPattern + ` --\u003e ` + clockPattern + `$`)\n+\n func newShifter(by time.Duration) *shifter {\n-\tconst clock = `(\\d{2}):([0-5]\\d):([0-5]\\d),(\\d{3})`\n-\treturn \u0026shifter{times: regexp.MustCompile(`^` + clock + ` --\u003e ` + clock + `$`), by: by}\n+\treturn \u0026shifter{times: cueTimes, by: by}\n }\n \n // line returns a line with its times moved. A line without times is returned as\n",
+    "finding": {
+      "rule": "regex-hot",
+      "service": "subtitles",
+      "module": "github.com/salmoriadev/brasa/examples/eval2",
+      "function": "github.com/salmoriadev/brasa/examples/eval2/subtitles.newShifter",
+      "file": "subtitles/subtitles.go",
+      "line": 25,
+      "fingerprint": "",
+      "resource": "cpu",
+      "share": 0,
+      "samples": 0
+    },
+    "author": "fixed"
+  },
+  "steps": [
+    {
+      "name": "prepare",
+      "passed": true,
+      "duration_ns": 508814333
+    },
+    {
+      "name": "scope",
+      "passed": true,
+      "duration_ns": 9861209
+    },
+    {
+      "name": "baseline",
+      "passed": true,
+      "detail": "4 tests and subtests passed",
+      "commands": [
+        [
+          "go",
+          "test",
+          "-race",
+          "-vet=off",
+          "-c",
+          "-o",
+          "/dev/null",
+          "./..."
+        ],
+        [
+          "go",
+          "list",
+          "-race",
+          "-deps",
+          "-test",
+          "-json=Dir,ImportPath,Match,ForTest,Imports,GoFiles,CgoFiles,EmbedFiles,TestEmbedFiles,XTestEmbedFiles,Incomplete",
+          "./..."
+        ],
+        [
+          "sh",
+          "-c",
+          "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json \"$@\"",
+          "sh",
+          "github.com/salmoriadev/brasa/examples/eval2",
+          "github.com/salmoriadev/brasa/examples/eval2/subtitles"
+        ]
+      ],
+      "duration_ns": 21639767375
+    },
+    {
+      "name": "build",
+      "passed": true,
+      "commands": [
+        [
+          "go",
+          "build",
+          "-o",
+          "/dev/null",
+          "./..."
+        ]
+      ],
+      "duration_ns": 20950168167
+    },
+    {
+      "name": "vet",
+      "passed": true,
+      "commands": [
+        [
+          "go",
+          "vet",
+          "./..."
+        ]
+      ],
+      "duration_ns": 5962928792
+    },
+    {
+      "name": "test",
+      "passed": true,
+      "detail": "all 4 tests and subtests of the original version passed",
+      "commands": [
+        [
+          "go",
+          "test",
+          "-race",
+          "-vet=off",
+          "-c",
+          "-o",
+          "/dev/null",
+          "./..."
+        ],
+        [
+          "sh",
+          "-c",
+          "cp -rs /out/gocache /tmp/gocache 2\u003e/dev/null; exec go test -race -vet=off -count=1 -timeout=0 -json \"$@\"",
+          "sh",
+          "github.com/salmoriadev/brasa/examples/eval2",
+          "github.com/salmoriadev/brasa/examples/eval2/subtitles"
+        ]
+      ],
+      "duration_ns": 5207614292
+    },
+    {
+      "name": "benchmark",
+      "passed": true,
+      "detail": "gain: BenchmarkShift ns/op -83.01% (p=1.08e-05)",
+      "commands": [
+        [
+          "go",
+          "test",
+          "-c",
+          "-o",
+          "/out/brasa-bench.test",
+          "./subtitles"
+        ],
+        [
+          "go",
+          "test",
+          "-c",
+          "-o",
+          "/out/brasa-cover.test",
+          "-cover",
+          "-covermode=atomic",
+          "./subtitles"
+        ],
+        [
+          "env",
+          "-C",
+          "/src/subtitles",
+          "/out/brasa-cover.test",
+          "-test.run=^$",
+          "-test.bench=.",
+          "-test.benchtime=1x",
+          "-test.benchmem=true",
+          "-test.count=1",
+          "-test.v=true"
+        ],
+        [
+          "env",
+          "-C",
+          "/src/subtitles",
+          "/out/brasa-cover.test",
+          "-test.run=^$",
+          "-test.bench=^$",
+          "-test.benchtime=1x",
+          "-test.benchmem=true",
+          "-test.count=1",
+          "-test.v=true",
+          "-test.coverprofile=/dev/stdout"
+        ],
+        [
+          "env",
+          "-C",
+          "/src/subtitles",
+          "/out/brasa-cover.test",
+          "-test.run=^$",
+          "-test.bench=^BenchmarkShift$",
+          "-test.benchtime=1x",
+          "-test.benchmem=true",
+          "-test.count=1",
+          "-test.v=true",
+          "-test.coverprofile=/dev/stdout"
+        ],
+        [
+          "env",
+          "-C",
+          "/src/subtitles",
+          "/out/brasa-bench.test",
+          "-test.run=^$",
+          "-test.bench=.",
+          "-test.benchtime=200ms",
+          "-test.benchmem=true",
+          "-test.count=1",
+          "-test.v=true"
+        ]
+      ],
+      "duration_ns": 14740107708
+    },
+    {
+      "name": "mutation",
+      "passed": true,
+      "commands": [
+        [
+          "sh",
+          "-c",
+          "in=$1; shift\nmkdir \"$in-bin\" || exit 1\ni=0\nfor pkg do\n\tbin=\"$in-bin/$i.test\"\n\tif go test -c -overlay \"$in/$i.json\" -o \"$bin\" \"$pkg\" \u003e\u00262 \u0026\u0026 [ -f \"$bin\" ]; then\n\t\techo \"$i compiled\"\n\telse\n\t\techo \"$i failed\"\n\tfi\n\ti=$((i+1))\ndone",
+          "sh",
+          "/out/brasa-mutation-2oofpr4op7ewzyouqdwvjrlxkp",
+          "./subtitles",
+          "./subtitles",
+          "./subtitles",
+          "./subtitles",
+          "./subtitles"
+        ],
+        [
+          "sh",
+          "-c",
+          "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+          "sh",
+          "./subtitles",
+          "/out/brasa-mutation-2oofpr4op7ewzyouqdwvjrlxkp-bin/0.test"
+        ],
+        [
+          "sh",
+          "-c",
+          "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+          "sh",
+          "./subtitles",
+          "/out/brasa-mutation-2oofpr4op7ewzyouqdwvjrlxkp-bin/1.test"
+        ],
+        [
+          "sh",
+          "-c",
+          "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+          "sh",
+          "./subtitles",
+          "/out/brasa-mutation-2oofpr4op7ewzyouqdwvjrlxkp-bin/2.test"
+        ],
+        [
+          "sh",
+          "-c",
+          "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+          "sh",
+          "./subtitles",
+          "/out/brasa-mutation-2oofpr4op7ewzyouqdwvjrlxkp-bin/3.test"
+        ],
+        [
+          "sh",
+          "-c",
+          "cd \"$1\" \u0026\u0026 exec \"$2\" -test.paniconexit0 -test.failfast",
+          "sh",
+          "./subtitles",
+          "/out/brasa-mutation-2oofpr4op7ewzyouqdwvjrlxkp-bin/4.test"
+        ]
+      ],
+      "duration_ns": 3605566458
+    }
+  ],
+  "benchmark": {
+    "reason": "accepted",
+    "detail": "gain: BenchmarkShift ns/op -83.01% (p=1.08e-05)",
+    "comparisons": [
+      {
+        "benchmark": "BenchmarkShift",
+        "metric": "ns/op",
+        "target": true,
+        "base": [
+          8259,
+          8151,
+          8178,
+          8173,
+          8208,
+          8185,
+          8630,
+          8203,
+          8304,
+          8290
+        ],
+        "candidate": [
+          1394,
+          1384,
+          1400,
+          1399,
+          1387,
+          1372,
+          1394,
+          1390,
+          1399,
+          1395
+        ],
+        "base_median": 8205.5,
+        "candidate_median": 1394,
+        "delta": -0.830113947961733,
+        "p": 0.00001082508822446903,
+        "significant": true
+      },
+      {
+        "benchmark": "BenchmarkShift",
+        "metric": "B/op",
+        "target": true,
+        "base": [
+          20228,
+          20228,
+          20228,
+          20228,
+          20228,
+          20228,
+          20228,
+          20228,
+          20228,
+          20228
+        ],
+        "candidate": [
+          800,
+          800,
+          800,
+          800,
+          800,
+          800,
+          800,
+          800,
+          800,
+          800
+        ],
+        "base_median": 20228,
+        "candidate_median": 800,
+        "delta": -0.9604508601937908,
+        "p": 0.00001082508822446903,
+        "significant": true
+      },
+      {
+        "benchmark": "BenchmarkShift",
+        "metric": "allocs/op",
+        "target": true,
+        "base": [
+          199,
+          199,
+          199,
+          199,
+          199,
+          199,
+          199,
+          199,
+          199,
+          199
+        ],
+        "candidate": [
+          13,
+          13,
+          13,
+          13,
+          13,
+          13,
+          13,
+          13,
+          13,
+          13
+        ],
+        "base_median": 199,
+        "candidate_median": 13,
+        "delta": -0.9346733668341709,
+        "p": 0.00001082508822446903,
+        "significant": true
+      }
+    ]
+  },
+  "mutation": {
+    "available": true,
+    "total": 4,
+    "killed": 2,
+    "survivors": [
+      {
+        "file": "subtitles/subtitles.go",
+        "line": 25,
+        "description": "string literal emptied"
+      },
+      {
+        "file": "subtitles/subtitles.go",
+        "line": 25,
+        "description": "string literal emptied"
+      }
+    ]
+  },
+  "environment": {
+    "commit": "31bf33e129906ccc8ed86d3502b42b6724bf564b",
+    "go_version": "go1.27.5",
+    "os": "linux",
+    "arch": "arm64",
+    "kernel": "6.8.0-117-generic",
+    "cpu": "Apple",
+    "image": "golang@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a",
+    "cpuset": "0-1",
+    "cpus": 2,
+    "memory_mb": 2048
+  },
+  "started_at": "2027-01-01T00:14:49.964202Z"
+}

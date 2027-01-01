@@ -1,0 +1,32 @@
+--- a/receipts/receipts.go
++++ b/receipts/receipts.go
+@@ -17,13 +17,18 @@
+ 
+ type paper struct {
+ 	width int
+-	text  string
++	text  strings.Builder
+ }
+ 
+ // row prints the left side, fills the middle and prints the right side.
+ func (p *paper) row(left, right string) {
+ 	gap := max(p.width-len(left)-len(right), 1)
+-	p.text += left + strings.Repeat(".", gap) + right + "\n"
++	p.text.WriteString(left)
++	for range gap {
++		p.text.WriteByte('.')
++	}
++	p.text.WriteString(right)
++	p.text.WriteByte('\n')
+ }
+ 
+ // Print returns the text of a purchase, with the total in the end.
+@@ -36,7 +41,7 @@
+ 		p.row(fmt.Sprintf("%dx %s", item.Quantity, item.Name), money(amount))
+ 	}
+ 	p.row("TOTAL", money(total))
+-	return p.text
++	return p.text.String()
+ }
+ 
+ func money(cents int) string { return fmt.Sprintf("%d.%02d", cents/100, cents%100) }

@@ -1,0 +1,65 @@
+ACCEPTED: accepted
+  | gain: BenchmarkOutline ns/op -66.85% (p=1.08e-05)
+
+finding  concat-loop in github.com/salmoriadev/brasa/examples/eval2/orgchart.(*Person).Outline
+commit   31bf33e129906ccc8ed86d3502b42b6724bf564b
+machine  go1.27.5 linux/arm64, Apple, CPUs 0-1, 2048 MB
+
+prepare    0.5s   ok
+scope      0.0s   ok
+baseline   20.6s  ok
+build      20.7s  ok
+vet        5.9s   ok
+test       5.3s   ok
+benchmark  14.6s  ok
+mutation   9.6s   ok
+
+Race test selection (including packages without test files)
+Tested (2) github.com/salmoriadev/brasa/examples/eval2 github.com/salmoriadev/brasa/examples/eval2/orgchart
+Excluded (16) github.com/salmoriadev/brasa/examples/eval2/backups github.com/salmoriadev/brasa/examples/eval2/calendars github.com/salmoriadev/brasa/examples/eval2/customs github.com/salmoriadev/brasa/examples/eval2/genes github.com/salmoriadev/brasa/examples/eval2/glossary github.com/salmoriadev/brasa/examples/eval2/logsearch github.com/salmoriadev/brasa/examples/eval2/plates github.com/salmoriadev/brasa/examples/eval2/recipes github.com/salmoriadev/brasa/examples/eval2/subtitles github.com/salmoriadev/brasa/examples/eval2/subway and 6 more
+
+benchmark           metric     original  patched  delta    p
+BenchmarkOutline *  ns/op      8116      2691     -66.85%  1.1e-05
+BenchmarkOutline *  B/op       29120     8440     -71.02%  1.1e-05
+BenchmarkOutline *  allocs/op  221       11       -95.02%  1.1e-05
+* executes the function of the finding; ~ no significant difference
+
+Mutation (changed package only, warning): the tests detected 13 of 13 changes to the patched lines. 
+
+author   ai, 22.6s to write the patch
+usage    gemini-3.6-flash, 1 calls, 369 input and 2877 output tokens (2680 of thinking), US$ 0.0111 at the paid price
+
+  | --- a/orgchart/orgchart.go
+  | +++ b/orgchart/orgchart.go
+  | @@ -14,15 +14,26 @@
+  |      Reports    []*Person
+  |  }
+  |  
+  | -// Outline returns one line per person, with two more spaces at each level.
+  | -func (p *Person) Outline(level int) string {
+  | -    text := strings.Repeat("  ", level) + p.Name + ", " + p.Role + "\n"
+  | +func (p *Person) writeOutline(sb *strings.Builder, level int) {
+  | +    for i := 0; i < level; i++ {
+  | +        sb.WriteString("  ")
+  | +    }
+  | +    sb.WriteString(p.Name)
+  | +    sb.WriteString(", ")
+  | +    sb.WriteString(p.Role)
+  | +    sb.WriteString("\n")
+  |      for _, report := range p.Reports {
+  | -        text += report.Outline(level + 1)
+  | +        report.writeOutline(sb, level+1)
+  |      }
+  | -    return text
+  |  }
+  |  
+  | +// Outline returns one line per person, with two more spaces at each level.
+  | +func (p *Person) Outline(level int) string {
+  | +    var sb strings.Builder
+  | +    p.writeOutline(&sb, level)
+  | +    return sb.String()
+  | +}
+  | +
+  |  // find returns the person with the name, or nil.
+  |  func (p *Person) find(name string) *Person {
+  |      if p.Name == name {

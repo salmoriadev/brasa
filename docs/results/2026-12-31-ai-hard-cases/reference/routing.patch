@@ -1,0 +1,29 @@
+--- a/routing/routing.go
++++ b/routing/routing.go
+@@ -5,6 +5,7 @@
+ 	"io"
+ 	"net/http"
+ 	"regexp"
++	"sync"
+ )
+ 
+ // Route sends the paths of a pattern to a backend.
+@@ -21,11 +22,18 @@
+ 	return none, false
+ }
+ 
++// compiled keeps the expressions of the routes, which come from the code.
++var compiled sync.Map
++
+ func matches(expression, text string) (bool, error) {
++	if re, ok := compiled.Load(expression); ok {
++		return re.(*regexp.Regexp).MatchString(text), nil
++	}
+ 	re, err := regexp.Compile("^(?:" + expression + ")$")
+ 	if err != nil {
+ 		return false, err
+ 	}
++	compiled.Store(expression, re)
+ 	return re.MatchString(text), nil
+ }
+ 
